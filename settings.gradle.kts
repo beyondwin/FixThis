@@ -41,7 +41,7 @@ dependencyResolutionManagement {
             providers.gradleProperty("overrideAgpVersion").orNull?.let { version("agp", it) }
             providers.gradleProperty("overrideKotlinVersion").orNull?.let { version("kotlin", it) }
             providers.gradleProperty("overrideComposeBomVersion").orNull?.let { version("composeBom", it) }
-            providers.gradleProperty("overrideComposeUiTestVersion").orNull?.let { version("composeUiTest", it) }
+            providers.gradleProperty("overrideAndroidCompileSdk").orNull?.let { version("androidCompileSdk", it) }
         }
     }
 }

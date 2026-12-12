@@ -50,7 +50,7 @@ test("Android compatibility docs match the catalog compileSdk floor", () => {
   assert.deepEqual(
     mismatches,
     [],
-    `FixThis 0.6.x sidekick artifacts require compileSdk ${requiredCompileSdk}`,
+    `FixThis sidekick artifacts require compileSdk ${requiredCompileSdk}`,
   );
 });
 
@@ -73,8 +73,46 @@ test("Android compatibility docs match the catalog minSdk floor", () => {
   assert.deepEqual(
     mismatches,
     [],
-    `FixThis 0.6.x sidekick artifacts require minSdk ${requiredMinSdk}`,
+    `FixThis sidekick artifacts require minSdk ${requiredMinSdk}`,
   );
+});
+
+test("scheduled diagnostics use the same versions as the failed builds", () => {
+  const workflow = read(".github/workflows/nightly-compat.yml");
+  const versionsFor = (task) => [...workflow.matchAll(/\.\/gradlew (.+) :app:(\w+)/g)]
+    .filter((match) => match[2] === task)
+    .map((match) => match[1]);
+  const builds = versionsFor("assembleDebug");
+  assert.ok(builds.length > 0);
+  assert.deepEqual(versionsFor("dependencies"), builds);
+});
+
+test("only the forward Compose build raises compileSdk for its AndroidX dependencies", () => {
+  const workflow = read(".github/workflows/nightly-compat.yml");
+  const settings = read("settings.gradle.kts");
+  const [otherJobs, compose] = workflow.split("  compose-forward-smoke:");
+  assert.doesNotMatch(otherJobs, /overrideAndroidCompileSdk/);
+  assert.match(compose, /-PoverrideAndroidCompileSdk=35 :app:assembleDebug/);
+  assert.match(settings, /gradleProperty\("overrideAndroidCompileSdk"\).*version\("androidCompileSdk", it\)/);
+  assert.equal(androidVersion("androidCompileSdk"), "34");
+});
+
+test("Compose compatibility checks use the BOM for UI tests and label the newer probe accurately", () => {
+  const catalog = read("gradle/libs.versions.toml");
+  const workflow = read(".github/workflows/nightly-compat.yml");
+  const docs = read("docs/reference/compatibility.md");
+  const pinned = androidVersion("composeBom");
+  const probe = workflow.match(/-PoverrideComposeBomVersion=([\d.]+)/)?.[1];
+  assert.ok(probe && probe > pinned, "the forward probe must use a newer YYYY.MM.xx BOM");
+  assert.match(workflow, /Compose BOM forward smoke/);
+  assert.ok(docs.includes(`**${pinned}**`) && docs.includes(probe));
+  assert.doesNotMatch(workflow + read("settings.gradle.kts"), /overrideComposeUiTestVersion/);
+  assert.doesNotMatch(catalog, /^composeUiTest\s*=/m);
+  for (const alias of ["compose-ui-test-junit4", "compose-ui-test-manifest"]) {
+    const entry = catalog.split("\n").find((line) => line.startsWith(alias + " ="));
+    assert.ok(entry, alias);
+    assert.doesNotMatch(entry, /version/, alias);
+  }
 });
 
 test("Central Portal bundle rejects sidekick artifacts with a drifted minCompileSdk", () => {

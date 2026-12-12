@@ -1,10 +1,8 @@
 name: Scheduled compatibility matrix
 
-# Informational scheduled job: builds the sample app against the LOWER BOUND of
-# each toolchain axis documented in docs/reference/compatibility.md. Each job
-# is allowed to fail (`continue-on-error: true`) — this workflow does not
-# gate PRs. Promotion to a required check is tracked in CHANGELOG.md under
-# BR-4 as a follow-up after one week of stable runs.
+# Build the sample at the AGP and Kotlin minimums and probe newer Kotlin
+# and Compose versions documented in docs/reference/compatibility.md.
+# Assembly failures are informational and trigger dependency diagnostics.
 
 on:
   schedule:
@@ -55,7 +53,7 @@ jobs:
         run: |
           echo "::warning::AGP lower-bound assembleDebug failed. Informational only."
           ./gradlew --version || true
-          ./gradlew :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
+          ./gradlew -PoverrideAgpVersion=9.0.0 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
   kotlin-lower-bound:
     name: Kotlin lower bound (assembleDebug)
@@ -92,7 +90,7 @@ jobs:
         run: |
           echo "::warning::Kotlin lower-bound assembleDebug failed. Informational only."
           ./gradlew --version || true
-          ./gradlew :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
+          ./gradlew -PoverrideKotlinVersion=2.2.0 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
   kotlin-forward-smoke:
     name: Kotlin 2.3 forward smoke (assembleDebug)
@@ -129,10 +127,10 @@ jobs:
         run: |
           echo "::warning::Kotlin 2.3.20 assembleDebug failed. Informational only."
           ./gradlew --version || true
-          ./gradlew :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
+          ./gradlew -PoverrideKotlinVersion=2.3.20 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
-  compose-lower-bound:
-    name: Compose BOM lower bound (assembleDebug)
+  compose-forward-smoke:
+    name: Compose BOM forward smoke (assembleDebug)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -156,14 +154,17 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x ./gradlew
 
-      - name: Assemble debug against Compose BOM lower bound
+      - name: Install the compile SDK required by the newer Compose BOM
+        run: sdkmanager "platforms;android-35"
+
+      - name: Assemble debug against a newer Compose BOM with compileSdk 35
         id: assemble
         continue-on-error: true
-        run: ./gradlew -PoverrideComposeBomVersion=2026.01.00 -PoverrideComposeUiTestVersion=1.9.0 :app:assembleDebug --no-daemon
+        run: ./gradlew -PoverrideComposeBomVersion=2026.01.00 -PoverrideAndroidCompileSdk=35 :app:assembleDebug --no-daemon
 
       - name: Diagnostic on failure
         if: steps.assemble.outcome == 'failure'
         run: |
-          echo "::warning::Compose BOM lower-bound assembleDebug failed. Informational only."
+          echo "::warning::Compose BOM forward smoke failed. Informational only."
           ./gradlew --version || true
-          ./gradlew :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
+          ./gradlew -PoverrideComposeBomVersion=2026.01.00 -PoverrideAndroidCompileSdk=35 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true

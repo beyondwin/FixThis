@@ -1,27 +1,21 @@
 # Compatibility matrix
 
-**Tested** is the pinned toolchain CI builds on every PR. **Minimum that
-compiles** is the lower bound a scheduled informational
-[workflow](#scheduled-validation) still expects to assemble. Use Tested in
-your own project. Treat Minimum as best-effort until that workflow is a
-required check.
+Use the pinned toolchain for new projects. Pull requests build the sample
+with these versions. The [scheduled workflow](#scheduled-validation) also
+tries older AGP and Kotlin versions and newer Kotlin and Compose versions.
+Those builds are informational.
 
 ## Axes
 
-| Axis                       | Tested (pinned)       | Minimum that compiles | Source                                 |
+| Axis                       | Tested (pinned)       | Project minimum       | Source                                 |
 | -------------------------- | --------------------- | --------------------- | -------------------------------------- |
 | Android Gradle Plugin      | **9.1.1**             | 9.0.0                 | `gradle/libs.versions.toml` → `agp`    |
 | Kotlin Gradle Plugin       | **2.2.21**            | 2.2.0                 | `gradle/libs.versions.toml` → `kotlin` |
 | Compose BOM                | **2025.01.01**        | 2025.01.01            | `gradle/libs.versions.toml` → `composeBom` |
-| Compose UI test artifacts  | **1.7.8**             | 1.7.8                 | `gradle/libs.versions.toml` → `composeUiTest` |
+| Compose UI test artifacts  | Managed by Compose BOM | Same as BOM          | `gradle/libs.versions.toml` → `compose-ui-test-junit4`, `compose-ui-test-manifest` |
 | JDK toolchain              | **21 (Temurin)**      | 21                    | `.github/workflows/ci.yml`             |
-| Android `compileSdk`       | **34**                | 34                    | `sample/build.gradle.kts`, `fixthis-compose-sidekick/build.gradle.kts` |
-| Android `minSdk`           | **23**                | 23                    | `sample/build.gradle.kts`              |
-
-The "Tested" column matches what CI builds on every PR and push to `main`
-([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)). The "Minimum
-that compiles" column is checked weekly (informational only — see
-[Scheduled validation](#scheduled-validation)).
+| Android `compileSdk`       | **34**                | 34                    | `gradle/libs.versions.toml` → `androidCompileSdk` |
+| Android `minSdk`           | **23**                | 23                    | `gradle/libs.versions.toml` → `androidMinSdk` |
 
 ## Rationale per axis
 
@@ -29,7 +23,6 @@ that compiles" column is checked weekly (informational only — see
   AGP 8.x is out of scope.
 - **Kotlin 2.2.21 / min 2.2.0.** Same version across core, CLI, MCP, sidekick,
   and the Gradle plugin. 2.1.x is outside the Compose-compiler / AGP window.
-  Nightly also smokes 2.3.20 without changing the pinned PR toolchain.
 - **Compose BOM 2025.01.01.** Compose 1.7.x so the sidekick AAR still installs
   into `compileSdk` 34 apps. Newer Compose is the consuming app's resolution.
 - **JDK 21.** AGP 9 needs 17+; this repo locks 21.
@@ -39,31 +32,32 @@ that compiles" column is checked weekly (informational only — see
 
 ## Scheduled validation
 
-A scheduled workflow runs the lower bounds informationally:
+The [compatibility workflow](../../.github/workflows/nightly-compat.yml)
+runs Tuesdays at 03:00 UTC and on manual dispatch. Each job runs
+`:app:assembleDebug`. Inspect the assemble step and its
+warnings because the workflow can finish green after an assembly failure.
 
-- File: [`.github/workflows/nightly-compat.yml`](../../.github/workflows/nightly-compat.yml)
-- Schedule: 03:00 UTC Tuesdays plus manual `workflow_dispatch`.
-- Each lower-bound axis (AGP, Kotlin, Compose BOM / UI test artifacts) is
-  exercised by one `./gradlew :app:assembleDebug` invocation with a property
-  override pointing at the axis's lower bound.
-- Kotlin also has a forward-smoke job for 2.3.20 because downstream apps may
-  move faster than FixThis's pinned CI toolchain.
-- The workflow is **informational** — `continue-on-error: true` on each
-  step. Failures are surfaced in the job log only; they do not block PRs.
-- Promotion of this workflow to a required check is tracked in
-  [CHANGELOG.md](../../CHANGELOG.md) under the BR-4 Unreleased entry.
+| Check | Version | Gradle property |
+| --- | --- | --- |
+| AGP minimum | 9.0.0 | `overrideAgpVersion` |
+| Kotlin minimum | 2.2.0 | `overrideKotlinVersion` |
+| Newer Kotlin | 2.3.20 | `overrideKotlinVersion` |
+| Newer Compose BOM | 2026.01.00 with compile SDK 35 | `overrideComposeBomVersion`, `overrideAndroidCompileSdk` |
+
+Only the newer Compose job uses `compileSdk` 35. Its AndroidX dependencies
+require API 35 to compile. The default build keeps `compileSdk` 34. Both
+use `minSdk` 23 and the sample targets API 34.
+
+The BOM controls UI test versions in the sample and sidekick. To compile
+the sample and its instrumented test APK locally, run
+`./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon`.
+Running the tests requires a [connected device](../contributing/connected-tests.md).
 
 Before advertising a lower-bound compatibility promotion, run:
 
 ```bash
 npm run checks:observation -- --require-ready nightly-compat
 ```
-
-The property override mechanism is active. `overrideAgpVersion` and
-`overrideKotlinVersion` are applied through plugin resolution and the version
-catalog. `overrideComposeBomVersion` and `overrideComposeUiTestVersion` are
-applied through the root `libs` catalog before project build scripts resolve
-dependencies.
 
 ## Related
 
@@ -72,5 +66,4 @@ dependencies.
   versioning.
 - [CHANGELOG.md](../../CHANGELOG.md) — release notes, including
   toolchain-bump entries.
-- [Release readiness](../contributing/release-readiness.md) — publishing
-  checklist for the first external release.
+- [Release readiness](../contributing/release-readiness.md) — publishing checklist.
