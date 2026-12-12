@@ -171,7 +171,9 @@ function evidenceProjection(session, itemId, result, projectDir, expectedTrigger
     requireProof(actual.startsWith(`${root}${sep}`) && statSync(actual).isFile(), `${expectedTrigger} artifact missing or outside evidence root: ${id}`);
     const body = readFileSync(actual, "utf8");
     requireProof(!body.includes(secretValue), `${expectedTrigger} artifact contains raw secret: ${id}`);
-    if (body.includes("[REDACTED]") && attachment.warnings?.includes("redaction_applied")) redactionMarkerFound = true;
+    if (attachment.type === "logcat_window" &&
+        body.includes("StudioProbe Authorization: [REDACTED]") &&
+        attachment.warnings?.includes("redaction_applied")) redactionMarkerFound = true;
     return {
       evidenceId: attachment.evidenceId,
       trigger: attachment.trigger,
@@ -305,12 +307,16 @@ export async function runRuntimeEvidenceProductPath({ environment, projectDir, m
       sessionId,
       itemId: item.itemId,
     });
+    // Older Android versions lack log -b. Emit the fixed probe from the debug
+    // sample process so the normal app PID filter includes it on every device.
     const logged = run(
       "adb",
-      ["-s", environment.device, "shell", "log", "-b", "crash", "-t", "FixThisRuntimeSmoke", `Authorization: Bearer ${secretValue}`],
+      ["-s", environment.device, "shell", "am", "broadcast", "--user", "current", "-n", `${packageName}/.RuntimeSmokeReceiver`],
       environment,
     );
-    if (logged.status !== 0) throw new Error(`Could not inject redaction sentinel: ${logged.stderr || logged.stdout}`);
+    if (logged.status !== 0 || !/Broadcast completed: result=-1\b/.test(logged.stdout)) {
+      throw new Error("Sample redaction probe did not acknowledge the broadcast. Reinstall the current sample debug APK.");
+    }
     const handoff = await post("/api/agent-handoffs", { sessionId, itemIds: [item.itemId] });
     const session = await mcp.callTool("fixthis_read_feedback", { sessionId, includeAll: true });
     await mcp.close();

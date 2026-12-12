@@ -30,6 +30,19 @@ an unlocked device or emulator and exercises the bridge, browser, MCP, and
 external fixtures. It is separate from `connectedDebugAndroidTest` and from
 the two focused Robolectric regressions above.
 
+The proof reads the selected device's display size and density before
+running. The runtime evidence step temporarily uses 720 × 1280 at 320 dpi
+and restores each prior override individually, including on step failure.
+The runner reads both values back and stops if either differs.
+If either original value is unreadable, preflight stops before changing
+the display.
+
+Install the current debug sample before running the runtime evidence step
+on its own. The full proof installs it for you. A debug-only receiver
+protected by `android.permission.DUMP` logs a fixed synthetic header from
+the sample process. The test checks that specific header in the redacted
+app log. It does not require `log -b` support on the device.
+
 ## Why nightly-only?
 
 1. **Cost** — emulator boot plus the instrumented suite is 15–30 minutes.

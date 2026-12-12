@@ -40,7 +40,7 @@ function productFixture(root) {
   const attachments = [];
   for (const [index, [type, fileName]] of types.entries()) {
     writeFileSync(join(evidenceRoot, "capture-manual", fileName), "safe manual output\n");
-    writeFileSync(join(evidenceRoot, "capture-auto", fileName), index === 0 ? "Authorization: [REDACTED]\n" : "safe auto output\n");
+    writeFileSync(join(evidenceRoot, "capture-auto", fileName), index === 0 ? "StudioProbe Authorization: [REDACTED]\n" : "safe auto output\n");
     for (const [prefix, trigger, captureId] of [
       ["manual", "mcp_manual", "capture-manual"],
       ["auto", "handoff_auto", "capture-auto"],
@@ -250,6 +250,17 @@ test("writeRuntimeEvidenceReport writes JSON and Markdown", () => {
     const paths = writeRuntimeEvidenceReport(buildRuntimeEvidenceReport({ strict: true, status: "pass", productPath }), root);
     assert.match(readFileSync(paths.json, "utf8"), /"replayVerified": true/);
     assert.match(readFileSync(paths.markdown, "utf8"), /Runtime Evidence Report/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("an unrelated redacted line cannot prove that the sample sentinel reached the app log", () => {
+  const root = mkdtempSync(join(tmpdir(), "fixthis-runtime-marker-"));
+  try {
+    const fixture = productFixture(root);
+    writeFileSync(join(root, ".fixthis/runtime-evidence/session-1/capture-auto/logcat.txt"), "Authorization: [REDACTED]\n");
+    assert.throws(() => proveRuntimeEvidenceProductPath(fixture), /redaction marker/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
