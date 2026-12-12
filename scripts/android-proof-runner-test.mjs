@@ -303,6 +303,8 @@ test("resolveAndroidPreflight records devices and boot state through injected sp
           stderr: "",
         };
       }
+      if (args.at(-1) === "size") return { status: 0, stdout: "Physical size: 1080x2400\n" };
+      if (args.at(-1) === "density") return { status: 0, stdout: "Physical density: 420\n" };
       return { status: 0, stdout: "1\n", stderr: "" };
     },
   });
@@ -315,6 +317,8 @@ test("resolveAndroidPreflight records devices and boot state through injected sp
   assert.deepEqual(calls, [
     ["/sdk/platform-tools/adb", "devices", "-l"],
     ["/sdk/platform-tools/adb", "-s", "emulator-5554", "shell", "getprop", "sys.boot_completed"],
+    ["/sdk/platform-tools/adb", "-s", "emulator-5554", "shell", "wm", "size"],
+    ["/sdk/platform-tools/adb", "-s", "emulator-5554", "shell", "wm", "density"],
   ]);
 });
 
@@ -695,4 +699,55 @@ test("runAndroidProof writes deferred environment report without running smokes"
   assert.deepEqual(commands, []);
   assert.equal(report.status, "deferred");
   assert.equal(report.failures[0].failureCode, "android_sdk_missing");
+});
+
+test("runtime proof preserves device display overrides and refuses unreadable display state", () => {
+  const inspect = (size, density) => resolveAndroidPreflight({ strict: true, device: "phone" }, {
+    resolveAndroidEnvironment: () => ({ sdk: "/sdk", adb: "/sdk/platform-tools/adb" }),
+    spawnSync: (_, args) => {
+      const values = {
+        "-l": "List of devices attached\nphone\tdevice\n",
+        "sys.boot_completed": "1\n",
+        size,
+        density,
+      };
+      return { status: 0, stdout: values[args.at(-1)] };
+    },
+  });
+  const teardown = environment => buildProofSteps({}, environment).find(step => step.teardownCommands).teardownCommands;
+  const size = "Physical size: 1440x3200\r\nOverride size: 720x1600\r\n";
+  const density = "Physical density: 450\nOverride density: 280\n";
+  assert.deepEqual(teardown(inspect(size, density)), [
+    "adb -s phone shell wm size 720x1600",
+    "adb -s phone shell wm density 280",
+  ]);
+  assert.deepEqual(teardown(inspect("Physical size: 1440x3200\n", density)), [
+    "adb -s phone shell wm size reset",
+    "adb -s phone shell wm density 280",
+  ]);
+  assert.equal(inspect("", density).status, "fail");
+  assert.equal(inspect(size, "Physical density: 450\nOverride density: unknown").status, "fail");
+});
+
+test("a successful wm command must also restore the original display before downstream checks", () => {
+  for (const ignored of ["size", "density", null]) {
+    const { report } = runAndroidProof({ strict: true, continueOnFailure: true }, {
+      resolveAndroidPreflight: () => ({
+        status: "pass", deviceSerial: "phone", display: { size: "720x1600", density: "280" },
+      }),
+      runCommand: command => {
+        const states = {
+          "adb -s phone shell wm size": "Physical size: 1440x3200\nOverride size: " + (ignored === "size" ? "720x1280" : "720x1600"),
+          "adb -s phone shell wm density": "Physical density: 450\nOverride density: " + (ignored === "density" ? "320" : "280"),
+        };
+        return { status: 0, stdout: states[command] ?? "" };
+      },
+      writeReports: () => ({}),
+    });
+    assert.equal(report.status, ignored ? "fail" : "pass");
+    if (ignored) {
+      assert.equal(report.steps.at(-1).unsafeDownstream, true);
+      assert.match(report.steps.at(-1).reason, new RegExp(ignored));
+    }
+  }
 });

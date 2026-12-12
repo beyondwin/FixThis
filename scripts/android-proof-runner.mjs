@@ -81,6 +81,10 @@ const failureCatalog = Object.freeze({
     reason: "The selected Android device has not completed boot.",
     nextAction: "Wait until `adb shell getprop sys.boot_completed` prints `1`, then rerun `npm run android:proof -- --strict`.",
   },
+  display_state_unavailable: {
+    reason: "Cannot determine the original display settings for the runtime evidence check.",
+    nextAction: "Confirm that adb shell wm size and adb shell wm density report the physical and any overridden values.",
+  },
   multiple_devices: {
     reason: "Multiple ready Android devices are connected. Rerun with --device <serial>.",
     nextAction: "Rerun with `npm run android:proof -- --strict --device <serial>`.",
@@ -261,8 +265,8 @@ export function buildProofSteps(options = {}, environment = {}) {
     [...adbArgs, "shell", "am", "start", "-W", "-n", sampleActivity],
   ].map((args) => args.map(shellQuote).join(" ")).join(" && ");
   const runtimeDisplayTeardownCommands = [
-    [...adbArgs, "shell", "wm", "size", "reset"],
-    [...adbArgs, "shell", "wm", "density", "reset"],
+    [...adbArgs, "shell", "wm", "size", environment.display?.size ?? "reset"],
+    [...adbArgs, "shell", "wm", "density", environment.display?.density ?? "reset"],
   ].map((args) => args.map(shellQuote).join(" "));
   const sampleArgs = [
     "scripts/fixthis-smoke.sh",
@@ -297,6 +301,11 @@ export function buildProofSteps(options = {}, environment = {}) {
       setupCommand: runtimeDisplaySetupCommand,
       prerequisiteCommand: samplePrerequisiteCommand,
       teardownCommands: runtimeDisplayTeardownCommands,
+      displayChecks: environment.display && ["size", "density"].map(setting => ({
+        setting,
+        expected: environment.display[setting],
+        command: [...adbArgs, "shell", "wm", setting].map(shellQuote).join(" "),
+      })),
       failureCode: "runtime_evidence_failed",
       reportPath: "build/reports/fixthis-runtime-evidence/report.json",
     },
@@ -323,6 +332,15 @@ function sdkFromEnvironment(environment) {
 function adbFromEnvironment(environment) {
   const sdk = sdkFromEnvironment(environment);
   return environment.adb || (sdk ? join(sdk, "platform-tools", process.platform === "win32" ? "adb.exe" : "adb") : null);
+}
+
+function originalDisplayValue(result, setting) {
+  if (result.status !== 0) return null;
+  const pattern = setting === "size"
+    ? /^Physical size: \d+x\d+(?:\r?\nOverride size: (\d+x\d+))?$/
+    : /^Physical density: \d+(?:\r?\nOverride density: (\d+))?$/;
+  const match = pattern.exec(String(result.stdout || "").trim());
+  return match ? match[1] ?? "reset" : null;
 }
 
 export function resolveAndroidPreflight(options = {}, deps = {}) {
@@ -361,7 +379,7 @@ export function resolveAndroidPreflight(options = {}, deps = {}) {
     });
     bootCompletedStdout = boot.stdout || "";
   }
-  return classifyAndroidEnvironment({
+  const environment = classifyAndroidEnvironment({
     strict: options.strict,
     sdk,
     adb,
@@ -370,6 +388,16 @@ export function resolveAndroidPreflight(options = {}, deps = {}) {
     device: options.device,
     envSerial: process.env.ANDROID_SERIAL || null,
   });
+  if (environment.status !== "pass") return environment;
+  const read = setting => originalDisplayValue(
+    spawn(adb, ["-s", selection.serial, "shell", "wm", setting], { cwd: repoRoot, encoding: "utf8", env }),
+    setting,
+  );
+  const display = { size: read("size"), density: read("density") };
+  if (!display.size || !display.density) {
+    return { ...environment, status: statusForBlocker(options.strict), ...failureForCode("display_state_unavailable") };
+  }
+  return { ...environment, display };
 }
 
 export function normalizeStepResult(step, result) {
@@ -466,6 +494,15 @@ function runProofStep(step, run, commandEnvironment) {
       try {
         const teardown = normalizeStepResult(step, run(teardownCommand, commandEnvironment));
         if (teardown.status === "fail") teardownFailures.push(teardown);
+      } catch (error) {
+        teardownFailures.push(failedStepFromError(step, error));
+      }
+    }
+    for (const { command, setting, expected } of step.displayChecks || []) {
+      try {
+        if (originalDisplayValue(run(command, commandEnvironment), setting) !== expected) {
+          throw new Error(`Could not verify restored display ${setting} (expected ${expected})`);
+        }
       } catch (error) {
         teardownFailures.push(failedStepFromError(step, error));
       }
