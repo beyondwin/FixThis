@@ -151,12 +151,13 @@ class FeedbackSessionService(
         readSession = { sessionId -> materialize(registry.getSession(sessionId)) },
         collect = runtimeEvidenceCoordinator::collect,
         render = { session, itemIds -> CompactHandoffRenderer.render(session, itemIds = itemIds) },
-        markSent = { sessionId, prompt, itemIds ->
+        markSent = { sessionId, prompt, itemIds, draftOnly ->
             materialize(
                 feedbackDraftService.sendDraftToAgent(
                     sessionId = sessionId,
                     prompt = prompt,
                     targetItemIds = itemIds,
+                    draftOnly = draftOnly,
                 ),
             )
         },
@@ -440,7 +441,8 @@ class FeedbackSessionService(
     suspend fun sendDraftToAgentWithRuntimeEvidence(
         sessionId: String,
         itemIds: List<String>,
-    ): SendDraftToAgentWithRuntimeEvidenceResult = runtimeEvidenceHandoffService.sendDraftToAgentWithRuntimeEvidence(sessionId, itemIds)
+        draftOnly: Boolean = false,
+    ): SendDraftToAgentWithRuntimeEvidenceResult = runtimeEvidenceHandoffService.sendDraftToAgentWithRuntimeEvidence(sessionId, itemIds, draftOnly)
 
     fun markReadyForAgent(sessionId: String): SessionDto = materialize(feedbackDraftService.markReadyForAgent(sessionId))
 

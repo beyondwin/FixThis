@@ -80,7 +80,8 @@ class FeedbackSessionStore(
         sessionId: String,
         markdownSnapshot: String?,
         targetItemIds: List<String>? = null,
-    ): SessionDto = delegate.sendDraftToAgent(sessionId, markdownSnapshot, targetItemIds)
+        draftOnly: Boolean = false,
+    ): SessionDto = delegate.sendDraftToAgent(sessionId, markdownSnapshot, targetItemIds, draftOnly)
 
     fun markItemsHandedOff(sessionId: String, itemIds: List<String>): SessionDto = delegate.markItemsHandedOff(sessionId, itemIds)
 

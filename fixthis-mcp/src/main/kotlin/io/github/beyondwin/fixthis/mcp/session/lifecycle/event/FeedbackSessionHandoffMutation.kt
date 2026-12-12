@@ -5,6 +5,8 @@ import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionStatusDto
 import io.github.beyondwin.fixthis.mcp.session.handoff.FeedbackDelivery
 import io.github.beyondwin.fixthis.mcp.session.handoff.FeedbackHandoffBatch
+import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.canHandOff
+import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.selectionChanged
 
 internal data class PreparedHandoffMutation(
     val session: SessionDto,
@@ -21,26 +23,26 @@ internal object FeedbackSessionHandoffMutation {
     ): PreparedHandoffMutation? {
         val targetSet = targetItemIds?.toSet()
         val candidates = session.items.filter { item ->
-            val matchesTarget = targetSet == null || item.itemId in targetSet
-            matchesTarget &&
-                (
-                    item.delivery == FeedbackDelivery.DRAFT ||
-                        (item.delivery == FeedbackDelivery.SENT && item.status == AnnotationStatusDto.READY)
-                    )
+            (targetSet == null || item.itemId in targetSet) && item.canHandOff()
         }
         if (candidates.isEmpty()) return null
 
+        val selected = candidates.map { it.itemId }
+        if (targetSet != null && targetSet != selected.toSet()) {
+            selectionChanged()
+        }
         val batch = FeedbackHandoffBatch(
             batchId = batchId(),
             sequenceNumber = session.handoffBatches.size + 1,
             createdAtEpochMillis = now,
-            itemIds = candidates.map { it.itemId },
+            itemIds = targetItemIds?.distinct() ?: selected,
             markdownSnapshot = markdownSnapshot,
         )
+        val selectedIds = selected.toSet()
         val updatedItems = session.items.map { item ->
-            val matchesTarget = targetSet == null || item.itemId in targetSet
             when {
-                item.delivery == FeedbackDelivery.DRAFT && matchesTarget -> item.copy(
+                item.itemId !in selectedIds -> item
+                item.delivery == FeedbackDelivery.DRAFT -> item.copy(
                     delivery = FeedbackDelivery.SENT,
                     handoffBatchId = batch.batchId,
                     sentAtEpochMillis = now,
@@ -48,14 +50,11 @@ internal object FeedbackSessionHandoffMutation {
                     status = AnnotationStatusDto.READY,
                     updatedAtEpochMillis = now,
                 )
-                item.delivery == FeedbackDelivery.SENT &&
-                    item.status == AnnotationStatusDto.READY &&
-                    matchesTarget -> item.copy(
+                else -> item.copy(
                     handoffBatchId = batch.batchId,
                     lastHandedOffAtEpochMillis = now,
                     updatedAtEpochMillis = now,
                 )
-                else -> item
             }
         }
         return PreparedHandoffMutation(

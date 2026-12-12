@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpServer
 import io.github.beyondwin.fixthis.cli.BridgeConnectionException
 import io.github.beyondwin.fixthis.mcp.console.events.ConsoleEventBus
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
+import io.github.beyondwin.fixthis.mcp.session.draft.DraftSaveService
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionException
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.SESSION_CLOSED_PREFIX
 import java.io.File
@@ -180,12 +181,16 @@ class FeedbackConsoleServer private constructor(
     }
 
     private companion object {
-        fun consoleRouteTable(config: FeedbackConsoleServerConfig) = ConsoleRouteTable(
+        fun consoleRouteTable(
+            config: FeedbackConsoleServerConfig,
+            drafts: DraftSaveService = DraftSaveService(),
+        ) = ConsoleRouteTable(
             listOf(
                 ServerVersionRoutes(),
                 ConsoleEventRoutes(config.service, config.eventBus),
                 ConsoleEventDiagnosticsRoutes(config.eventBus),
                 SessionRoutes(
+                    drafts = drafts,
                     service = config.service,
                     consoleAssetsDir = config.consoleAssetsDir,
                     eventBus = config.eventBus,
@@ -194,7 +199,7 @@ class FeedbackConsoleServer private constructor(
                 DeviceRoutes(config.service, config.eventBus),
                 ConnectionRoutes(config.service, config.eventBus),
                 PreviewRoutes(config.service, config.eventBus),
-                FeedbackItemRoutes(config.service, config.eventBus),
+                FeedbackItemRoutes(config.service, config.eventBus, drafts),
                 ArtifactRoutes(config.service),
                 HandoffPreviewRoutes(config.service),
                 MarkHandedOffRoutes(config.service, config.eventBus),

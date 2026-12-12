@@ -3,6 +3,7 @@ package io.github.beyondwin.fixthis.mcp.console
 import com.sun.net.httpserver.HttpExchange
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
 import io.github.beyondwin.fixthis.mcp.session.handoff.CompactHandoffRenderer
+import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.requireSelection
 
 internal class HandoffPreviewRoutes(private val service: FeedbackSessionService) : ConsoleRoute {
     private val pathPrefix = "/api/sessions/"
@@ -25,6 +26,7 @@ internal class HandoffPreviewRoutes(private val service: FeedbackSessionService)
             }
             val session = service.findSession(sessionId)
                 ?: throw FeedbackConsoleHttpException(404, "session not found")
+            session.requireSelection(body.itemIds)
             val markdown = CompactHandoffRenderer.render(session, itemIds = body.itemIds)
             exchange.sendMarkdown(200, markdown)
         }

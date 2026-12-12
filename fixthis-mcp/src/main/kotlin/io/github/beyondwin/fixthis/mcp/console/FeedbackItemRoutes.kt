@@ -8,6 +8,7 @@ import io.github.beyondwin.fixthis.mcp.console.events.ConsoleEventBus
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
 import io.github.beyondwin.fixthis.mcp.session.PreviewFeedbackFingerprintCheck
 import io.github.beyondwin.fixthis.mcp.session.PreviewFeedbackLiveSaveRequest
+import io.github.beyondwin.fixthis.mcp.session.draft.DRAFT_INSTANCE_HEADER
 import io.github.beyondwin.fixthis.mcp.session.draft.DraftSaveService
 import io.github.beyondwin.fixthis.mcp.session.draft.PreviewFeedbackRequestValidationException
 import io.github.beyondwin.fixthis.mcp.session.draft.StaleDraftRevisionException
@@ -65,29 +66,29 @@ internal class FeedbackItemRoutes(
                 val request = exchange.decodeSavePreviewFeedbackItemsBody()
                 val sessionId = requestSessionId(request.sessionId)
                 val ifMatch = exchange.requestHeaders.getFirst("If-Match")
-                try {
-                    draftSaveService.validateIfMatch(sessionId, ifMatch)
-                } catch (error: StaleDraftRevisionException) {
-                    exchange.sendStaleDraftConflict(sessionId, error.currentRev)
-                    return@requireMethod
-                }
-                val result = try {
-                    request.validateComments()
-                    runBlocking {
-                        service.savePreviewFeedbackItemsWithLiveFingerprintMetadata(
-                            PreviewFeedbackLiveSaveRequest(
-                                sessionId = sessionId,
-                                previewId = request.previewId,
-                                workspaceId = request.workspaceId,
-                                items = request.items,
-                                fallbackScreen = request.screen,
-                                fingerprintCheck = PreviewFeedbackFingerprintCheck(
-                                    frozenFingerprint = request.frozenFingerprint,
-                                    forceMismatchOverride = request.forceMismatchOverride,
+                exchange.responseHeaders.set(DRAFT_INSTANCE_HEADER, draftSaveService.instance)
+                val (result, nextRev) = try {
+                    draftSaveService.save(sessionId, ifMatch, exchange.requestHeaders.getFirst(DRAFT_INSTANCE_HEADER)) {
+                        request.validateComments()
+                        runBlocking {
+                            service.savePreviewFeedbackItemsWithLiveFingerprintMetadata(
+                                PreviewFeedbackLiveSaveRequest(
+                                    sessionId = sessionId,
+                                    previewId = request.previewId,
+                                    workspaceId = request.workspaceId,
+                                    items = request.items,
+                                    fallbackScreen = request.screen,
+                                    fingerprintCheck = PreviewFeedbackFingerprintCheck(
+                                        frozenFingerprint = request.frozenFingerprint,
+                                        forceMismatchOverride = request.forceMismatchOverride,
+                                    ),
                                 ),
-                            ),
-                        )
+                            )
+                        }
                     }
+                } catch (_: StaleDraftRevisionException) {
+                    exchange.sendStaleDraftConflict(sessionId)
+                    return@requireMethod
                 } catch (error: PreviewFeedbackRequestValidationException) {
                     throw error.toConsoleHttpException()
                 } catch (error: ScreenFingerprintMismatch) {
@@ -104,7 +105,6 @@ internal class FeedbackItemRoutes(
                 result.fingerprintUnavailableReason?.let { reason ->
                     exchange.responseHeaders.set("X-FixThis-Fingerprint-Unavailable-Reason", reason)
                 }
-                val nextRev = draftSaveService.bumpRev(sessionId)
                 exchange.responseHeaders.set("ETag", "\"$nextRev\"")
                 eventBus.emitSessionUpdated(result.session)
                 exchange.sendJson(200, result.session)
@@ -122,8 +122,9 @@ internal class FeedbackItemRoutes(
                     throw FeedbackConsoleHttpException(400, "itemIds must not be empty (legacy {prompt} body is no longer accepted; use {itemIds:[...]})")
                 }
                 val sessionId = requestSessionId(request.sessionId)
+                val draftOnly = exchange.requestHeaders.getFirst("X-FixThis-Draft-Only") == "true"
                 val result = runBlocking {
-                    service.sendDraftToAgentWithRuntimeEvidence(sessionId, request.itemIds)
+                    service.sendDraftToAgentWithRuntimeEvidence(sessionId, request.itemIds, draftOnly)
                 }
                 eventBus.emitSessionUpdated(result.session)
                 exchange.sendJson(
@@ -268,8 +269,10 @@ internal class FeedbackItemRoutes(
 
     private fun currentId(): String = service.requireCurrentSession().sessionId
 
-    private fun HttpExchange.sendStaleDraftConflict(sessionId: String, currentRev: String) {
-        val serverDraft: SessionDto? = runCatching { service.getSession(sessionId) }.getOrNull()
+    private fun HttpExchange.sendStaleDraftConflict(sessionId: String) {
+        val (serverDraft, currentRev) = draftSaveService.snapshot(sessionId) {
+            runCatching { service.getSession(sessionId) }.getOrNull()
+        }
         val readiness = FirstRunReadinessCatalog.stalePreview(
             cause = "A newer save advanced the draft revision since this client last synced.",
             details = mapOf("currentRev" to currentRev),

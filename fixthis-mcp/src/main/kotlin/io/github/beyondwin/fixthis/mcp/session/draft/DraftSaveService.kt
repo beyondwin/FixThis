@@ -1,73 +1,46 @@
 package io.github.beyondwin.fixthis.mcp.session.draft
 
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * In-memory revision tracker for the preview draft save endpoint
- * (`/api/items/batch`). Spec S1.4.5 — older save / newer edits conflict policy.
- *
- * Each successful save bumps a per-session monotonic counter. The HTTP layer
- * surfaces the current value as `ETag: "<rev>"` and enforces `If-Match` on
- * subsequent saves:
- *
- * - First save (no rev yet): If-Match must be absent OR `*`. Rev becomes 1.
- * - Later save: If-Match must equal the current rev (as a quoted string) OR `*`.
- * - Mismatch / missing-when-required → [StaleDraftRevisionException]
- *   (HTTP 412 by the route).
- *
- * The rev is process-scoped and orthogonal to the existing screen fingerprint
- * check (HTTP 409); both can fire on the same request and are evaluated
- * independently. Callers MUST call [bumpRev] only after a successful persist
- * so failed downstream commits do not corrupt the counter.
- */
+internal const val DRAFT_INSTANCE_HEADER = "X-FixThis-Draft-Instance"
+internal const val DRAFT_REVISION_HEADER = "X-FixThis-Draft-Revision"
+
+/** Per-console optimistic revisions. A restart invalidates browser recovery bases. */
 internal class DraftSaveService {
-    private val revs = ConcurrentHashMap<String, Long>()
+    val instance = UUID.randomUUID().toString()
+    private class Revision(var value: Long = 0L)
+    private val revisions = ConcurrentHashMap<String, Revision>()
 
-    /** Returns the current rev as the string used in ETag / If-Match. */
-    fun currentRev(sessionId: String): String = (revs[sessionId] ?: 0L).toString()
+    private fun revision(sessionId: String) = revisions.computeIfAbsent(sessionId) { Revision() }
 
-    /**
-     * Validates [ifMatch] against the current rev for [sessionId]. Throws
-     * [StaleDraftRevisionException] if the precondition fails. Does NOT bump
-     * the rev — call [bumpRev] after the downstream save succeeds.
-     */
-    fun validateIfMatch(sessionId: String, ifMatch: String?) {
-        val previous = revs[sessionId] ?: 0L
-        val normalized = ifMatch?.trim()
-        val matches = when {
-            normalized == "*" -> true
-            normalized == null -> previous == 0L
-            else -> normalized.trim('"') == previous.toString()
+    fun <T> snapshot(sessionId: String, read: () -> T): Pair<T, String> {
+        val rev = revision(sessionId)
+        return synchronized(rev) { read() to rev.value.toString() }
+    }
+
+    fun currentRev(sessionId: String): String = snapshot(sessionId) { Unit }.second
+
+    // The HTTP handler is blocking. Hold only this session's monitor through persistence,
+    // never through writing the HTTP response. Exceptions leave the revision unchanged.
+    fun <T> save(sessionId: String, ifMatch: String?, clientInstance: String?, persist: () -> T): Pair<T, String> {
+        val rev = revision(sessionId)
+        return synchronized(rev) {
+            val tag = ifMatch?.trim()
+            val matches = if (tag == null) rev.value == 0L else tag.removeSurrounding("\"") == rev.value.toString()
+            val restarted = clientInstance != null && clientInstance != instance
+            if (tag != "*" && (!matches || restarted)) {
+                throw StaleDraftRevisionException(rev.value.toString())
+            }
+            val result = persist()
+            rev.value++
+            result to rev.value.toString()
         }
-        if (!matches) {
-            throw StaleDraftRevisionException(currentRev = previous.toString())
-        }
     }
 
-    /** Atomically bump the rev for [sessionId] and return the new value. */
-    fun bumpRev(sessionId: String): String {
-        val next = revs.compute(sessionId) { _, prev -> (prev ?: 0L) + 1L }!!
-        return next.toString()
-    }
-
-    /**
-     * Convenience that validates + bumps in one step. Production code SHOULD
-     * use [validateIfMatch] before the save and [bumpRev] only after the save
-     * succeeds; this entry point is kept for the unit tests that exercise
-     * the state machine without a real persist.
-     */
-    fun commitSave(sessionId: String, ifMatch: String?): String {
-        validateIfMatch(sessionId, ifMatch)
-        return bumpRev(sessionId)
-    }
-
-    /** Test/teardown hook — drop tracked revs. */
-    fun reset() {
-        revs.clear()
-    }
+    fun commitSave(sessionId: String, ifMatch: String?): String = save(sessionId, ifMatch, null) { Unit }.second
 }
 
-/** Thrown when a save's `If-Match` doesn't match the current rev. */
 internal class StaleDraftRevisionException(
     val currentRev: String,
 ) : RuntimeException("Stale draft save: current rev is $currentRev")

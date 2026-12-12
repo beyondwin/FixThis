@@ -3,6 +3,9 @@ package io.github.beyondwin.fixthis.mcp.console
 import com.sun.net.httpserver.HttpExchange
 import io.github.beyondwin.fixthis.mcp.console.events.ConsoleEventBus
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
+import io.github.beyondwin.fixthis.mcp.session.draft.DRAFT_INSTANCE_HEADER
+import io.github.beyondwin.fixthis.mcp.session.draft.DRAFT_REVISION_HEADER
+import io.github.beyondwin.fixthis.mcp.session.draft.DraftSaveService
 import io.github.beyondwin.fixthis.mcp.session.handoff.FeedbackQueueFormatter
 import kotlinx.serialization.Serializable
 import java.io.File
@@ -14,6 +17,7 @@ internal class SessionRoutes(
     private val service: FeedbackSessionService,
     private val consoleAssetsDir: File?,
     private val eventBus: ConsoleEventBus,
+    private val drafts: DraftSaveService,
     private val packagedIndexHtml: String? = null,
 ) : ConsoleRoute {
     override fun matches(path: String): Boolean = path == "/" ||
@@ -32,19 +36,7 @@ internal class SessionRoutes(
                 exchange.sendNoContent()
             }
             "/api/session" -> exchange.requireMethod("GET") {
-                val current = service.currentSessionOrNull()
-                if (current == null) {
-                    exchange.sendText(200, "null", "application/json; charset=utf-8")
-                } else {
-                    val availabilityHash = current.runtimeEvidence.hashCode().toUInt().toString(HEX_RADIX)
-                    val etag = etagOf("${current.sessionId}:$availabilityHash", current.updatedAtEpochMillis)
-                    if (exchange.ifNoneMatch() == etag) {
-                        exchange.sendNotModified(etag)
-                    } else {
-                        exchange.responseHeaders.set("ETag", etag)
-                        exchange.sendJson(200, current)
-                    }
-                }
+                exchange.currentSessionSnapshot()
             }
             "/api/sessions" -> exchange.requireMethod("GET") {
                 val list = service.listSessions(
@@ -62,7 +54,8 @@ internal class SessionRoutes(
             }
             "/api/session/open" -> exchange.requireMethod("POST") {
                 val request = exchange.decodeOpenSessionBody()
-                val session = service.openSession(request.packageName, request.sessionId, request.newSession)
+                val opened = service.openSession(request.packageName, request.sessionId, request.newSession)
+                val session = exchange.draftSnapshot(opened.sessionId)
                 eventBus.emitSessionUpdated(session)
                 exchange.sendJson(200, session)
             }
@@ -78,6 +71,29 @@ internal class SessionRoutes(
             }
             else -> exchange.handleRuntimeEvidencePolicy()
         }
+    }
+
+    private fun HttpExchange.currentSessionSnapshot() {
+        val current = service.currentSessionOrNull()?.let { draftSnapshot(it.sessionId) }
+        if (current == null) {
+            sendText(200, "null", "application/json; charset=utf-8")
+        } else {
+            val availabilityHash = current.runtimeEvidence.hashCode().toUInt().toString(HEX_RADIX)
+            val etag = etagOf("${current.sessionId}:$availabilityHash", current.updatedAtEpochMillis)
+            if (ifNoneMatch() == etag) {
+                sendNotModified(etag)
+            } else {
+                responseHeaders.set("ETag", etag)
+                sendJson(200, current)
+            }
+        }
+    }
+
+    private fun HttpExchange.draftSnapshot(sessionId: String): io.github.beyondwin.fixthis.mcp.session.dto.SessionDto {
+        val (session, revision) = drafts.snapshot(sessionId) { service.getSession(sessionId) }
+        responseHeaders.set(DRAFT_INSTANCE_HEADER, drafts.instance)
+        responseHeaders.set(DRAFT_REVISION_HEADER, "\"$revision\"")
+        return session
     }
 
     private fun HttpExchange.handleIndex() {

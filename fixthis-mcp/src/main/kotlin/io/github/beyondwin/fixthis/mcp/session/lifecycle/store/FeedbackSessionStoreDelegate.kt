@@ -271,8 +271,10 @@ internal class FeedbackSessionStoreDelegate(
         sessionId: String,
         markdownSnapshot: String?,
         targetItemIds: List<String>? = null,
+        draftOnly: Boolean = false,
     ): SessionDto = withEventBackedMutation(sessionId, "markSent") {
         val session = getSessionLocked(sessionId)
+        if (draftOnly) session.requireHandoffSelection(targetItemIds.orEmpty(), draftOnly)
         val now = clock()
         val prepared = FeedbackSessionHandoffMutation.prepare(
             session = session,
@@ -293,7 +295,7 @@ internal class FeedbackSessionStoreDelegate(
             throw FeedbackSessionException("itemIds must not be empty")
         }
         val session = getSessionLocked(sessionId)
-        val targetSet = itemIds.toSet()
+        val targetSet = session.requireSelection(itemIds).mapTo(mutableSetOf()) { it.itemId }
         val now = clock()
         val updatedItems = session.items.map { item ->
             if (item.itemId in targetSet) {

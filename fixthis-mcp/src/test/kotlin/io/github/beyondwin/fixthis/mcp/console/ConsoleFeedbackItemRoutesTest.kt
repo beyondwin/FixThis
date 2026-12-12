@@ -539,15 +539,26 @@ class ConsoleFeedbackItemRoutesTest {
                 """.trimIndent()
 
                 val first = ConsoleHttpTestClient(server.url).postJson("/api/items/batch", firstBody)
+                val instance = first.header("X-FixThis-Draft-Instance")
+                assertTrue(!instance.isNullOrBlank())
+                val current = ConsoleHttpTestClient(server.url).getResponse("/api/session")
+                assertEquals(instance, current.header("X-FixThis-Draft-Instance"))
+                assertEquals(first.header("ETag"), current.header("X-FixThis-Draft-Revision"))
+                val stale = ConsoleHttpTestClient(server.url).postJson(
+                    "/api/items/batch",
+                    firstBody,
+                    headers = mapOf("If-Match" to first.header("ETag")!!, "X-FixThis-Draft-Instance" to "previous"),
+                )
+                assertEquals(412, stale.statusCode)
                 val duplicateRetry = ConsoleHttpTestClient(server.url).postJson(
                     "/api/items/batch",
                     firstBody,
-                    headers = mapOf("If-Match" to "*"),
+                    headers = mapOf("If-Match" to first.header("ETag")!!),
                 )
                 val retryWithNewItem = ConsoleHttpTestClient(server.url).postJson(
                     "/api/items/batch",
                     retryWithNewItemBody,
-                    headers = mapOf("If-Match" to "*"),
+                    headers = mapOf("If-Match" to duplicateRetry.header("ETag")!!),
                 )
 
                 assertEquals(200, first.statusCode)

@@ -261,10 +261,12 @@ class ConsoleRuntimeEvidenceRoutesTest {
     }
 }
 
-private class CountingRuntimeBridge :
-    FixThisBridge by FakeFixThisBridge(),
+internal class CountingRuntimeBridge(device: FixThisBridge = FakeFixThisBridge()) :
+    FixThisBridge by device,
     RuntimeEvidenceBridge {
     val runtimeCalls = AtomicInteger()
+
+    var onContext: () -> Unit = {}
 
     override fun capabilities(packageName: String): CliRuntimeEvidenceCapabilities {
         runtimeCalls.incrementAndGet()
@@ -273,6 +275,7 @@ private class CountingRuntimeBridge :
 
     override suspend fun context(packageName: String): CliRuntimeEvidenceContext {
         runtimeCalls.incrementAndGet()
+        onContext()
         error("runtime context should not be requested")
     }
 

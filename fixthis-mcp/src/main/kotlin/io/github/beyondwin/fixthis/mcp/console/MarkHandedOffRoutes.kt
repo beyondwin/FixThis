@@ -33,6 +33,7 @@ internal class MarkHandedOffRoutes(
             val session = try {
                 service.markItemsHandedOff(sessionId, body.itemIds)
             } catch (error: FeedbackSessionException) {
+                if (error.message?.startsWith("ITEM_NOT_EDITABLE:") == true) throw error
                 throw FeedbackConsoleHttpException(404, "session not found")
             }
             eventBus.emitSessionUpdated(session)

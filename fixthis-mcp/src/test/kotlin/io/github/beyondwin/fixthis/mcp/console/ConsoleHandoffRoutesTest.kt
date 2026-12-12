@@ -185,6 +185,36 @@ class ConsoleHandoffRoutesTest {
     }
 
     @Test
+    fun removedOrDuplicateIdsCannotPartiallyCopyMarkOrSend() {
+        val store = FeedbackSessionStore()
+        val service = FeedbackSessionService(FakeFixThisBridge(), store, "/repo", "io.github.beyondwin.fixthis.sample")
+        val (sessionId, itemId) = seedSessionWithOneItem(store, service)
+        val server = FeedbackConsoleServer(service = service, port = 0)
+        server.start()
+        try {
+            val client = ConsoleHttpTestClient(server.url)
+            val before = store.getSession(sessionId)
+            for (other in listOf("deleted", itemId)) {
+                for (suffix in listOf("handoff-preview", "items/mark-handed-off")) {
+                    val result = client.postJson(
+                        path = "/api/sessions/$sessionId/$suffix",
+                        body = """{"itemIds":["$itemId","$other"]}""",
+                    )
+                    assertEquals(409, result.statusCode)
+                }
+            }
+            val sent = client.postJson(
+                path = "/api/agent-handoffs",
+                body = """{"sessionId":"$sessionId","itemIds":["$itemId","deleted"]}""",
+            )
+            assertEquals(409, sent.statusCode)
+            assertEquals(before, store.getSession(sessionId))
+        } finally {
+            server.stop()
+        }
+    }
+
+    @Test
     fun handoffPreviewEndpointReturnsMarkdownForRequestedItems() {
         val store = FeedbackSessionStore()
         val service = FeedbackSessionService(

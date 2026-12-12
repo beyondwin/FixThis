@@ -372,10 +372,12 @@ class FeedbackDraftService(
         sessionId: String,
         prompt: String? = null,
         targetItemIds: List<String>? = null,
+        draftOnly: Boolean = false,
     ): SessionDto = store.sendDraftToAgent(
         sessionId,
         markdownSnapshot = prompt?.takeIf { it.isNotBlank() } ?: FeedbackQueueFormatter.toMarkdown(store.getSession(sessionId)),
         targetItemIds = targetItemIds,
+        draftOnly = draftOnly,
     )
 
     fun markReadyForAgent(sessionId: String): SessionDto = store.markReadyForAgent(sessionId)

@@ -2,10 +2,12 @@ package io.github.beyondwin.fixthis.mcp.session.runtime
 
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
+import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationStatusDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.handoff.FeedbackDelivery
+import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -22,6 +24,46 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class RuntimeEvidenceHandoffServiceTest {
+    @Test
+    fun claimedItemIsRejectedBeforeAutomaticCollection() = runBlocking {
+        val sent = sentSession(RuntimeEvidencePolicy.AUTO_ON_HANDOFF)
+        val claimed = sent.copy(items = sent.items.map { it.copy(status = AnnotationStatusDto.IN_PROGRESS) })
+        val service = RuntimeEvidenceHandoffService(
+            readSession = { claimed },
+            collect = { error("collected for claimed item") },
+            render = { _, _ -> error("rendered claimed item") },
+            markSent = { _, _, _, _ -> error("sent claimed item") },
+        )
+        assertFailsWith<FeedbackSessionException> { service.sendDraftToAgentWithRuntimeEvidence("s1", listOf("i1")) }
+        Unit
+    }
+
+    @Test
+    fun multiScreenSkipsOnlyAutoAndRejectsUnknownIdsBeforeSending() = runBlocking {
+        val original = draftSession(RuntimeEvidencePolicy.AUTO_ON_HANDOFF)
+        val session = original.copy(
+            screens = original.screens + SnapshotDto("screen2", 2_000, displayName = "Second"),
+            items = original.items + original.items.single().copy(itemId = "i2", screenId = "screen2"),
+        )
+        val batches = mutableListOf<List<String>>()
+        val service = RuntimeEvidenceHandoffService(
+            readSession = { session },
+            collect = { error("must not collect") },
+            render = { _, ids -> ids.joinToString() },
+            markSent = { _, _, ids, _ ->
+                batches.add(ids)
+                session
+            },
+        )
+        val ids = listOf("i2", "i1")
+        assertFailsWith<FeedbackSessionException> { service.sendDraftToAgentWithRuntimeEvidence("s1", ids + "unknown") }
+        val result = service.sendDraftToAgentWithRuntimeEvidence("s1", ids)
+        assertEquals(listOf(ids), batches)
+        assertFalse(result.runtimeEvidence.attempted)
+        assertEquals("multiple_screens", result.runtimeEvidence.skippedReason)
+        assertTrue(result.prompt.contains("reason=multiple_screens"))
+    }
+
     @Test
     fun autoCollectionFinishesBeforeRereadRenderAndMarkSent() = runBlocking {
         val calls = mutableListOf<String>()
@@ -41,7 +83,7 @@ class RuntimeEvidenceHandoffServiceTest {
                 calls += "render"
                 "final prompt"
             },
-            markSent = { _, prompt, _ ->
+            markSent = { _, prompt, _, _ ->
                 assertTrue(prompt.startsWith("final prompt\n\nruntimeEvidenceAttempt:"))
                 calls += "mark-sent"
                 sentSession(RuntimeEvidencePolicy.AUTO_ON_HANDOFF)
@@ -113,7 +155,7 @@ class RuntimeEvidenceHandoffServiceTest {
         val broken = service(
             policy = RuntimeEvidencePolicy.AUTO_ON_HANDOFF,
             collect = { failedCapture },
-            markSent = { _, _, _ -> throw failure },
+            markSent = { _, _, _, _ -> throw failure },
         )
         assertEquals(
             failure,
@@ -139,7 +181,7 @@ class RuntimeEvidenceHandoffServiceTest {
                 assertTrue(collectionFinished)
                 "prompt"
             },
-            markSent = { _, _, _ ->
+            markSent = { _, _, _, _ ->
                 assertTrue(collectionFinished)
                 sentSession(RuntimeEvidencePolicy.AUTO_ON_HANDOFF).also { current = it }
             },
@@ -169,7 +211,7 @@ class RuntimeEvidenceHandoffServiceTest {
                 renderCalls.incrementAndGet()
                 "shared prompt"
             },
-            markSent = { _, _, _ ->
+            markSent = { _, _, _, _ ->
                 markCalls.incrementAndGet()
                 sentSession(RuntimeEvidencePolicy.AUTO_ON_HANDOFF)
             },
@@ -247,7 +289,7 @@ class RuntimeEvidenceHandoffServiceTest {
         policy: RuntimeEvidencePolicy,
         collect: suspend (RuntimeEvidenceCaptureRequest) -> RuntimeEvidenceCaptureResult,
         render: (SessionDto, List<String>) -> String = { _, _ -> "prompt" },
-        markSent: (String, String, List<String>) -> SessionDto = { _, _, _ -> sentSession(policy) },
+        markSent: (String, String, List<String>, Boolean) -> SessionDto = { _, _, _, _ -> sentSession(policy) },
     ): RuntimeEvidenceHandoffService = RuntimeEvidenceHandoffService(
         readSession = { draftSession(policy) },
         collect = collect,

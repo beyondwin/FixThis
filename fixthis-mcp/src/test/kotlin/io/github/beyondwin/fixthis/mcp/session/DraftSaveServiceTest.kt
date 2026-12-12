@@ -2,6 +2,9 @@ package io.github.beyondwin.fixthis.mcp.session
 
 import io.github.beyondwin.fixthis.mcp.session.draft.DraftSaveService
 import io.github.beyondwin.fixthis.mcp.session.draft.StaleDraftRevisionException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -15,6 +18,43 @@ import kotlin.test.assertFailsWith
  * [ConsoleFeedbackDraftConflictRoutesTest] for the integration coverage.
  */
 class DraftSaveServiceTest {
+    @Test
+    fun exceptionsAndCancellationReleaseTheSessionWithoutAdvancing() {
+        val service = DraftSaveService()
+        for (error in listOf(IllegalStateException(), java.util.concurrent.CancellationException())) {
+            assertFailsWith<RuntimeException> { service.save("a", null, null) { throw error } }
+            assertEquals("0", service.currentRev("a"))
+        }
+        assertEquals("1", service.commitSave("a", null))
+    }
+
+    @Test
+    fun concurrentSavesFromOneRevisionHaveOneWinnerAndIndependentSessionsProgress() {
+        val service = DraftSaveService()
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val pool = Executors.newFixedThreadPool(3)
+        fun save(id: String, persist: () -> Unit): String = service.save(id, null, null, persist).second
+        try {
+            val first = pool.submit<String> {
+                save("a") {
+                    entered.countDown()
+                    check(release.await(5, TimeUnit.SECONDS))
+                }
+            }
+            check(entered.await(5, TimeUnit.SECONDS))
+            val second = pool.submit<Boolean> { runCatching { save("a") {} }.exceptionOrNull() is StaleDraftRevisionException }
+            assertEquals("1", pool.submit<String> { save("b") {} }.get(3, TimeUnit.SECONDS))
+            release.countDown()
+            assertEquals("1", first.get())
+            assertEquals(true, second.get())
+            assertEquals("1", service.currentRev("a"))
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+        }
+    }
+
     @Test
     fun firstSaveReturnsEtagOne() {
         val service = DraftSaveService()
