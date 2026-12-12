@@ -375,3 +375,34 @@ test('another tab closing the session leaves the local edit recoverable', async 
   await page.waitForFunction(() => !FixThisConsoleDebug.getState().session);
   assert.equal(await page.evaluate(hasEdit), true);
 });
+
+test('ready agent loop requests a missing first image and keeps a loaded preview', async t => {
+  const {waitForReadyConsole} = await import('./console-proof-device.mjs');
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`
+    <select id="devicePicker"><option>phone</option></select>
+    <div id="connectionCard" data-connection-state="ready">
+      <button id="connectionPrimaryAction" data-connection-action="CAPTURE">Capture screen</button>
+    </div>
+    <img id="snapshotImage">
+  `);
+  await page.evaluate(serial => {
+    document.querySelector('option').value = serial;
+    window.captures = 0;
+    document.querySelector('button').onclick = () => {
+      window.captures++;
+      document.querySelector('img').src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80"/>'
+      );
+    };
+  }, process.env.ANDROID_SERIAL || 'phone');
+  const ready = waitForReadyConsole(page);
+  await Promise.all([
+    ready,
+    page.waitForFunction(() => document.querySelector('img').naturalWidth === 64, undefined, {timeout: 3000}),
+  ]);
+  await waitForReadyConsole(page);
+  assert.equal(await page.evaluate(() => window.captures), 1);
+});

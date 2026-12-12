@@ -2,7 +2,7 @@
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import process from "node:process";
-import { selectProofDevice } from "./console-proof-device.mjs";
+import { waitForReadyConsole } from "./console-proof-device.mjs";
 import { fileURLToPath } from "node:url";
 import {
   installRuntimeFixture,
@@ -227,67 +227,6 @@ function androidDeviceName(environment) {
 function ensureMcpDistribution() {
   runCommand("./gradlew", [":fixthis-mcp:installDist", "--no-daemon"], { cwd: repoRoot, stdio: "inherit" });
   return join(repoRoot, "fixthis-mcp/build/install/fixthis-mcp/bin/fixthis-mcp");
-}
-
-async function readyDiagnostics(page) {
-  return await page.evaluate(() => {
-    const card = document.getElementById("connectionCard");
-    const image = document.getElementById("snapshotImage");
-    return {
-      connectionState: card?.dataset.connectionState || null,
-      connectionText: card?.textContent?.replace(/\s+/g, " ").trim() || null,
-      imagePresent: Boolean(image),
-      imageComplete: Boolean(image?.complete),
-      naturalWidth: image?.naturalWidth || 0,
-      naturalHeight: image?.naturalHeight || 0,
-      error: document.getElementById("error")?.textContent || null,
-    };
-  });
-}
-
-async function previewImageReady(page) {
-  return await page.evaluate(() => {
-    const image = document.getElementById("snapshotImage");
-    return Boolean(image?.complete && image.naturalWidth > 0 && image.naturalHeight > 0);
-  });
-}
-
-async function ensurePreviewImage(page, timeoutMs = 90_000) {
-  const deadline = Date.now() + timeoutMs;
-  let lastCaptureClickAt = 0;
-  while (Date.now() < deadline) {
-    if (await previewImageReady(page)) return;
-    const canCapture = await page.evaluate(() => {
-      const action = document.getElementById("connectionPrimaryAction");
-      return Boolean(action && !action.disabled);
-    });
-    const now = Date.now();
-    if (canCapture && now - lastCaptureClickAt > 2_000) {
-      lastCaptureClickAt = now;
-      await page.evaluate(() => document.getElementById("connectionPrimaryAction")?.click());
-    }
-    await page.waitForTimeout(500);
-  }
-  throw new Error(`Preview image did not become ready: ${JSON.stringify(await readyDiagnostics(page))}`);
-}
-
-async function waitForReadyConsole(page) {
-  await page.waitForSelector("#connectionPrimaryAction", { timeout: 60_000 });
-  await selectProofDevice(page);
-  const connectionState = await page.getAttribute("#connectionCard", "data-connection-state");
-  if (connectionState !== "ready") {
-    await page.evaluate(() => document.getElementById("connectionPrimaryAction")?.click());
-  }
-  try {
-    await page.waitForFunction(
-      () => document.getElementById("connectionCard")?.dataset.connectionState === "ready",
-      undefined,
-      { timeout: 60_000 },
-    );
-    await ensurePreviewImage(page);
-  } catch (error) {
-    throw new Error(`Console did not reach ready preview state: ${error.message}; diagnostics=${JSON.stringify(await readyDiagnostics(page))}`);
-  }
 }
 
 async function dragAreaAnnotation(page, box, index) {

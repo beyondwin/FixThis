@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
-import { selectProofDevice } from "./console-proof-device.mjs";
+import { waitForReadyConsole } from "./console-proof-device.mjs";
 import { fileURLToPath } from "node:url";
 import { resolveAndroidEnvironment } from "./evidence-runner.mjs";
 import { createMcpJsonRpcClient } from "./mcp-json-rpc-client.mjs";
@@ -520,28 +520,6 @@ function verifyReportForRuntimeFixture({ fixture, projectWorkDir, environment })
     },
   );
   return parseJsonObject(stdout, "install-agent verify report");
-}
-
-async function waitForReadyConsole(page) {
-  await page.waitForSelector("#connectionPrimaryAction", { timeout: 60_000 });
-  await selectProofDevice(page);
-  const connectionState = await page.getAttribute("#connectionCard", "data-connection-state");
-  if (connectionState !== "ready") {
-    await page.evaluate(() => document.getElementById("connectionPrimaryAction")?.click());
-  }
-  await page.waitForFunction(
-    () => document.getElementById("connectionCard")?.dataset.connectionState === "ready",
-    undefined,
-    { timeout: 60_000 },
-  );
-  await page.waitForFunction(
-    () => {
-      const image = document.getElementById("snapshotImage");
-      return Boolean(image?.complete && image.naturalWidth > 0 && image.naturalHeight > 0);
-    },
-    undefined,
-    { timeout: 90_000 },
-  );
 }
 
 export function annotationDragPoints(box, index) {
