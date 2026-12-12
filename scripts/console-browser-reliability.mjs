@@ -46,18 +46,19 @@ async function openConsolePage(context, url) {
   return page;
 }
 
-async function postJson(page, path, body) {
-  return page.evaluate(async ({ path, body }) => {
+async function postJson(page, path, body, etag) {
+  return page.evaluate(async ({ path, body, etag }) => {
     const response = await fetch(path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'If-Match': '*' },
+      headers: { 'Content-Type': 'application/json', ...(etag ? { 'If-Match': etag } : {}) },
       body: JSON.stringify(body),
     });
     return {
       status: response.status,
+      etag: response.headers.get('ETag'),
       json: await response.json(),
     };
-  }, { path, body });
+  }, { path, body, etag });
 }
 
 async function createDraftAnnotation(page, comment) {
@@ -371,7 +372,8 @@ async function testRepeatedSaveToMcpIdempotency() {
     };
 
     const first = await postJson(page, '/api/items/batch', body);
-    const duplicate = await postJson(page, '/api/items/batch', body);
+    assert.equal((await postJson(page, '/api/items/batch', body)).status, 412);
+    const duplicate = await postJson(page, '/api/items/batch', body, first.etag);
 
     assert.equal(first.status, 200);
     assert.equal(duplicate.status, 200);
@@ -411,7 +413,85 @@ async function testReplayOverflowDiagnostics() {
   });
 }
 
+async function testStudioHttp() {
+  const { chromium } = await loadPlaywright();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ permissions: ['clipboard-write', 'clipboard-read'] });
+    context.setDefaultTimeout(8000);
+    const page = await openConsolePage(context, process.env.STUDIO_FIXTURE_URL);
+    const other = await openConsolePage(await browser.newContext(), process.env.STUDIO_FIXTURE_URL);
+    const responseFor = (tab, suffix) => tab.waitForResponse(res => new URL(res.url()).pathname.endsWith(suffix));
+    const submit = async (tab, button, suffix) => {
+      const result = responseFor(tab, suffix);
+      await tab.click(button);
+      return result;
+    };
+    const copy = async (expectedTag, comment) => {
+      const marked = responseFor(page, '/items/mark-handed-off');
+      marked.catch(() => {});
+      const preview = responseFor(page, '/handoff-preview');
+      preview.catch(() => {});
+      const saved = await submit(page, '#copyPromptButton', '/items/batch');
+      assert.equal(saved.status(), 200);
+      assert.equal(saved.request().headers()['if-match'], expectedTag);
+      const item = (await saved.json()).items.find(it => it.comment === comment);
+      for (const res of await Promise.all([preview, marked])) {
+        assert.equal(res.status(), 200);
+        assert.deepEqual(res.request().postDataJSON().itemIds, [item.itemId]);
+      }
+      return saved.headers().etag;
+    };
+    await createDraftAnnotation(page, 'First');
+    await createDraftAnnotation(other, 'Other tab');
+    await page.route('**/handoff-preview', route => route.fulfill({ status: 503, json: { error: 'offline' } }), { times: 1 });
+    const rejected = responseFor(page, '/handoff-preview');
+    const saved = await submit(page, '#copyPromptButton', '/items/batch');
+    assert.equal(saved.status(), 200);
+    assert.equal(saved.request().headers()['if-match'], undefined);
+    assert.equal((await rejected).status(), 503);
+    const firstTag = await copy(saved.headers().etag, 'First');
+    assert.equal(firstTag, '"2"');
+    const stale = await submit(other, '#copyPromptButton', '/items/batch');
+    assert.equal(stale.status(), 412);
+    await other.click('#sessionBoundarySheet [data-boundary-action="cancel"]');
+    assert.equal(await other.inputValue('#annotationCommentInput'), 'Other tab');
+    await page.reload();
+    await page.waitForFunction(() => window.FixThisConsoleDebug?.getState().session?.items.length === 1);
+    await createDraftAnnotation(page, 'Second');
+    assert.equal(await copy(firstTag, 'Second'), '"3"');
+    await other.close();
+    const ids = await page.evaluate(() => window.FixThisConsoleDebug.getState().session.items.map(item => item.itemId));
+    assert.equal(ids.length, 2);
+    await page.route('**/api/agent-handoffs', route => route.fulfill({ status: 503, json: { error: 'offline' } }), { times: 1 });
+    for (const expected of [503, 200]) {
+      const sent = await submit(page, '#sendAgentButton', '/api/agent-handoffs');
+      assert.deepEqual(sent.request().postDataJSON().itemIds, ids);
+      assert.equal(sent.status(), expected);
+      if (expected === 200) {
+        assert.equal((await sent.json()).runtimeEvidence.skippedReason, 'multiple_screens');
+        // A duplicate POST after an acknowledgement is lost must not act like explicit Re-save.
+        const original = sent.request();
+        assert.equal(original.headers()['x-fixthis-draft-only'], 'true');
+        const replay = await context.request.post(original.url(), {
+          headers: {
+            'X-FixThis-Console-Token': original.headers()['x-fixthis-console-token'],
+            'X-FixThis-Draft-Only': 'true',
+          },
+          data: original.postDataJSON(),
+        });
+        assert.equal(replay.status(), 409);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 async function run() {
+  if (process.argv.includes('--studio')) return testStudioHttp();
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('./gradlew', [':fixthis-mcp:studioBrowserTest', '--no-daemon'], { stdio: 'inherit' });
   await testTwoTabSseSync();
   await testLatePreviewIsolation();
   await testSsePreviewPushDoesNotPollPreview();
@@ -433,6 +513,7 @@ async function run() {
 }
 
 run().catch((error) => {
-  console.error(error);
+  // Never print capability URLs from browser call logs.
+  console.error(String(error.stack || error).replace(/https?:\/\/[^\s"']+/g, '[fixture]'));
   process.exit(1);
 });

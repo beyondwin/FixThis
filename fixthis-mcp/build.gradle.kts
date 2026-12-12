@@ -121,3 +121,11 @@ dependencies {
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.junit)
 }
+
+tasks.register<JavaExec>("studioBrowserTest") {
+    group = "verification"
+    description = "Exercises the packaged Studio and Kotlin HTTP routes against a synthetic device."
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("io.github.beyondwin.fixthis.mcp.console.StudioBrowserFixtureKt")
+    workingDir = rootProject.projectDir
+}
