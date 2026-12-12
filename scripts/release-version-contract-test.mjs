@@ -28,6 +28,7 @@ test("release helper files do not hardcode the current package version", () => {
   const checkedScripts = [
     "fixthis-gradle-plugin/src/functionalTest/resources/release-consumer-fixture/app/build.gradle.kts",
     "scripts/check-release-readiness.mjs",
+    "scripts/verification-receipt-smoke.mjs",
     "scripts/install-fixthis-test.mjs",
   ];
 

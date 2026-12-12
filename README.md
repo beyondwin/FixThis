@@ -22,7 +22,7 @@ FixThis connects to **Jetpack Compose debug builds** over ADB.
 
 The screenshots show Point on `main`. The prototype uses sample data.
 Run the local console to connect a device and save feedback.
-See [unreleased changes](docs/releases/unreleased.md) for differences from v1.5.0.
+See [FixThis v1.6.0](docs/releases/v1.6.0.md) for source navigation and visual comparison.
 
 ## Quick Start: Sample App to Agent Handoff
 
@@ -82,7 +82,7 @@ For manual setup, apply the published plugin in the app module.
 
 ```kotlin
 plugins {
-    id("io.github.beyondwin.fixthis.compose") version "1.5.0"
+    id("io.github.beyondwin.fixthis.compose") version "1.6.0"
 }
 ```
 

@@ -22,7 +22,7 @@ npm install -g @beyondwin/fixthis
 
 # GitHub release on macOS or Linux
 curl -fsSL https://raw.githubusercontent.com/beyondwin/FixThis/main/scripts/install-fixthis.sh \
-  | bash -s -- --version v1.5.0
+  | bash -s -- --version v1.6.0
 ```
 
 Check `fixthis --version`. To upgrade a Homebrew install, run
@@ -60,7 +60,7 @@ Apply the published plugin to the app module’s `build.gradle.kts`.
 
 ```kotlin
 plugins {
-    id("io.github.beyondwin.fixthis.compose") version "1.5.0"
+    id("io.github.beyondwin.fixthis.compose") version "1.6.0"
 }
 ```
 

@@ -28,6 +28,8 @@ required before publishing any release.
 
 ## Unreleased
 
+## v1.6.0 — 2026-12-13
+
 ### Added
 
 - **Source navigation.** Open a saved source hint in Android Studio.
@@ -40,6 +42,10 @@ required before publishing any release.
 
 ### Changed
 
+- Review the selected notes before copying or sending them. Retries keep
+  note order and draft conflicts preserve local changes. Automatic diagnostics
+  skip multi-screen batches without dropping feedback.
+
 - The Point layout places the preview between History and Annotations.
   Narrow windows use drawers. Numbered pins stay aligned with their targets
   as you zoom, and overlapping pins open as a group.
@@ -47,6 +53,12 @@ required before publishing any release.
   sidekick shows **FixThis console waiting** or **FixThis console connected**.
 
 ### Fixed
+
+- Verification rejects ambiguous repeated targets. Reinstalls refresh source
+  hints, the source index limit is enforced in bytes, and disabling screenshots
+  now prevents capture.
+- The desktop bridge respects the selected ADB device and reduces wireless
+  round trips during diagnostics.
 
 - The sidekick finds the foreground activity even if the app resumes before
   the bridge finishes starting.

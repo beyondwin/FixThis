@@ -7,8 +7,9 @@ lists the package channels and how to verify them.
 
 ## Releases
 
-- [Unreleased changes](unreleased.md) — Point, feedback verification receipts,
-  startup and log collection fixes, and release tooling.
+- [Unreleased changes](unreleased.md)
+- [v1.6.0](v1.6.0.md) — Point, handoff review, Android Studio navigation,
+  verification receipts and visual comparison.
 - [v1.5.0](v1.5.0.md) — automatic bounded runtime diagnostics, the fixed-preset
   MCP collector, strict connected product-path proof, and evidence-integrity
   hardening.

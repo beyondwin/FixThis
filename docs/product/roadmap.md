@@ -3,7 +3,7 @@
 Use the [release notes](../releases/README.md) to check what a published
 version contains. The items under consideration have no release date.
 
-## Available in v1.5.0
+## Available in v1.6.0
 
 - Select a Compose component or a visual area in a debug app. Review the
   screenshot and likely source files before sharing feedback.
@@ -12,16 +12,15 @@ version contains. The items under consideration have no release date.
 - On **Save to MCP**, collect a limited set of Android diagnostics using
   host ADB. Choose Auto, Manual or Off for each session. **Copy Prompt**
   never starts collection.
-
-## On main, awaiting release
-
 - **Point** updates the desktop workspace, pin placement, compact drawers,
   theme support, sample app and connection indicator.
 - **Verification receipts** let an agent check a claimed item against its
   saved screen with `text_present`, `text_absent` or `target_present`.
   The agent can link a compatible result when resolving the note.
+- Open saved definitions and call sites in Android Studio. Compare existing
+  screenshots with a draggable divider when the screen and target match.
 
-See [unreleased changes](../releases/unreleased.md) for details.
+See the [release notes](../releases/v1.6.0.md) for details.
 
 ## Under consideration
 
