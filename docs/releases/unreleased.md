@@ -6,6 +6,8 @@ the [v1.5.0 notes](v1.5.0.md) for the published version.
 
 ## Highlights
 
+- **Source navigation.** Open a saved source hint in Android Studio.
+  Choose between a shared component definition and its call sites.
 - **Visual comparison.** Drag across a verification image to compare the
   selected target with its earlier position in the saved screen.
 - **Studio handoff.** Review shows the selected notes and screens before

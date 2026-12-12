@@ -30,6 +30,8 @@ required before publishing any release.
 
 ### Added
 
+- **Source navigation.** Open a saved source hint in Android Studio.
+  Choose between a shared component definition and its call sites.
 - Studio compares saved before and after images with a draggable, keyboard
   accessible divider and outlines the selected target in each frame.
 - Agents can verify a claimed note against the updated debug app and link

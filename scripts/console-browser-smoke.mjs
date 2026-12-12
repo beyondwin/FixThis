@@ -52,7 +52,10 @@ fake.sessions.set('session-2', makeSession('session-2', -10_000, [
     'Existing history annotation',
     'screen-session-2',
     { left: 40, top: 40, right: 160, bottom: 120 },
-    { sequenceNumber: 2 },
+    { sequenceNumber: 2, sourceCandidates: [{
+      file: 'src/Button.kt', repoFile: 'app/src/Button.kt', line: 5, confidence: 'LOW',
+      callSites: [{ file: 'src/Login.kt', line: 17, recommendedEditSite: true }],
+    }] },
   ),
   makePersistedItem(
     'item-question',
@@ -282,6 +285,11 @@ function screenshotSvg() {
 }
 
 async function handleApi(request, response, url) {
+  if (request.method === 'POST' && url.pathname === '/api/open-source') {
+    fake.openSource = await readJsonBody(request);
+    if (fake.openSource.callSiteIndex === null) return jsonResponse(response, { message: 'Studio unavailable.' }, 503);
+    return jsonResponse(response, { requested: true });
+  }
   if (request.method === 'GET' && url.pathname === '/api/session') return jsonResponse(response, currentSession());
   if (request.method === 'GET' && url.pathname === '/api/events') return textResponse(response, '', 204);
   if (request.method === 'GET' && url.pathname === '/api/server-version') {
@@ -685,6 +693,23 @@ async function runSmoke(baseUrl) {
       'annotationCommentInput',
       'Selecting a saved annotation should not move focus into its comment editor',
     );
+    const sourceChoice = page.getByLabel('Source location', { exact: true });
+    const openSource = page.getByRole('button', { name: 'Open in Android Studio' });
+    assert.equal(await openSource.isDisabled(), true);
+    assert.match(await sourceChoice.textContent(), /Definition.*Button.kt.*Call site.*Login.kt/s);
+    await sourceChoice.selectOption({ index: 2 });
+    await openSource.click();
+    await page.getByText('Sent to Android Studio.').waitFor();
+    assert.deepEqual(fake.openSource, {
+      sessionId: 'session-2', itemId: 'item-old', candidateIndex: 0, callSiteIndex: 0,
+      expectedFile: 'src/Login.kt', expectedLine: 17,
+    });
+    await sourceChoice.selectOption({ index: 1 });
+    await openSource.click();
+    await page.getByText('Studio unavailable.').waitFor();
+    assert.equal(await openSource.isEnabled(), true);
+    assert.equal(fake.openSource.expectedFile, 'app/src/Button.kt');
+    assert.equal(fake.openSource.expectedLine, 5);
     const compare = page.getByRole('slider', { name: 'Compare before and after' });
     await compare.waitFor({ state: 'visible' });
     await compare.press('ArrowRight');
@@ -972,8 +997,11 @@ async function runSmoke(baseUrl) {
     assert.equal(chipSuffixCleared.includes('·'), false,
       'Chip suffix must clear once interaction is unblocked');
 
-    // The deliberate stale write above is the only expected HTTP error.
-    assert.deepEqual(consoleErrors, ['Failed to load resource: the server responded with a status of 412 (Precondition Failed)']);
+    // Only the unavailable IDE and the deliberate stale write should fail.
+    assert.deepEqual(consoleErrors, [
+      'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+      'Failed to load resource: the server responded with a status of 412 (Precondition Failed)',
+    ]);
   } finally {
     await browser.close();
   }

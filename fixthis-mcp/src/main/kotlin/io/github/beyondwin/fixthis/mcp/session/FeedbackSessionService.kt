@@ -94,7 +94,7 @@ class FeedbackSessionService(
     runtimeEvidenceBridge: RuntimeEvidenceBridge = bridge as? RuntimeEvidenceBridge
         ?: UnavailableRuntimeEvidenceBridge(),
 ) {
-    private val configuredProjectRoot = File(projectRoot).canonicalFile
+    internal val configuredProjectRoot = File(projectRoot).canonicalFile
     private val connectionService = ConsoleConnectionService(bridge)
     private val screenshotArtifactPromoter = ScreenshotArtifactPromoter()
     private val targetEvidenceService = TargetEvidenceService(

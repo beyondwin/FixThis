@@ -86,6 +86,17 @@ the original frame. Review the target details, source suggestions, agent
 questions and any linked verification result. Copied notes can still read
 **Draft**. The open count includes work in progress.
 
+Under **Source location**, choose the shared component definition to inspect
+all uses, or a call site to inspect one screen. Check the suggested file
+and line, then click **Open in Android Studio**. When only one location has
+high confidence and no other location is listed, it is preselected.
+
+FixThis checks common Android Studio installations under `/Applications`,
+`/opt/android-studio` and `C:\Program Files\Android`. For a different
+installation, set `FIXTHIS_STUDIO_EXECUTABLE` to the absolute path of the
+Android Studio launcher before starting the desktop server. If it cannot
+open the file, the suggested location stays visible for manual navigation.
+
 When both saved images match in size and verification recognizes the screen
 and target, drag across the image or use the slider's arrow keys. **Before**
 is on the left and **After** on the right. Each outline follows its own

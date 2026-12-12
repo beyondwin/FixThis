@@ -650,3 +650,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   background:var(--paper); box-shadow:0 0 3px var(--ink);
 }
 .comparison input { accent-color:var(--accent); padding:0; margin:0; cursor:ew-resize; background:transparent }
+
+.source-navigation { display:grid; grid-template-columns:minmax(0,1fr); gap:6px }
+.source-navigation select { width:100%; text-overflow:ellipsis }
+.source-navigation :is(span,p) { font-size:.929rem; overflow-wrap:anywhere; color:var(--sub) }
+.source-navigation :empty { display:none }
+.source-navigation button { background:var(--muted); border-color:var(--grid); white-space:normal }

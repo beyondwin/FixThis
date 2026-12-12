@@ -201,6 +201,7 @@ class FeedbackConsoleServer private constructor(
                 PreviewRoutes(config.service, config.eventBus),
                 FeedbackItemRoutes(config.service, config.eventBus, drafts),
                 ArtifactRoutes(config.service),
+                OpenSourceRoutes(config.service),
                 HandoffPreviewRoutes(config.service),
                 MarkHandedOffRoutes(config.service, config.eventBus),
             ),

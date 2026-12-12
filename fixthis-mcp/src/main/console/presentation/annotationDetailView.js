@@ -1,4 +1,4 @@
-// @requires presentation/editorSelection.js, annotations.js, runtimeEvidence.js, verificationReceipt.js, viewmodel/reliabilityPresentation.js, domain/targetReliabilityViewModel.js, presentation/selectionOverlayView.js
+// @requires presentation/sourceNavigation.js, presentation/editorSelection.js, annotations.js, runtimeEvidence.js, verificationReceipt.js, viewmodel/reliabilityPresentation.js, domain/targetReliabilityViewModel.js, presentation/selectionOverlayView.js
             function itemBounds(item) {
               return boundsForTarget(item?.target) || item?.bounds || item?.target?.bounds || null;
             }
@@ -176,9 +176,7 @@
               ];
               const candidates = sourceCandidates.slice(1, 3).map((candidate, index) => ['Source ' + (index + 2), sourceCandidateLine(candidate)]);
               const callSites = sourceCandidateCallSites(sourceCandidates[0]);
-              const callSiteRows = callSites.length
-                ? [['Shared component used at', callSites.join(', ')]]
-                : [];
+              const callSiteRows = callSites.length ? [['Shared component used at', callSites.join(', ')]] : [];
               const warnings = (targetEvidence.warnings || []).map((warning, index) => ['Warning ' + (index + 1), warning]);
               const reliability = item?.targetReliability || {};
               const hasReliability = Boolean(reliability.confidence || (reliability.warnings || []).length);
@@ -468,6 +466,7 @@
                     targetDetailsHtml(item) +
                   '</section>' +
                   '<section class="annotation-section evidence-section">' +
+                    sourceNavigationHtml(item) +
                     evidenceDetailsHtml(item) +
                   '</section>' +
                   runtimeEvidenceSectionHtml(item) +
@@ -529,6 +528,7 @@
                   }
                 });
               });
+              bindSourceNavigation(draftItems, editSessionId, item);
               bindVerificationComparison(draftItems, state.session, item);
               bindRuntimeEvidenceCollection(draftItems, item);
             }

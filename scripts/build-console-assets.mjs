@@ -199,10 +199,8 @@ async function buildOnce({ reproducible } = {}) {
   // closure can then be shortened without mangling any DTO or DOM property.
   const fields = new Set(['lastSessionsEtag', 'lastSessionEtag', 'pendingMutationCount', 'consecutiveFailures']);
   const bindings = CONTRACT_SYMBOLS.filter(name => !fields.has(name)).join(', ');
-  const concatenated = `const { ${bindings} } = (() => {
-${entries.join('\n')}
-return { ${bindings} };
-})();`;
+  // Keep helpers at top level during tree shaking, then wrap the retained code.
+  const concatenated = `${entries.join('\n')}\npublishConsole({ ${bindings} });`;
 
   const target = resolve(root, 'fixthis-mcp/src/main/resources/console/app.js');
   const mapPath = `${target}.map`;
@@ -224,7 +222,9 @@ return { ${bindings} };
 
   const result = await esbuild({
     stdin: { contents: concatenated, loader: 'js', sourcefile: 'app.js' },
-    bundle: false, write: false, outfile: target, minify: false,
+    banner: { js: `const { ${bindings} } = (() => { let api; const publishConsole = value => { api = value; };` },
+    footer: { js: 'return api; })();' },
+    bundle: false, format: 'iife', treeShaking: true, write: false, outfile: target, minify: false,
     minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: true,
     target: ['es2020'], sourcemap: 'linked', legalComments: 'inline',
   });

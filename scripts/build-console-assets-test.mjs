@@ -68,12 +68,12 @@ test('--check returns 0 immediately after a reproducible build', () => {
 
 test('topological order matches legacy hand-curated array', () => {
   execFileSync('node', [script], { cwd: root, stdio: 'pipe' });
-  const generated = readFileSync(targetJs, 'utf8');
-  // Use stable identifiers that survive minifyWhitespace (no //#region markers after minification)
-  const stateIdx = generated.indexOf('DefaultLivePreviewIntervalMs');
-  const annotationsIdx = generated.indexOf('isInteractionBlocked');
-  const renderingIdx = generated.indexOf('renderOverlayBox');
-  const mainIdx = generated.indexOf('FixThisConsoleDebug');
+  // Private function names are minified. Inspect the actual ordered input in the linked map.
+  const [source] = JSON.parse(readFileSync(targetJs + '.map', 'utf8')).sourcesContent;
+  const stateIdx = source.indexOf('//#region state.js\n');
+  const annotationsIdx = source.indexOf('//#region annotations.js\n');
+  const renderingIdx = source.indexOf('//#region presentation/selectionOverlayView.js\n');
+  const mainIdx = source.indexOf('//#region main.js\n');
   assert.ok(stateIdx >= 0 && stateIdx < annotationsIdx, 'state.js must precede annotations.js');
   assert.ok(annotationsIdx < renderingIdx, 'annotations.js must precede rendering.js');
   assert.ok(renderingIdx < mainIdx, 'main.js must be last');

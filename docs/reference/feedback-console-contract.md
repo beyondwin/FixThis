@@ -244,6 +244,22 @@ for session updates.
   headers. Once the stream is open, keep-alive or event write failures caused by
   client disconnect close the subscription quietly.
 
+## Opening a saved source location
+
+In History, a saved note with source candidates offers **Open in Android
+Studio**. A single high-confidence location can be opened directly. Multiple
+locations, weaker matches and stale hints require an explicit choice.
+Definitions and call sites are separate choices.
+
+The console sends an authenticated `POST /api/open-source` with `sessionId`,
+`itemId`, `candidateIndex`, optional `callSiteIndex`, `expectedFile` and
+`expectedLine`. The desktop server looks up the saved location again and
+checks that it matches the displayed choice. It accepts only unambiguous,
+readable project files with a `.kt`, `.java` or `.xml` extension. A missing
+or changed selection, unsupported path or unavailable launcher leaves the
+note untouched. A successful request means the launcher accepted the
+request or is still running. Studio does not inspect the IDE window.
+
 ## Verification receipt reflection
 
 The existing saved-annotation detail and compact History drawer are the only
@@ -583,13 +599,12 @@ external source map linked via `//# sourceMappingURL=app.js.map`, and a
 `console-build-meta.json` sidecar that `FeedbackConsoleAssets.kt` inlines
 into `window.FixThisConsoleConfig.buildMeta` at serve time.
 
-Identifier minification is disabled (`minifyIdentifiers: false`) so
-asset-contract tests grep for stable function names. A `CONTRACT_SYMBOLS`
-list in the build script guards each test-asserted symbol against
-accidental minifier elimination. Tests now read unbundled JS from
+The generator removes unused helpers and minifies private identifiers.
+It preserves script-level bindings listed in `CONTRACT_SYMBOLS` and checks
+their presence in the generated script. Order tests read module markers
+from the linked map. Source tests read unbundled JS from
 `fixthis-mcp/src/main/console/*.js` via `ConsoleSourceFixtures` (see
-`fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/fixtures/ConsoleSourceFixtures.kt`)
-rather than the minified `app.js`.
+`fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/fixtures/ConsoleSourceFixtures.kt`).
 
 ## Capture, notification and conflict handling
 
