@@ -1,20 +1,17 @@
 # IDE
 .idea/
-sample/.idea/
 *.iml
 
 # Gradle / Kotlin
 .gradle/
-/build/
-**/build/
+build/
 .kotlin/
-fixthis-mcp/build/generated/source/buildinfo/
-fixthis-compose-sidekick/build/generated/source/buildinfo/
 
 # Node
 node_modules/
 coverage/
 .nyc_output/
+beyondwin-fixthis-*.tgz
 
 # Android local/generated files
 local.properties
@@ -47,11 +44,25 @@ maven-central.properties
 npmrc.local
 .npmrc.local
 
-# FixThis local runtime/capture artifacts
+# FixThis local runtime and fixture artifacts
 .fixthis/
 .fixthis/eval-fixtures/
 build/reports/fixthis-source-matching/
+
+# Local screenshots and exported reports. Keep docs/assets/ trackable.
+/screenshots/
+/report/
+/reports/
+/FixThis-Point-results-*/
+/FixThis-Point-report.zip
 fixthis-*-marker.png
+/fixthis-responsive-stress-*.png
+
+# Browser tests and performance runs
+output/
+playwright-report/
+blob-report/
+test-results/
 
 # OS
 .DS_Store
@@ -75,8 +86,4 @@ docs/superpowers/
 .playwright-cli/
 .playwright-mcp/
 .worktrees/
-output/
-output/perf/
-playwright-report/
-test-results/
 .waygent
