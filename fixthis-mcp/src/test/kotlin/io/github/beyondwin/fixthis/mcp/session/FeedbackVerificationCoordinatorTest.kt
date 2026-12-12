@@ -2,9 +2,12 @@ package io.github.beyondwin.fixthis.mcp.session
 
 import io.github.beyondwin.fixthis.compose.core.model.FixThisNode
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
+import io.github.beyondwin.fixthis.compose.core.model.TargetKind
 import io.github.beyondwin.fixthis.compose.core.model.TreeKind
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndex
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndexEntry
+import io.github.beyondwin.fixthis.compose.core.target.TargetEvidenceFactory
+import io.github.beyondwin.fixthis.compose.core.target.TargetEvidenceInput
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
@@ -47,6 +50,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FeedbackVerificationCoordinatorTest {
+    @Test
+    fun deletedSecondAssignCannotVerifyFirstOnSameActivity() = withFixture(target = FixtureTarget.DELETED_ASSIGN) { fixture ->
+        val before = fixture.store.getSession(fixture.sessionId).items
+        val receipt = fixture.verify(targetPresent())
+        assertCheck(receipt, "SOURCE_INSTALL_FRESH", FeedbackVerificationCheckOutcome.PASSED)
+        assertCheck(receipt, "SCREEN_CONTEXT_MATCH", FeedbackVerificationCheckOutcome.PASSED)
+        assertEquals(FeedbackVerificationVerdict.WARN, receipt.verdict)
+        assertCheck(receipt, "ASSERTION_WARNING", FeedbackVerificationCheckOutcome.WARNING)
+        assertEquals(before, fixture.store.getSession(fixture.sessionId).items)
+        assertEquals(receipt, fixture.persistedReceipt())
+    }
+
     @Test
     fun successfulNodeVerificationPersistsBoundedAfterScreenshotThroughService() = withFixture { fixture ->
         val service = fixture.service()
@@ -173,9 +188,13 @@ class FeedbackVerificationCoordinatorTest {
     }
 
     @Test
-    fun visualAreaRequiresManualReviewAndNeverPasses() = withFixture(visualArea = true) { fixture ->
-        val receipt = fixture.verify()
-
+    fun visualAreaRequiresManualReviewAndNeverPasses() = withFixture(target = FixtureTarget.AREA) { fixture ->
+        val receipt = fixture.verify(
+            targetPresent(),
+            textPresent("Pay").copy(role = null),
+            FeedbackVerificationAssertionDto(FeedbackVerificationAssertionKind.TEXT_ABSENT, "Pay"),
+        )
+        assertEquals(3, receipt.checks.count { it.kind == "ASSERTION_WARNING" && it.outcome == FeedbackVerificationCheckOutcome.WARNING })
         assertEquals(FeedbackVerificationVerdict.WARN, receipt.verdict)
         assertCheck(receipt, "MANUAL_VISUAL_REVIEW_REQUIRED", FeedbackVerificationCheckOutcome.WARNING)
     }
@@ -318,9 +337,11 @@ class FeedbackVerificationCoordinatorTest {
         )
     }
 
+    private enum class FixtureTarget { NODE, AREA, DELETED_ASSIGN }
+
     private fun withFixture(
         baselineActivity: String? = "MainActivity",
-        visualArea: Boolean = false,
+        target: FixtureTarget = FixtureTarget.NODE,
         eventWriterFailure: Boolean = false,
         artifactHooks: (Fixture) -> VerificationArtifactStoreHooks = { VerificationArtifactStoreHooks() },
         block: (Fixture) -> Unit,
@@ -330,7 +351,8 @@ class FeedbackVerificationCoordinatorTest {
             val fixture = Fixture.create(
                 root = root,
                 baselineActivity = baselineActivity,
-                visualArea = visualArea,
+                visualArea = target == FixtureTarget.AREA,
+                deletedAssign = target == FixtureTarget.DELETED_ASSIGN,
                 eventWriterFailure = eventWriterFailure,
             )
             fixture.artifactStore = FeedbackVerificationArtifactStore(root, hooks = artifactHooks(fixture))
@@ -453,14 +475,21 @@ class FeedbackVerificationCoordinatorTest {
                 root: File,
                 baselineActivity: String?,
                 visualArea: Boolean,
+                deletedAssign: Boolean,
                 eventWriterFailure: Boolean,
             ): Fixture {
-                val node = payButton()
+                val first = payButton().copy(testTag = null, text = listOf("Assign"), boundsInWindow = FixThisRect(0f, 0f, 100f, 50f))
+                val node = if (deletedAssign) {
+                    first.copy(uid = "second", composeNodeId = 2, boundsInWindow = FixThisRect(0f, 300f, 100f, 350f))
+                } else {
+                    payButton()
+                }
+                val baseline = if (deletedAssign) listOf(first, node) else listOf(node)
                 val captureRoots = listOf(
                     SnapshotRootDto(
                         rootIndex = 0,
                         boundsInWindow = FixThisRect(0f, 0f, 720f, 1600f),
-                        mergedNodes = listOf(node),
+                        mergedNodes = if (deletedAssign) listOf(first) else baseline,
                     ),
                 )
                 val sourceIndex = SourceIndex(
@@ -513,7 +542,7 @@ class FeedbackVerificationCoordinatorTest {
                         capturedAtEpochMillis = 500L,
                         activityName = baselineActivity,
                         displayName = "Checkout",
-                        roots = captureRoots,
+                        roots = listOf(captureRoots.single().copy(mergedNodes = baseline)),
                         sourceIndexAvailable = true,
                         fingerprint = "baseline-fingerprint",
                     ),
@@ -532,6 +561,11 @@ class FeedbackVerificationCoordinatorTest {
                         updatedAtEpochMillis = 0L,
                         target = target,
                         selectedNode = node.takeUnless { visualArea },
+                        targetEvidence = if (deletedAssign) {
+                            TargetEvidenceFactory.build(TargetEvidenceInput(TargetKind.NODE, node, baseline, emptyList()))
+                        } else {
+                            null
+                        },
                         comment = "Verify checkout button",
                         delivery = FeedbackDelivery.DRAFT,
                     ),

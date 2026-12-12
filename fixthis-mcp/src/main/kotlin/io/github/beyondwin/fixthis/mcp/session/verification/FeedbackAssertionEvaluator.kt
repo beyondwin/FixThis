@@ -13,6 +13,13 @@ internal class FeedbackAssertionEvaluator {
         correspondence: FeedbackTargetCorrespondenceResult?,
     ): FeedbackAssertionEvaluation {
         val node = correspondence?.matchedNode
+        if (node == null && correspondence?.confidence == FeedbackTargetCorrespondence.LOW) {
+            return FeedbackAssertionEvaluation(
+                assertion = assertion,
+                outcome = FeedbackVerificationCheckOutcome.WARNING,
+                message = "Cannot identify a single target. Review the selection manually.",
+            )
+        }
         val correspondencePresent = correspondence?.confidence in setOf(
             FeedbackTargetCorrespondence.HIGH,
             FeedbackTargetCorrespondence.MEDIUM,

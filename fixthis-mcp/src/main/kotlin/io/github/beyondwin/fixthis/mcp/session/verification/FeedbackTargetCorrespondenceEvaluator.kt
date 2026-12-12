@@ -1,9 +1,8 @@
 package io.github.beyondwin.fixthis.mcp.session.verification
 
-import io.github.beyondwin.fixthis.compose.core.identity.IdentityHintFactory
+import io.github.beyondwin.fixthis.compose.core.identity.TestTagConvention
 import io.github.beyondwin.fixthis.compose.core.model.FixThisNode
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
-import io.github.beyondwin.fixthis.compose.core.model.IdentityHint
 import io.github.beyondwin.fixthis.compose.core.model.TreeKind
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
@@ -76,6 +75,7 @@ internal class FeedbackTargetCorrespondenceEvaluator {
     fun evaluate(
         item: AnnotationDto,
         currentScreen: SnapshotDto,
+        baselineScreen: SnapshotDto? = null,
     ): FeedbackTargetCorrespondenceResult = when (item.target) {
         is AnnotationTargetDto.Area ->
             FeedbackTargetCorrespondenceResult(
@@ -88,34 +88,74 @@ internal class FeedbackTargetCorrespondenceEvaluator {
                 ),
             )
 
-        is AnnotationTargetDto.Node -> evaluateNodeTarget(item, currentScreen)
+        is AnnotationTargetDto.Node -> evaluateNodeTarget(item, currentScreen, baselineScreen)
     }
 
     private fun evaluateNodeTarget(
         item: AnnotationDto,
         currentScreen: SnapshotDto,
+        baselineScreen: SnapshotDto?,
+    ): FeedbackTargetCorrespondenceResult {
+        val baseline = item.selectedNode ?: return ambiguous()
+        return matchNode(item, baseline, currentScreen, baselineScreen)
+    }
+
+    private fun matchNode(
+        item: AnnotationDto,
+        baseline: FixThisNode,
+        currentScreen: SnapshotDto,
+        baselineScreen: SnapshotDto?,
     ): FeedbackTargetCorrespondenceResult {
         val candidates = currentScreen.flattenedNodes()
+        val semantics = baseline.semanticStrings()
+        val nearby = item.nearbyNodes.flatMapTo(linkedSetOf()) { it.semanticStrings() } - semantics
         val context = CorrespondenceContext(
-            baselineNode = item.selectedNode,
-            targetBounds = item.target.boundsInWindow,
-            identityHint = item.targetEvidence?.identityHint,
-            baselineNearbyNodes = item.nearbyNodes,
-            currentNodes = candidates,
+            baseline,
+            item.target.boundsInWindow,
+            semantics,
+            baseline.path.dropLast(1),
+            TestTagConvention.parse(baseline.testTag) != null,
+            indexNeighbors(nearby, candidates),
         )
-        val scored = candidates.map { candidate ->
-            scoreCandidate(context, candidate)
-        }
-        val best = scored.sortedWith(CANDIDATE_COMPARATOR).firstOrNull()
-            ?.takeUnless { it.match.confidence == FeedbackTargetCorrespondence.NONE }
-        return best?.let(::matchedResult)
-            ?: FeedbackTargetCorrespondenceResult(
-                confidence = FeedbackTargetCorrespondence.NONE,
-                matchedNode = null,
-                reasons = listOf(TARGET_NOT_FOUND),
-                summary = null,
-            )
+        // Prefer the original semantics tree. Merged and unmerged snapshots may mirror a control.
+        val scored = candidates.map { scoreCandidate(context, it) }
+            .filter { it.match.confidence != FeedbackTargetCorrespondence.NONE }
+        val preferred = scored.filter { it.node.treeKind == baseline.treeKind }.ifEmpty { scored }
+        val ranked = preferred.sortedWith(CANDIDATE_COMPARATOR)
+        val best = ranked.firstOrNull() ?: return FeedbackTargetCorrespondenceResult(
+            confidence = FeedbackTargetCorrespondence.NONE,
+            matchedNode = null,
+            reasons = listOf(TARGET_NOT_FOUND),
+            summary = null,
+        )
+        val occurrence = item.targetEvidence?.occurrence
+        val repeated = occurrence?.let { it.count != 1 || it.selectedOrdinal != 1 } == true ||
+            baselineScreen?.flattenedNodes()?.any {
+                it.treeKind == baseline.treeKind && it.nodeKey() != baseline.nodeKey() && context.sameControlLabel(it)
+            } == true
+        val uncertain = repeated ||
+            ranked.drop(1).any {
+                CANDIDATE_COMPARATOR.compare(best, it) == 0 || context.sameControlLabel(it.node)
+            }
+        return if (uncertain || best.match.confidence == FeedbackTargetCorrespondence.LOW) ambiguous() else matchedResult(best)
     }
+
+    private fun indexNeighbors(nearby: Set<String>, candidates: List<FixThisNode>): Map<String, List<FixThisNode>> {
+        val neighbors = nearby.associateWith { mutableListOf<FixThisNode>() }
+        if (neighbors.isNotEmpty()) {
+            for (node in candidates) {
+                for (label in node.semanticStrings()) neighbors[label]?.add(node)
+            }
+        }
+        return neighbors
+    }
+
+    private fun ambiguous() = FeedbackTargetCorrespondenceResult(
+        confidence = FeedbackTargetCorrespondence.LOW,
+        matchedNode = null,
+        reasons = listOf(TARGET_LOW_CONFIDENCE),
+        summary = null,
+    )
 
     private fun matchedResult(best: ScoredCandidate): FeedbackTargetCorrespondenceResult = FeedbackTargetCorrespondenceResult(
         confidence = best.match.confidence,
@@ -128,44 +168,14 @@ internal class FeedbackTargetCorrespondenceEvaluator {
         context: CorrespondenceContext,
         candidate: FixThisNode,
     ): ScoredCandidate {
-        val baselineRole = context.baselineNode?.role
-        val roleCompatible = baselineRole == null || baselineRole == candidate.role
-        val stableTagMatches = context.baselineNode?.testTag
-            ?.takeUnless(String::isBlank)
-            ?.let { it == candidate.testTag } == true
-        val identityHintMatches = context.identityHint.matches(candidate)
-        val baselineSemantics = context.baselineNode?.semanticStrings().orEmpty()
-        val candidateSemantics = candidate.semanticStrings()
-        val exactSemanticOverlapCount = baselineSemantics.intersect(candidateSemantics).size
-        val semanticOverlap = exactSemanticOverlapCount > 0
+        val exactSemanticOverlapCount = candidate.semanticStrings().count(context.semantics::contains)
         val intersectionOverUnion = context.targetBounds.intersectionOverUnion(candidate.boundsInWindow)
-        val spatiallyCompatible = intersectionOverUnion > 0.0
-        val nearbyContextOverlap = context.baselineNearbyNodes
-            .flatMapTo(linkedSetOf()) { it.semanticStrings() }
-            .intersect(
-                context.currentNodes
-                    .asSequence()
-                    .filterNot { it.nodeKey() == candidate.nodeKey() }
-                    .filter { it.boundsInWindow.isNear(candidate.boundsInWindow) }
-                    .flatMap { it.semanticStrings().asSequence() }
-                    .toSet(),
-            )
-            .isNotEmpty()
-
-        val match = MatchSignals(
-            roleCompatible = roleCompatible,
-            stableTagMatches = stableTagMatches,
-            identityHintMatches = identityHintMatches,
-            semanticOverlap = semanticOverlap,
-            spatiallyCompatible = spatiallyCompatible,
-            nearbyContextOverlap = nearbyContextOverlap,
-        ).classify()
-        return ScoredCandidate(
-            node = candidate,
-            match = match,
-            exactSemanticOverlapCount = exactSemanticOverlapCount,
-            intersectionOverUnion = intersectionOverUnion,
-        )
+        val match = if (context.compatible(candidate)) {
+            context.matchCompatible(candidate, intersectionOverUnion, exactSemanticOverlapCount)
+        } else {
+            MatchResult(FeedbackTargetCorrespondence.NONE, TARGET_NOT_FOUND)
+        }
+        return ScoredCandidate(candidate, match, exactSemanticOverlapCount, intersectionOverUnion)
     }
 
     private fun SnapshotDto.flattenedNodes(): List<FixThisNode> = roots
@@ -179,18 +189,6 @@ internal class FeedbackTargetCorrespondenceEvaluator {
         .distinctBy { it.nodeKey() }
         .toList()
 
-    private fun IdentityHint?.matches(candidate: FixThisNode): Boolean {
-        if (this == null) return false
-        val candidateHint = IdentityHintFactory.from(candidate)
-        val conventionMatches = composableNameHint != null &&
-            composableNameHint == candidateHint?.composableNameHint &&
-            variantHint == candidateHint?.variantHint
-        val stableLabelMatches = stableLabel
-            ?.takeUnless(String::isBlank)
-            ?.let { it == candidateHint?.stableLabel } == true
-        return conventionMatches || stableLabelMatches
-    }
-
     private data class ScoredCandidate(
         val node: FixThisNode,
         val match: MatchResult,
@@ -199,45 +197,55 @@ internal class FeedbackTargetCorrespondenceEvaluator {
     )
 
     private data class CorrespondenceContext(
-        val baselineNode: FixThisNode?,
+        val baselineNode: FixThisNode,
         val targetBounds: FixThisRect,
-        val identityHint: IdentityHint?,
-        val baselineNearbyNodes: List<FixThisNode>,
-        val currentNodes: List<FixThisNode>,
-    )
-
-    private data class MatchSignals(
-        val roleCompatible: Boolean,
-        val stableTagMatches: Boolean,
-        val identityHintMatches: Boolean,
-        val semanticOverlap: Boolean,
-        val spatiallyCompatible: Boolean,
-        val nearbyContextOverlap: Boolean,
+        val semantics: Set<String>,
+        val parent: List<String>,
+        val componentTag: Boolean,
+        val neighbors: Map<String, List<FixThisNode>>,
     ) {
-        fun classify(): MatchResult = when {
-            isStableTagMatch() ->
-                MatchResult(FeedbackTargetCorrespondence.HIGH, MATCHED_STABLE_TAG)
-            isIdentityHintMatch() ->
-                MatchResult(FeedbackTargetCorrespondence.HIGH, MATCHED_IDENTITY_HINT)
-            isSemanticSpatialMatch() ->
-                MatchResult(FeedbackTargetCorrespondence.MEDIUM, MATCHED_ROLE_SEMANTICS_SPATIAL)
-            isNearbySpatialMatch() ->
-                MatchResult(FeedbackTargetCorrespondence.MEDIUM, MATCHED_ROLE_SPATIAL_CONTEXT)
-            isLowConfidenceMatch() ->
-                MatchResult(FeedbackTargetCorrespondence.LOW, TARGET_LOW_CONFIDENCE)
-            else ->
-                MatchResult(FeedbackTargetCorrespondence.NONE, TARGET_NOT_FOUND)
+        fun compatible(candidate: FixThisNode): Boolean {
+            val roleMatches = baselineNode.role == null || baselineNode.role == candidate.role
+            return roleMatches && (baselineNode.testTag.isNullOrBlank() || baselineNode.testTag == candidate.testTag)
         }
 
-        private fun isStableTagMatch(): Boolean = stableTagMatches && roleCompatible
+        fun hasNeighbor(candidate: FixThisNode): Boolean = neighbors.isNotEmpty() &&
+            neighbors.values.all { matches ->
+                matches.any {
+                    it !== candidate &&
+                        it.rootIndex == candidate.rootIndex &&
+                        it.treeKind == candidate.treeKind &&
+                        it.boundsInWindow.isNear(candidate.boundsInWindow)
+                }
+            }
 
-        private fun isIdentityHintMatch(): Boolean = identityHintMatches && roleCompatible
+        fun matchCompatible(candidate: FixThisNode, overlap: Double, sharedLabels: Int): MatchResult {
+            val tagged = !baselineNode.testTag.isNullOrBlank()
+            val contextMatches = (overlap > 0.0 || componentTag) && hasNeighbor(candidate)
+            val parentChanged = parent.isNotEmpty() && parent != candidate.path.dropLast(1)
+            val contextChanged = parentChanged || (neighbors.isNotEmpty() && !contextMatches)
+            // A component tag can follow a rename, but it can also recur on a different list.
+            return when {
+                tagged && componentTag && contextChanged -> MatchResult(FeedbackTargetCorrespondence.LOW, TARGET_LOW_CONFIDENCE)
+                tagged -> MatchResult(FeedbackTargetCorrespondence.HIGH, MATCHED_STABLE_TAG)
+                else -> spatialMatch(overlap, sharedLabels, contextMatches, contextChanged)
+            }
+        }
 
-        private fun isSemanticSpatialMatch(): Boolean = roleCompatible && semanticOverlap && spatiallyCompatible
+        private fun spatialMatch(overlap: Double, sharedLabels: Int, contextMatches: Boolean, contextChanged: Boolean): MatchResult = when {
+            overlap <= 0.0 && sharedLabels == 0 -> MatchResult(FeedbackTargetCorrespondence.NONE, TARGET_NOT_FOUND)
+            overlap <= 0.0 || contextChanged ->
+                MatchResult(FeedbackTargetCorrespondence.LOW, TARGET_LOW_CONFIDENCE)
+            sharedLabels > 0 -> MatchResult(FeedbackTargetCorrespondence.MEDIUM, MATCHED_ROLE_SEMANTICS_SPATIAL)
+            contextMatches && semantics.isEmpty() && baselineNode.role != null -> MatchResult(FeedbackTargetCorrespondence.MEDIUM, MATCHED_ROLE_SPATIAL_CONTEXT)
+            else -> MatchResult(FeedbackTargetCorrespondence.LOW, TARGET_LOW_CONFIDENCE)
+        }
 
-        private fun isNearbySpatialMatch(): Boolean = roleCompatible && spatiallyCompatible && nearbyContextOverlap
-
-        private fun isLowConfidenceMatch(): Boolean = roleCompatible && (semanticOverlap || spatiallyCompatible)
+        fun sameControlLabel(other: FixThisNode): Boolean = if (!baselineNode.testTag.isNullOrBlank()) {
+            baselineNode.testTag == other.testTag
+        } else {
+            baselineNode.role == other.role && other.semanticStrings().any(semantics::contains)
+        }
     }
 
     private data class MatchResult(
@@ -250,7 +258,6 @@ internal class FeedbackTargetCorrespondenceEvaluator {
         const val TARGET_NOT_FOUND = "TARGET_NOT_FOUND"
         const val TARGET_LOW_CONFIDENCE = "TARGET_LOW_CONFIDENCE"
         const val MATCHED_STABLE_TAG = "MATCHED_STABLE_TAG"
-        const val MATCHED_IDENTITY_HINT = "MATCHED_IDENTITY_HINT"
         const val MATCHED_ROLE_SEMANTICS_SPATIAL = "MATCHED_ROLE_SEMANTICS_SPATIAL"
         const val MATCHED_ROLE_SPATIAL_CONTEXT = "MATCHED_ROLE_SPATIAL_CONTEXT"
         val CONFIDENCE_RANK = mapOf(
@@ -264,6 +271,5 @@ internal class FeedbackTargetCorrespondenceEvaluator {
             compareByDescending<ScoredCandidate> { CONFIDENCE_RANK.getValue(it.match.confidence) }
                 .thenByDescending { it.exactSemanticOverlapCount }
                 .thenByDescending { it.intersectionOverUnion }
-                .thenBy { it.node.uid }
     }
 }

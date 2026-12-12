@@ -110,7 +110,7 @@ internal class FeedbackVerificationCoordinator(
             targetEvidenceService.readSourceIndexOrNull(session.packageName, it, installEpoch)
         }
         val freshness = sourceIndex?.let { freshnessProbe.evaluate(it, installEpoch) }
-        val correspondence = currentScreen?.let { correspondenceEvaluator.evaluate(context.item, it) }
+        val correspondence = currentScreen?.let { correspondenceEvaluator.evaluate(context.item, it, context.baselineScreen) }
         val assertions = assertionEvaluator.evaluate(context.assertions, correspondence)
         val checks = buildChecks(
             statusAvailable = statusAvailable,
@@ -267,7 +267,11 @@ internal class FeedbackVerificationCoordinator(
     }
 
     private fun FeedbackAssertionEvaluation.toCheck(): FeedbackVerificationCheckDto = FeedbackVerificationCheckDto(
-        kind = if (outcome == FeedbackVerificationCheckOutcome.PASSED) "ASSERTION_PASSED" else "ASSERTION_FAILED",
+        kind = when (outcome) {
+            FeedbackVerificationCheckOutcome.PASSED -> "ASSERTION_PASSED"
+            FeedbackVerificationCheckOutcome.WARNING -> "ASSERTION_WARNING"
+            FeedbackVerificationCheckOutcome.FAILED -> "ASSERTION_FAILED"
+        },
         outcome = outcome,
         message = message,
     )

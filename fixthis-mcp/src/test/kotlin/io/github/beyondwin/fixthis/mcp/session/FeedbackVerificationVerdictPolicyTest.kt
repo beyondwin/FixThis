@@ -114,7 +114,7 @@ class FeedbackVerificationVerdictPolicyTest {
             correspondence,
         )
 
-        assertEquals(FeedbackVerificationCheckOutcome.PASSED, assertions.single().outcome)
+        assertEquals(FeedbackVerificationCheckOutcome.WARNING, assertions.single().outcome)
         assertEquals(
             FeedbackVerificationVerdict.WARN,
             policy.decide(contextPassChecks(), assertions),

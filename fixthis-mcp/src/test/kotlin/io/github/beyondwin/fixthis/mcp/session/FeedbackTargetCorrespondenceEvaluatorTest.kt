@@ -4,7 +4,10 @@ import io.github.beyondwin.fixthis.compose.core.model.FixThisNode
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.compose.core.model.IdentityHint
 import io.github.beyondwin.fixthis.compose.core.model.TargetEvidence
+import io.github.beyondwin.fixthis.compose.core.model.TargetKind
 import io.github.beyondwin.fixthis.compose.core.model.TreeKind
+import io.github.beyondwin.fixthis.compose.core.target.TargetEvidenceFactory
+import io.github.beyondwin.fixthis.compose.core.target.TargetEvidenceInput
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
@@ -18,6 +21,84 @@ import kotlin.test.assertTrue
 
 class FeedbackTargetCorrespondenceEvaluatorTest {
     private val evaluator = FeedbackTargetCorrespondenceEvaluator()
+
+    @Test
+    fun emptyNearbyContextDoesNotReadEverySiblingForEveryCandidate() {
+        var reads = 0
+        val labels = object : AbstractList<String>() {
+            override val size = 1
+            override fun get(index: Int): String {
+                reads++
+                return "Assign"
+            }
+        }
+        val nodes = Array(100) { node("node-$it", "Button", labels) }
+        val result = evaluator.evaluate(item(nodes.last()), screenWith(*nodes))
+        assertEquals(FeedbackTargetCorrespondence.LOW, result.confidence)
+        assertTrue(reads < nodes.size * 5, "expected linear label reads, got $reads")
+    }
+
+    @Test
+    fun deletedOrReorderedAssignAndDuplicateTagsCannotPass() {
+        for (tag in listOf(null, "assign", "comp:Assign:primary")) {
+            val first = node("first", "Button", listOf("Assign"), testTag = tag, bounds = FixThisRect(0f, 0f, 100f, 50f))
+            val second = first.copy(uid = "second", boundsInWindow = FixThisRect(0f, 300f, 100f, 350f))
+            val evidence = TargetEvidenceFactory.build(TargetEvidenceInput(TargetKind.NODE, second, listOf(first, second), emptyList()))
+            val saved = item(second).copy(targetEvidence = evidence)
+            assertEquals(2, evidence.occurrence?.selectedOrdinal)
+            val replacement = first.copy(boundsInWindow = second.boundsInWindow)
+            for (screen in listOf(screenWith(first), screenWith(replacement, second.copy(boundsInWindow = first.boundsInWindow)))) {
+                val result = evaluator.evaluate(saved, screen)
+                assertEquals(FeedbackTargetCorrespondence.LOW, result.confidence)
+                assertNull(result.matchedNode)
+            }
+        }
+    }
+
+    @Test
+    fun changedListContextAndRoleOnlyLegacyEvidenceNeedReviewButUniqueTagCanMove() {
+        val button = node("a", "Button", listOf("Assign"))
+        val old = item(button).copy(nearbyNodes = listOf(node("old", text = listOf("Team A"))))
+        val otherList = screenWith(button, node("new", text = listOf("Team B")))
+        assertEquals(FeedbackTargetCorrespondence.LOW, evaluator.evaluate(old, otherList).confidence)
+        assertEquals(FeedbackTargetCorrespondence.LOW, evaluator.evaluate(item(button.copy(text = emptyList())), otherList).confidence)
+        val tagged = button.copy(testTag = "unique")
+        val moved = tagged.copy(uid = "b", text = listOf("Assigned"), boundsInWindow = FixThisRect(0f, 300f, 100f, 350f))
+        assertEquals(FeedbackTargetCorrespondence.HIGH, evaluator.evaluate(item(tagged), screenWith(moved)).confidence)
+        assertEquals(FeedbackTargetCorrespondence.LOW, evaluator.evaluate(item(tagged), screenWith(tagged, moved)).confidence)
+    }
+
+    @Test
+    fun genericNeighborCannotMaskChangedListOrReplacementLabel() {
+        val button = node("a", "Button", listOf("Assign"))
+        val common = node("save", text = listOf("Save"))
+        val team = node("team", text = listOf("Team A"))
+        val saved = item(button).copy(nearbyNodes = listOf(team, common))
+        val header = button.copy(testTag = "comp:StudioHeader:root")
+        val sharedHeader = item(header).copy(nearbyNodes = listOf(team))
+        assertEquals(FeedbackTargetCorrespondence.LOW, evaluator.evaluate(sharedHeader, screenWith(header, common)).confidence)
+        val changed = screenWith(button, common, team.copy(text = listOf("Team B")))
+        val replacement = screenWith(button.copy(text = listOf("Delete")), common, team)
+        for (screen in listOf(changed, replacement)) {
+            assertEquals(FeedbackTargetCorrespondence.LOW, evaluator.evaluate(saved, screen).confidence)
+        }
+        assertEquals(FeedbackTargetCorrespondence.MEDIUM, evaluator.evaluate(saved, screenWith(button, common, team)).confidence)
+    }
+
+    @Test
+    fun uniqueComponentTagSurvivesRenameUnlessItsSurroundingsConflict() {
+        val original = node("a", "Button", listOf("Pay now"), testTag = "comp:CheckoutButton:primary")
+        val evidence = TargetEvidenceFactory.build(TargetEvidenceInput(TargetKind.NODE, original, listOf(original), emptyList()))
+        val selected = item(original).copy(targetEvidence = evidence)
+        val changed = original.copy(uid = "b", text = listOf("Complete order"))
+        val moved = changed.copy(boundsInWindow = FixThisRect(0f, 300f, 100f, 350f))
+        for (candidate in listOf(changed, moved)) {
+            assertEquals(FeedbackTargetCorrespondence.HIGH, evaluator.evaluate(selected, screenWith(candidate)).confidence)
+        }
+        val inAnotherList = selected.copy(nearbyNodes = listOf(node("team", text = listOf("Team A"))))
+        assertEquals(FeedbackTargetCorrespondence.LOW, evaluator.evaluate(inAnotherList, screenWith(changed)).confidence)
+        assertEquals(FeedbackTargetCorrespondence.LOW, evaluator.evaluate(selected, screenWith(changed, original)).confidence)
+    }
 
     @Test
     fun matchingStableTagIsHighAndRoleTextFallbackIsMedium() {
@@ -35,7 +116,7 @@ class FeedbackTargetCorrespondenceEvaluatorTest {
     }
 
     @Test
-    fun targetEvidenceIdentityIsHighWhenStrictTagChangedUid() {
+    fun componentNameAloneCannotProveIdentity() {
         val item = itemWithRoleText("Button", "Pay now").copy(
             targetEvidence = TargetEvidence(
                 identityHint = IdentityHint(
@@ -53,7 +134,7 @@ class FeedbackTargetCorrespondenceEvaluatorTest {
             ),
         )
 
-        assertEquals(FeedbackTargetCorrespondence.HIGH, evaluator.evaluate(item, current).confidence)
+        assertEquals(FeedbackTargetCorrespondence.LOW, evaluator.evaluate(item, current).confidence)
     }
 
     @Test
@@ -167,7 +248,7 @@ class FeedbackTargetCorrespondenceEvaluatorTest {
     }
 
     @Test
-    fun deterministicTieBreakUsesSemanticCountThenIouThenLexicalUid() {
+    fun tiedEvidenceCannotIdentifyANodeByLexicalUid() {
         val baseline = node(
             uid = "baseline",
             role = "Button",
@@ -196,7 +277,7 @@ class FeedbackTargetCorrespondenceEvaluatorTest {
             ),
         )
 
-        assertEquals("a-two-overlaps", evaluator.evaluate(item, current).matchedNode?.uid)
+        assertNull(evaluator.evaluate(item, current).matchedNode)
     }
 
     @Test
