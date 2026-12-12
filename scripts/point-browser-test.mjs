@@ -174,7 +174,11 @@ test('overflow group is operable with keyboard and the selected entry returns to
     const current = [...document.querySelectorAll('.selection-label')].find(el => el.textContent.startsWith('+'));
     return current && current.textContent !== previous;
   },initial);
-  assert.ok(await group.evaluate(el => el === document.activeElement));
+  // A resize may replace the rail again between locator resolution and evaluation.
+  assert.ok(await page.evaluate(() => {
+    const active = document.activeElement;
+    return active?.matches('.selection-label') && active.textContent.startsWith('+');
+  }));
   await page.keyboard.press('Enter');
   const first = page.locator('#pinGroup section button').first();
   const number = (await first.innerText()).match(/^#(\d+)/)[1];
