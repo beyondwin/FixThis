@@ -1,54 +1,42 @@
-# Decision Rationale
+# Why FixThis works this way
 
-Durable records: [ADR index](../architecture/adr/README.md).
+## Keep annotation on the desktop
 
-FixThis is:
+Selecting a button on the device could trigger the very action a reviewer
+wants to discuss. Studio separates navigation from annotation. **Select**
+sends taps to the app. **Annotate** freezes the preview so the reviewer
+can mark several targets on one screen.
 
-```text
-MCP feedback console first
-+ local AI context export
-+ debug app sidekick for runtime evidence
-```
+The app displays **FixThis console waiting** or **FixThis console connected**.
+The desktop server owns the editor, history and agent queue. See the
+[overlay decision](../architecture/adr/0005-overlay-mode-state-machine.md)
+and [module boundaries](../architecture/overview.md#who-owns-what).
 
-The Android runtime stays small. The desktop console owns annotation,
-selection, persistence, and handoff.
+## Use Compose semantics
 
-## Compose-only
+Labels, roles and bounds let a reviewer start without adding tags. A
+`testTag` such as `comp:PriceCard:compact` can help distinguish similar
+elements. Inside an AndroidView or WebView, a screenshot may be the only
+reliable evidence. The agent gets a warning when ownership is uncertain.
 
-V1 supports Jetpack Compose. Semantics give a coherent runtime signal.
-XML/View and WebView targets are not source-mapped. FixThis can warn at an
-interop boundary; it does not pretend a Compose candidate rendered those
-pixels.
+## Show several source candidates
 
-## Debug-only
+The selected label might come from a shared button, a string resource or
+the screen that calls the button. FixThis ranks up to three candidates and
+includes the evidence behind them. Check the margin between close matches
+and the suggested edit location before changing a shared component.
+[How source matching works](../reference/source-matching.md).
 
-Screenshots, UI text, semantics, and source hints can be sensitive. Install
-through `debugImplementation`, verify debuggable before starting the bridge,
-and keep handoff files under `.fixthis/`.
+## Limit access to the debug app
 
-## No required `testTag`
+The sidekick runs inside a debuggable host and reads that app’s Compose
+tree without an AccessibilityService. ADB connects the desktop tools to
+the app. The console listens on loopback. Screenshots and logs can contain
+sensitive data, so the reviewer controls what to share.
+[Privacy and storage](../reference/privacy.md).
 
-Tags help, especially `comp:<ComposableName>:<variant>`, but a project can
-start without them. Targeting is best-effort. The prompt carries confidence
-so the agent knows when to verify.
+## Support both clipboard and queue workflows
 
-## No AccessibilityService
-
-The product is the debug app under development, not device-wide control.
-
-## Desktop MCP console first
-
-The browser console is the primary UX. The app shows `MCP waiting` /
-`MCP connected`. That keeps the sidekick small and the queue on the desktop.
-The old in-app overlay module is gone; see
-[ADR-0005](../architecture/adr/0005-overlay-mode-state-machine.md).
-
-## Local-first
-
-No default upload of screenshots, comments, source hints, or prompt text.
-Save to MCP writes local files. Copy Prompt writes the clipboard.
-
-## Best-effort source candidates
-
-Up to three ranked candidates plus margin and warnings. Agents verify before
-editing. See [source matching](../reference/source-matching.md).
+Markdown works in a chat. A local MCP queue adds stable IDs, claim status,
+questions and verification results. Both use the same server-side prompt
+renderer. [How the prompt is assembled](../design/handoff-prompt-rationale.md).

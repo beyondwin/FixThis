@@ -1,13 +1,9 @@
 # Agent Setup Contracts
 
-FixThis exposes two related setup contracts:
-
-- setup handoff files written under `.fixthis/`;
-- the stdout verification report emitted by `fixthis install-agent --verify --json`.
-
-Agents should use the stdout verification report for immediate control flow.
-The `.fixthis/agent-setup.json` file is a local handoff artifact for later
-inspection and recovery.
+Use the stdout report from `fixthis install-agent --verify --json` to
+decide what the current client can do next. For later troubleshooting,
+open `.fixthis/agent-setup.json`. The file and the report have independent
+schema versions.
 
 ## Setup handoff files
 

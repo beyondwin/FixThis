@@ -1,24 +1,16 @@
 # FixThis Troubleshooting
 
-Start here:
+Run `fixthis doctor --project-dir . --json` from the Android project root.
+If the CLI cannot identify the app, add `--package <applicationId>`.
+Start with the [readiness state](#first-run-readiness-states) or jump to
+[device selection](#multiple_devices), [draft recovery](#reopened-console-shows-a-pending-recovery-banner)
+or [diagnostics](#runtime-diagnostics).
+
+For the [bundled sample](../getting-started/try-the-sample.md), use the CLI
+built from the checkout. The smoke script can also check the host without a device.
 
 ```bash
-fixthis doctor --package <applicationId>
-```
-
-If `.fixthis/project.json` exists, `--package` can be omitted.
-
-Sample app:
-
-```bash
-./gradlew :app:installDebug
-fixthis run --package io.github.beyondwin.fixthis.sample
-```
-
-Repeatable diagnostics:
-
-```bash
-scripts/fixthis-smoke.sh --package io.github.beyondwin.fixthis.sample
+fixthis-cli/build/install/fixthis/bin/fixthis doctor --package io.github.beyondwin.fixthis.sample --json
 scripts/fixthis-smoke.sh --package io.github.beyondwin.fixthis.sample --host-only
 ```
 
@@ -28,16 +20,10 @@ finish with `SKIPPED_HOST_ONLY`, `SKIPPED_ADB_NOT_FOUND`, `SKIPPED_NO_DEVICE`,
 `SKIPPED_LOCKED_DEVICE`, `SKIPPED_WIRELESS_ADB_LOST`, or
 `SKIPPED_MULTIPLE_DEVICES`.
 
-Clean local artifacts without touching project metadata:
-
-```bash
-fixthis clean --project-dir <projectRoot> --dry-run
-fixthis clean --project-dir <projectRoot>
-```
-
-`fixthis clean` removes `feedback-sessions/`, `preview-cache/`, `artifacts/`,
-and `smoke-reports/`. It keeps `.fixthis/project.json` and unknown entries.
-`--older-than-days <n>` limits the cleanup.
+To review old artifacts, run `fixthis clean --project-dir . --dry-run`.
+Removing the flag deletes saved feedback sessions as well as preview caches
+and smoke reports. For a single unwanted draft, use **Session actions →
+Clear local draft** in Studio. See [storage and cleanup](../reference/privacy.md).
 
 ## First-Run Readiness States
 
@@ -150,31 +136,37 @@ Expected until save.
 
 ### Reopened console shows a pending recovery banner
 
-Unsaved pending annotations were mirrored in
-`localStorage["fixthis.workspace.<sessionId>.<workspaceId>"]`.
+Studio found a draft saved in this browser. Choose **Resume draft** to
+continue on the original frame when it is available. **Recapture** moves
+the pins to a fresh frame. Check their positions before saving.
 
-- **Recover** restores the freeze when the saved preview is complete.
-- **Recapture** starts from a fresh preview.
-- **Discard** removes the browser-local mirror.
-
-v0.4 does not migrate older pending mirrors. Clear console origin storage
-and run `fixthis clean --project-dir .` if stale recovery appears after
-upgrade.
+Choose **Cancel** to decide later, then **Review draft** to reopen the
+dialog. **Discard** removes the local copy for this draft. You can keep
+the rest of your history.
 
 ### Save warns that the screen changed
 
-Frozen preview fingerprint ≠ current capture (`screen_fingerprint_mismatch`).
-Usually rotate, window-mode change, system UI, or navigation after Annotate.
+The live screen has changed since you chose **Annotate**
+(`screen_fingerprint_mismatch`). Check for rotation, a window change or
+navigation in the app. Recapture to use the current screen. Force-save
+only if the old frame still shows the issue. Cancel to keep editing.
 
-- **re-capture** if you want saved evidence to match the current screen.
-- **force-save** only if you want the frozen preview anyway.
-- **cancel** to keep pending annotations unsaved.
+### I copied the prompt but the agent cannot find the note
+
+**Copy Prompt** saves written notes as drafts. Paste the Markdown into the
+chat or choose **Save to MCP** to send a batch to the local queue. Check
+that the client opened the same project and session.
 
 ### I sent feedback but want to add more
 
-After Save to MCP the items are a local handoff batch, not an external API
-call. The session stays in History with a `working` pip. Click Annotate
-again to freeze the current screen.
+Open the session in **History**, return to the live screen and choose
+**Annotate** again. The previous batch keeps its original screenshot.
+
+### I cannot find the device selector or editor
+
+At 1060 CSS pixels or less, open **History** for device controls, session
+actions and settings. At 780 or less, open **Annotations** for the editor.
+Browser zoom can bring these drawers into use even on a wide monitor.
 
 ## Runtime Diagnostics
 
@@ -258,10 +250,12 @@ Reopen the console from the agent or run `fixthis console --package <application
 Mutating `/api/*` needs the current `X-FixThis-Console-Token` and a localhost
 Origin. Reload if the MCP process restarted. The token changes per instance.
 
-### MCP status stays waiting
+### The app still says FixThis console waiting
 
-The in-app pill becomes `MCP connected` after an authorized MCP browser
-heartbeat, not after every bridge call. Keep the console tab active.
+The indicator changes to **FixThis console connected** after an authorized
+browser heartbeat. A successful CLI check alone leaves it waiting. Bring
+the Studio tab forward, select the device and check for **Live preview**.
+If you reinstalled the app, choose **Open app** to bring it to the foreground.
 
 ## Browser Console Says Reconnect
 
@@ -291,10 +285,10 @@ is under the same project root the MCP server uses.
 
 ### Live preview stopped updating
 
-Live preview is push-first over `/api/events`. Polling is fallback while the
-stream is down. It pauses when the tab is hidden or Annotate is active.
-Switch back to the tab, persist pending annotations, exit annotate, or
-Capture screen. Intervals: Manual, 1s, 2s, 5s (default 1s).
+Bring the Studio tab to the foreground. If you froze a frame, finish or
+save the notes and return to **Select**. Try **Capture screen**. When
+`/api/events` is unavailable, **Settings → Preview interval** controls
+fallback refreshes. Choose 1s (default), 2s, 5s or Manual.
 
 ### Navigation worked but no new screen appeared
 

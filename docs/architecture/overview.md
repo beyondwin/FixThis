@@ -1,27 +1,25 @@
 # Architecture Overview
 
-How FixThis is put together. Product context:
-[product](../product/README.md), [decisions](../product/decision-rationale.md),
-[handoff rationale](../design/handoff-prompt-rationale.md).
+The debug app supplies Compose semantics and screenshots. The desktop
+server turns a selection and a comment into a saved annotation. Studio
+can copy that annotation as Markdown or send it to an MCP queue.
 
-## One line
-
-A debug-only Compose helper captures what you pointed at, then hands a local
-agent the screenshot, UI labels, likely source files, and your comments.
+[Product decisions](../product/decision-rationale.md) ·
+[Project map](../guides/project-map.md) · [Console tour](../guides/feedback-console-tour.md)
 
 ## Words we use
 
 | Term | Meaning |
 | --- | --- |
-| Sidekick | Tiny debug-only code that runs inside the Compose app |
+| Sidekick | Debug runtime that runs inside the Compose app |
 | Bridge | Local socket between the desktop tools and the app |
 | Console / Studio | Local browser UI at `127.0.0.1` |
 | Annotation | One comment plus a selected UI target |
 | Handoff | The Markdown/JSON packet an agent reads |
-| Copy Prompt | Put that packet on the clipboard |
-| Save to MCP | Write the same packet into a local queue |
+| Copy Prompt | Persist written drafts and copy compact Markdown |
+| Save to MCP | Send written notes to a local agent queue |
 | Source index | Generated map from composables to files |
-| Source candidates | Ranked likely files, not guaranteed hits |
+| Source candidates | Ranked files to check against the captured UI |
 | Target evidence | What was selected: bounds, labels, occurrence |
 | Runtime evidence | Optional logcat / memory / frame snapshot |
 | Session | One console working set under `.fixthis/` |
@@ -50,7 +48,7 @@ console. The Android app only shows connection status.
 - Sidekick auto-installs through AndroidX Startup.
 - In-process Compose semantics. No AccessibilityService.
 - Local ADB + app-local socket bridge.
-- The app shows MCP connection status. Everything else is desktop.
+- The Android indicator reflects the browser heartbeat.
 - Source candidates are best-effort from a Gradle source index.
 - Screenshots are not auto-redacted. Review before sharing.
 
@@ -84,8 +82,10 @@ Runs inside the target debug app.
 - Semantics inspection, screenshot cache, `BridgeServer` on a localabstract
   socket (`status`, `inspectCurrentScreen`, `captureScreenSnapshot`,
   `readSourceIndex`, `verifyUiChange`, `readScreenshot`, `performNavigation`).
-- Status pill: `MCP connected` after an authorized browser heartbeat,
-  otherwise `MCP waiting`.
+- The status indicator reads `FixThis console connected` after a recent
+  authorized browser heartbeat and `FixThis console waiting` otherwise.
+- Lifecycle callbacks track the resumed activity even if the bridge starts
+  later. Destroying a previous activity preserves the current reference.
 - Availability fields drive the console blocked overlay: screen off, locked,
   backgrounded, PiP.
 
@@ -148,8 +148,9 @@ Resources: `fixthis://session/current`, `fixthis://screen/current`,
 ### `:app` (`sample/`)
 
 Gradle path `:app`, sources under `sample/`. Package
-`io.github.beyondwin.fixthis.sample`. Tabs: Home, Queue, Project, Review,
-Diagnostics.
+`io.github.beyondwin.fixthis.sample`. The five tabs are Home, Queue, Project,
+Review and Diagnostics. The [sample walkthrough](../getting-started/try-the-sample.md)
+distinguishes interactive controls from static selection targets.
 
 ## Runtime Flow
 
@@ -174,13 +175,15 @@ flowchart TD
     C --> D["Live preview"]
     D --> E["Annotate freezes preview"]
     E --> F["Select node or area, write comments"]
-    F --> G["Copy Prompt or Save to MCP"]
-    G --> H["Agent reads, claims, resolves"]
+    F --> G["Copy Prompt saves drafts and copies Markdown"]
+    G --> H["Reviewer pastes the prompt into chat"]
+    F --> I["Save to MCP queues a batch"]
+    I --> J["Agent reads, claims, edits, verifies and resolves"]
 ```
 
 Preview frames live under `.fixthis/preview-cache/`. Saved evidence lives
-under `.fixthis/feedback-sessions/<session-id>/`. Save to MCP is local
-persistence, not an external AI call.
+under `.fixthis/feedback-sessions/<session-id>/`. Optional diagnostics
+are collected by the desktop CLI over ADB.
 
 ## Local Files
 

@@ -12,7 +12,7 @@ Subcommands:
   status         ADB / bridge / source-index status
   run            Install, launch, attach, open the console
   doctor         Diagnose ADB / JDK / device / package
-  init           Write Claude Code / Codex MCP config
+  init           Write MCP config for Claude Code, Codex or Cursor
   install-agent  Patch Gradle, write MCP config, write .fixthis handoff
   setup          Print or write MCP config
   mcp            Run the stdio MCP server
@@ -38,7 +38,7 @@ Non-zero if the bridge cannot be reached.
 
 ## `fixthis run`
 
-Installs the debug APK, launches, attaches, opens Studio.
+Installs the debug APK, starts the app, connects to the bridge and opens Studio.
 
 ```bash
 fixthis run --package io.github.beyondwin.fixthis.sample
@@ -75,8 +75,9 @@ JSON shape: `schemaVersion`, `ok`, `packageName`, `readiness`, `nextAction`,
 
 ## `fixthis init`
 
-Writes MCP config (same merge as `setup --write`). Use when the Gradle
-plugin is already applied.
+Use `init` to register an app that already applies the Gradle plugin. It
+merges client settings the same way as `setup --write`. For a new project,
+start with [install-agent](#fixthis-install-agent).
 
 ```bash
 fixthis init
@@ -108,8 +109,8 @@ Flavored debug: e.g. `:app:fixthisSetupStagingDebug`.
 
 ## `fixthis install-agent`
 
-Applies the published plugin, writes MCP config, writes `.fixthis/` handoff
-files.
+Applies the published Gradle plugin, configures the selected MCP clients
+and writes [setup files](agent-setup-schema.md) under `.fixthis/`.
 
 ```bash
 fixthis install-agent --project-dir . --target all --verify --json
@@ -182,7 +183,8 @@ Tools: [mcp-tools.md](mcp-tools.md).
 
 ## `fixthis console`
 
-Opens Studio without `fixthis run`.
+Opens Studio for an existing debug installation. To install and launch the
+app as well, use [run](#fixthis-run).
 
 ```bash
 fixthis console --package <applicationId>

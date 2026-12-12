@@ -1,75 +1,46 @@
-# FixThis MCP Bootstrap
+# Run the FixThis MCP server
 
-Local MCP server for Claude Code and Codex.
-
-Full flags: [CLI reference](docs/reference/cli.md). Path choice:
-[docs index](docs/index.md) or [project map](docs/guides/project-map.md).
+Your MCP client starts the desktop server over stdio. The server opens
+Studio on `127.0.0.1` and talks to the debug app over ADB.
 
 ## Sample
+
+From a FixThis checkout, [run the sample](docs/getting-started/try-the-sample.md)
+and register its package with your client.
 
 ```bash
 ./scripts/bootstrap-mcp.sh --sample
 ```
 
-That builds the local CLI/MCP distributions and registers the server:
+This builds the CLI and server, then runs `fixthis setup --write`.
+Use `--dry-run` to preview configuration changes, or choose a single client
+with `--target claude`, `--target codex` or `--target cursor`. The default
+`all` includes the user-wide Codex file. See
+[client configuration paths](docs/getting-started/connect-your-agent.md#choose-a-client).
 
-- Claude Code: project-local `.claude/settings.json`
-- Codex: user-global `~/.codex/config.toml`
+## Your app
 
-Restart Claude Code or Codex, then call:
-
-```text
-fixthis_open_feedback_console
-```
-
-## Your App
-
-```bash
-./scripts/bootstrap-mcp.sh --package <applicationId>
-```
-
-If the CLI is already installed inside the Android app repo:
-
-```bash
-fixthis init
-```
-
-`fixthis init` writes Claude Code / Codex MCP config and can infer a unique
-`applicationId` from Gradle files when `.fixthis/project.json` is missing.
-Preview with `fixthis init --dry-run`.
-
-Install the CLI first if needed:
-
-```bash
-brew install beyondwin/tools/fixthis
-fixthis init --agent --project-dir . --target codex
-```
-
-If Homebrew already has it: `brew update && brew upgrade beyondwin/tools/fixthis`,
-then `fixthis --version`.
-
-```bash
-npm install -g @beyondwin/fixthis
-fixthis init --agent --project-dir . --target codex
-```
-
-Without a package manager:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/beyondwin/FixThis/main/scripts/install-fixthis.sh \
-  | bash -s -- --version v1.5.0 --init --target codex --project-dir .
-```
-
-Use `--target claude` or `--target all` for other clients. For a new external
-app, the canonical sequence is:
+[Install the CLI](docs/getting-started/add-to-your-app.md) and run the
+following from your Android project root.
 
 ```bash
 fixthis install-agent --project-dir . --target all --verify --json
-fixthis doctor --project-dir . --json
 ```
 
-`install-agent` does Gradle wiring and MCP config together. Doctor JSON is the
-readiness source of truth. `./gradlew fixthisSetup` is recovery when generated
-metadata is missing.
+This also configures the debug build. If the plugin is already applied and
+you only need client settings, use `fixthis init --dry-run` to preview
+changes and `fixthis init` to write them. Specify `--package <applicationId>`
+when multiple apps match.
 
-More: [Connect your agent](docs/getting-started/connect-your-agent.md).
+## Check the connection
+
+Follow `actions[]` from the verification report. Restart Claude Code or Codex
+when requested. Once `readyForMcpTooling` is true, ask the agent to call
+`fixthis_open_feedback_console`. In Studio, save a written annotation with
+**Save to MCP**, then ask the agent to list it with `fixthis_list_feedback`.
+
+If the list is empty, check that both processes use the same project root
+and session. For device or build problems, run `fixthis doctor --project-dir . --json`.
+
+[CLI reference](docs/reference/cli.md) · [MCP tools](docs/reference/mcp-tools.md) ·
+[Queue workflow](docs/guides/agents.md) · [Troubleshooting](docs/guides/troubleshooting.md)

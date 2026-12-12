@@ -1,17 +1,14 @@
 # Release Notes
 
-GitHub Release summaries. `CHANGELOG.md` is the chronological log.
-
-Distributed through GitHub Releases, Homebrew, npm, MCP Registry, Maven
-Central, and the Gradle Plugin Portal.
-
-Tagged files (`vX.Y.Z.md`) are frozen copies of what shipped. Do not rewrite
-them as current docs. Record new work in [unreleased.md](unreleased.md).
+See the [changelog](../../CHANGELOG.md) for individual changes. Tagged
+notes preserve what shipped. Record work on `main` in
+[unreleased changes](unreleased.md). The [release process](../contributing/release-process.md)
+lists the package channels and how to verify them.
 
 ## Releases
 
-- [Unreleased changes](unreleased.md) - next-cycle changes after v1.5.0,
-  currently including a Gradle Plugin Portal publication-verification fix.
+- [Unreleased changes](unreleased.md) — Point, feedback verification receipts,
+  startup and log collection fixes, and release tooling.
 - [v1.5.0](v1.5.0.md) — automatic bounded runtime diagnostics, the fixed-preset
   MCP collector, strict connected product-path proof, and evidence-integrity
   hardening.

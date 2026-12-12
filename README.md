@@ -1,86 +1,84 @@
-# FixThis for Android Compose
+# FixThis for Jetpack Compose
 
 [![CI](https://github.com/beyondwin/FixThis/actions/workflows/ci.yml/badge.svg)](https://github.com/beyondwin/FixThis/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![JDK 21](https://img.shields.io/badge/JDK-21-orange.svg)](https://adoptium.net/)
-[![Node 20+](https://img.shields.io/badge/Node-20%2B-339933.svg)](https://nodejs.org/)
-[![Compose](https://img.shields.io/badge/Jetpack_Compose-2025.01.01-4285F4.svg)](https://developer.android.com/jetpack/compose)
 
-![FixThis Studio — point at any Jetpack Compose UI element, annotate, hand off AI-ready context to your coding agent](docs/assets/fixthis-studio-hero.png)
+FixThis Studio shows your running Android app in a local browser. Select a
+component in the preview and describe the change. Your coding agent gets
+the selected bounds, UI labels, screenshot context and likely source files.
 
-Point at a Jetpack Compose UI, write the change, and hand Claude, Codex,
-Cursor, or another coding agent the source context it needs.
+FixThis connects to **Jetpack Compose debug builds** over ADB.
 
-FixThis is debug-only. It attaches a sidekick to a Compose debug app, mirrors
-the screen into a local browser console, and turns annotations into a compact
-handoff: screenshot bounds, semantics, source candidates, and confidence
-warnings.
+[Point design prototype](https://fixthis-demo.vercel.app/) ·
+[Visual test report](https://fixthis-demo.vercel.app/report) ·
+[Try the sample](#quick-start-sample-app-to-agent-handoff) ·
+[Add to your app](docs/getting-started/add-to-your-app.md) ·
+[Documentation](docs/index.md)
 
-Click a component to select it. Drag when the target is spacing, empty room,
-or something that is not a clean Compose node.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fixthis-studio-dark.png">
+  <img src="docs/assets/fixthis-studio-hero.png" alt="FixThis Studio with a pin on Open feedback in the Android sample and a note asking to rename it to Open issues.">
+</picture>
 
-## Works Today
+The screenshots show Point on `main`. The prototype uses sample data.
+Run the local console to connect a device and save feedback.
+See [unreleased changes](docs/releases/unreleased.md) for differences from v1.5.0.
 
-- Try the sample app in about five minutes.
-- Install the desktop CLI/MCP with Homebrew, npm, or GitHub Releases.
-- Add it to an external app with the Gradle plugin `io.github.beyondwin.fixthis.compose`.
-- Let Claude Code or Codex configure the sample with `./scripts/bootstrap-mcp.sh --sample`.
-- Let an agent configure your app with `fixthis install-agent`.
-- Use **Copy Prompt** with Cursor, ChatGPT, or any chat agent.
-- Use **Save to MCP** with Claude Code or Codex.
-- **Save to MCP** can attach a bounded, redacted Android diagnostics baseline.
-  Switch the session to Manual or Off if you do not want that. **Copy Prompt**
-  never starts collection.
-- Runs locally over ADB and `127.0.0.1`. No external API calls.
+## Quick Start: Sample App to Agent Handoff
 
-## Quick Start: Agent Installs FixThis in Your App
-
-### Claude Code / Codex Bootstrap Prompt
-
-Paste this into Claude Code or Codex from the root of a Jetpack Compose Android app:
-
-```text
-Install FixThis in this project and configure it for this agent.
-
-Use this order:
-1. Run `fixthis install-agent --project-dir . --target all --verify --json`.
-2. Use the JSON `readiness.state` and `actions[]` as the source of truth.
-3. If `requiresUserAction` is true, tell me the exact blocking action.
-4. Do not call `fixthis_open_feedback_console` until `readyForMcpTooling` is true, or until the report's `agent_after_restart` action is reached after restart.
-
-Restart Claude Code or Codex if the report asks for it.
-Do not configure release builds. Do not commit `.fixthis/`.
-```
-
-The agent should run:
+Use JDK 21, Android SDK 34 and an unlocked emulator or device listed by
+`adb devices`. You can try the entire copy workflow without configuring an agent.
 
 ```bash
-# macOS
-brew install beyondwin/tools/fixthis
-
-# Node
-npm install -g @beyondwin/fixthis
-
-# macOS/Linux fallback
-curl -fsSL https://raw.githubusercontent.com/beyondwin/FixThis/main/scripts/install-fixthis.sh \
-  | bash -s -- --version v1.5.0
-
-fixthis install-agent --project-dir . --target all --verify --json
+git clone https://github.com/beyondwin/FixThis.git
+cd FixThis
+./gradlew :fixthis-cli:installDist :fixthis-mcp:installDist
+fixthis-cli/build/install/fixthis/bin/fixthis run --package io.github.beyondwin.fixthis.sample
 ```
 
-If Homebrew already has it, run
-`brew update && brew upgrade beyondwin/tools/fixthis` and check
-`fixthis --version`.
+The command installs the debug sample, launches it and opens Studio on
+`127.0.0.1`.
 
-`fixthis install-agent` applies the Gradle plugin, writes MCP config, and
-writes `.fixthis/project.json` plus `.fixthis/agent-setup.*`. If doctor
-reports `NEEDS_INSTALL` or metadata is missing, run `./gradlew fixthisSetup`
-and rerun `fixthis install-agent --project-dir . --target all --verify --json`.
-Restart Claude Code or Codex when the report asks, then call
-`fixthis_open_feedback_console`. For a manual check, use
-`fixthis doctor --project-dir . --json`.
+1. On **Home**, choose **Annotate** in Studio to freeze the preview.
+2. Click **Open feedback**. A numbered pin appears next to the selected label.
+   You can also drag around a gap or a group of components.
+3. Write “Change ‘Open feedback’ to ‘Open issues’ to clarify what the count means.”
+4. Choose **Copy Prompt** and paste the Markdown into your chat, or
+   **Save to MCP** to send the written notes to a local agent queue.
 
-Published plugin:
+<p align="center">
+  <img width="30%" src="docs/assets/sample-home.png" alt="Home with the open feedback count and a priority issue">
+  <img width="30%" src="docs/assets/sample-queue.png" alt="Queue in dark mode with filter chips and repeated feedback cards">
+  <img width="30%" src="docs/assets/sample-review.png" alt="Review with a request form, masked token and handoff options">
+</p>
+
+The sample has five tabs for testing different kinds of selections. In your
+own app, the debug-only sidekick adds a connection indicator. You select
+targets and write notes in Studio. [Walk through the console](docs/guides/feedback-console-tour.md).
+
+## Set up your own app with an agent
+
+Install the desktop CLI with `brew install beyondwin/tools/fixthis` on macOS
+or `npm install -g @beyondwin/fixthis`. From your Android project, give
+Claude Code or Codex this request.
+
+```text
+Set up FixThis for this app's debug build.
+Run fixthis install-agent --project-dir . --target all --verify --json
+Follow actions[] in order. Tell me if I need to unlock a device or restart the client.
+Only call fixthis_open_feedback_console when readyForMcpTooling is true.
+Do not configure release builds. Do not commit .fixthis/.
+```
+
+`--target all` configures Claude Code, Codex and Cursor, including the
+user-wide Codex configuration. To limit changes, choose `--target claude`,
+`--target codex` or `--target cursor`. Preview writes with `--dry-run`.
+
+Restart Claude Code or Codex if prompted. Run `fixthis doctor --project-dir . --json`
+to check the app and device. The [setup guide](docs/getting-started/add-to-your-app.md)
+covers missing metadata, build variants and manual installation.
+
+For manual setup, apply the published plugin in the app module.
 
 ```kotlin
 plugins {
@@ -88,117 +86,31 @@ plugins {
 }
 ```
 
-The plugin adds the debug-only sidekick and keeps release builds out.
+## What the agent receives
 
-## Quick Start: Sample App to Agent Handoff
+If three cards have an **Assign** button, a request to “move Assign” leaves
+the agent guessing. Select the button on the second card and FixThis
+records its bounds, nearby labels and position among similar components.
+It can suggest up to three source locations. A drawn area carries visual
+context and may have no matching composable.
 
-```bash
-git clone <this-repo> && cd FixThis
-./gradlew :fixthis-cli:installDist :fixthis-mcp:installDist
-fixthis-cli/build/install/fixthis/bin/fixthis doctor --package io.github.beyondwin.fixthis.sample
-fixthis-cli/build/install/fixthis/bin/fixthis run --package io.github.beyondwin.fixthis.sample
-```
-
-`fixthis run` installs the sample debug APK, launches it, and opens FixThis
-Studio at `http://127.0.0.1:<port>`.
-
-In the console:
-
-1. Click **Annotate**.
-2. Click a UI element, or drag an area.
-3. Type the change you want.
-4. Repeat for other spots on this screen.
-5. **Copy Prompt** for a chat agent, or **Save to MCP** for Claude Code / Codex.
-
-You are done when a numbered annotation is visible and you have copied Markdown
-or saved a local MCP handoff.
-
-Maintainers can prove that Copy Prompt path on a connected device:
-
-```bash
-npm run real-copy-prompt:smoke -- --strict
-```
-
-## Pick Your Path
-
-| Goal | Start here |
+| Action | Result |
 | --- | --- |
-| Try it without touching your app | [Sample quick start](docs/getting-started/try-the-sample.md) |
-| Add it to your debug build | [Add to your app](docs/getting-started/add-to-your-app.md) |
-| Connect an agent | [Connect your agent](docs/getting-started/connect-your-agent.md) |
-| Bootstrap MCP from this repo | [MCP.md](MCP.md) |
-| Use the console | [Console tour](docs/guides/feedback-console-tour.md) |
-| Understand the product | [Product](docs/product/README.md) |
-| Diagnose a failure | [Troubleshooting](docs/guides/troubleshooting.md) |
-| Inspect contracts | [Docs index](docs/index.md) |
-| Contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| **Copy Prompt** | Saves written notes locally and copies Markdown. It leaves the notes in draft and starts no diagnostics. |
+| **Save to MCP** | Queues written notes for an [MCP client](docs/getting-started/connect-your-agent.md). New sessions collect a limited set of Android logs, memory and frame data by default. |
 
-| Reader | Start here |
-| --- | --- |
-| First-time user | [Sample quick start](docs/getting-started/try-the-sample.md) |
-| External app developer | [Add to your app](docs/getting-started/add-to-your-app.md) |
-| Agent in this repo | [AGENTS.md](AGENTS.md) and [project map](docs/guides/project-map.md) |
-| Maintainer | [Docs index](docs/index.md) and [project map](docs/guides/project-map.md) |
-| Contract or CLI change | [Reference contracts](docs/index.md#reference-contracts) |
+To skip automatic collection, open **Settings → Runtime diagnostics policy**
+and choose **Manual** or **Off** before saving. Review screenshots before sharing them. They can
+contain private text even when the UI metadata is redacted. Do not commit
+`.fixthis/`. See [Privacy](docs/reference/privacy.md) and [Security](SECURITY.md).
 
-## Why not just a screenshot?
+## More resources
 
-A screenshot is enough when the target is obvious. FixThis helps when the UI
-is dense, list-rendered, or named mostly by composable:
-
-- Top-3 source candidates with line numbers and match reasons
-- `editSurface` hints for call site vs component vs copy vs layout vs interop
-- Instance grouping so identical cards stay distinct
-- Screen fingerprint so a rotated or changed screen cannot sneak into a save
-- Honest confidence: visual-only, stale, or possible AndroidView/WebView
-- Bounded runtime diagnostics on Save to MCP
-- Retry-safe batches that do not duplicate work
-
-## Modules
-
-| Module | Role |
-| --- | --- |
-| `:app` (`sample/`) | Validation sample |
-| `:fixthis-compose-core` | Pure Kotlin domain |
-| `:fixthis-compose-sidekick` | Debug Android runtime |
-| `:fixthis-gradle-plugin` | Source index and debug wiring |
-| `:fixthis-cli` | Desktop CLI |
-| `:fixthis-mcp` | MCP server and local console |
-
-More: [Product](docs/product/README.md), [decisions](docs/product/decision-rationale.md),
-[architecture](docs/architecture/overview.md).
-
-## Status
-
-Public install paths:
-
-- Gradle plugin `io.github.beyondwin.fixthis.compose`
-- Maven `io.github.beyondwin:fixthis-compose-sidekick` and `fixthis-compose-core`
-- Homebrew `brew install beyondwin/tools/fixthis`
-- GitHub Release `fixthis-cli-mcp-vX.Y.Z.tar.gz`
-- npm `@beyondwin/fixthis`
-- MCP Registry `io.github.beyondwin/fixthis`
-
-Live dashboard: [Release readiness](docs/contributing/release-readiness.md).
-
-`main` may be ahead of the latest tag. See [CHANGELOG](CHANGELOG.md#unreleased)
-and [release notes](docs/releases/README.md).
-
-Agents in this repo should read [AGENTS.md](AGENTS.md).
-
-## Trust
-
-FixThis stays on your machine. The sidekick talks over ADB, the console binds
-to localhost, and **Save to MCP** writes under `.fixthis/`. Screenshots can
-still contain sensitive pixels. Review them before sharing. Do not commit
-`.fixthis/`.
-
-Details: [Privacy](docs/reference/privacy.md), [Security](SECURITY.md),
-[Threat model](docs/reference/threat-model.md).
-
-V1 stays narrow: Compose debug builds, local ADB, MCP-first handoff, best-effort
-source candidates, no cloud upload. See [Roadmap](docs/product/roadmap.md).
+- [Sample walkthrough](docs/getting-started/try-the-sample.md) and [troubleshooting](docs/guides/troubleshooting.md)
+- [MCP setup from this checkout](MCP.md) and [agent workflow](docs/guides/agents.md)
+- [Project map](docs/guides/project-map.md), [contributing](CONTRIBUTING.md) and [repository instructions](AGENTS.md)
+- [Changelog](CHANGELOG.md) and [release notes](docs/releases/README.md)
 
 ## License
 
-[MIT](LICENSE). Third-party notices in [`NOTICE`](NOTICE).
+[MIT](LICENSE). See [NOTICE](NOTICE) for third-party credits.

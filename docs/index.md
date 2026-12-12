@@ -1,12 +1,8 @@
 # FixThis Docs
 
-FixThis is a debug-only helper for Jetpack Compose. Point at a UI in a local
-browser console, write the change, and hand an agent a compact prompt with the
-target pinned.
-
-Start with the [README](../README.md) if you just want to try it. Terms such
-as sidekick, bridge, handoff, and source candidates:
-[architecture overview](architecture/overview.md#words-we-use).
+Use FixThis Studio to mark a running Compose screen and give an agent
+the context for a change. [Explore the design prototype](https://fixthis-demo.vercel.app/)
+or [run the Android sample](getting-started/try-the-sample.md).
 
 ## Start Here
 
@@ -20,21 +16,16 @@ as sidekick, bridge, handoff, and source candidates:
 | Work inside this repo | [AGENTS.md](../AGENTS.md) and [project map](guides/project-map.md) |
 | Ship a release | [Release readiness](contributing/release-readiness.md) |
 
-## How It Fits Together
+## How it fits together
 
-The Android app shows connection status. Selection, annotation, and handoff
-happen in the desktop console. Desktop `fixthis-mcp` owns HTTP, MCP, session
-state, and `.fixthis/`.
+The Android sidekick shows connection status. The local desktop server
+runs Studio and stores feedback in `.fixthis/`. **Copy Prompt** puts
+Markdown on the clipboard. **Save to MCP** queues notes for an agent to
+claim and can collect optional diagnostics.
 
-Short glossary and ownership map:
-[architecture overview](architecture/overview.md#words-we-use).
-
-Two handoff paths share the same evidence:
-
-- **Copy Prompt** — paste Markdown into any chat agent.
-- **Save to MCP** — local queue for Claude Code / Codex.
-
-Do not commit `.fixthis/`.
+- [Working with agents](guides/agents.md) covers claiming, verifying and resolving a note.
+- [Architecture glossary](architecture/overview.md#words-we-use) explains the terms used in the console.
+- [Manual test checklist](guides/manual-test-checklist.md) covers drafts, recovery and narrow screens.
 
 ## Product
 
@@ -42,6 +33,7 @@ Do not commit `.fixthis/`.
 - [Decisions](product/decision-rationale.md) — the main trade-offs
 - [Roadmap](product/roadmap.md) — shipped work and what is still deferred
 - [Handoff prompt](design/handoff-prompt-rationale.md) — why the compact prompt looks like this
+- [Point design](design/README.md) — current Studio and Android layouts, prototype and original specifications
 
 ## Architecture
 
@@ -62,8 +54,6 @@ Do not commit `.fixthis/`.
 
 ## Reference Contracts
 
-Stable CLI, MCP, bridge, JSON, and console behavior:
-
 - [CLI](reference/cli.md), [exit codes](reference/cli-exit-codes.md)
 - [Agent setup schema](reference/agent-setup-schema.md)
 - [MCP tools](reference/mcp-tools.md)
@@ -76,15 +66,10 @@ Stable CLI, MCP, bridge, JSON, and console behavior:
 
 ## Historical Planning
 
-Frozen snapshots. Not current contracts. Do not implement from them.
-
-- [docs/specs/](specs/README.md) — older project specs
-- [docs/plans/](plans/README.md) — older implementation plans
-
-Retired agent specs, plans, and work notes are available in Git history;
-they are no longer part of the working tree.
+The [older specs](specs/README.md) and [implementation plans](plans/README.md)
+record earlier decisions. Removed planning files remain in Git history.
 
 Prefer `docs/reference/` and the code when they disagree. Tagged GitHub
 Release notes under [docs/releases/](releases/README.md) are frozen copies
-of what shipped; edit [unreleased.md](releases/unreleased.md) for work after
+of what shipped. Edit [unreleased.md](releases/unreleased.md) for work after
 the latest tag.

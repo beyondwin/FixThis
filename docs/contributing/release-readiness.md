@@ -1,19 +1,16 @@
 # Release Readiness
 
-FixThis is usable today through GitHub Releases, Homebrew, npm, MCP Registry,
-Maven Central, the Gradle Plugin Portal, the bundled sample app, and local MCP
-bootstrap.
-
-This page is the release dashboard. It separates what users can do today from
-what must be verified before adding broader package-manager or registry
-discovery.
+The [published v1.5.0 release](../releases/v1.5.0.md) includes automatic
+runtime diagnostics. The [Point workspace and verification receipts](../releases/unreleased.md)
+are on `main` and await release. Check each channel with `npm run release:reality`
+before announcing a version. A deferred result leaves that channel unverified.
 
 ## Current Status
 
 | Surface | Status | User impact |
 | --- | --- | --- |
 | GitHub Release | Available | Users can install the CLI/MCP package or inspect tagged source. |
-| Current `main` | Development | Users can try latest docs/code from source. |
+| Current `main` | Development | Build the sample and desktop tools together to try Point. |
 | Sample app | Available | Users can verify the workflow before touching their app. |
 | Claude Code / Codex MCP bootstrap | Available from source | `./scripts/bootstrap-mcp.sh --sample` configures local MCP for the sample. |
 | CLI/MCP GitHub Release package | Available | `scripts/install-fixthis.sh` installs it. |

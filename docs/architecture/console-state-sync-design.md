@@ -1,20 +1,17 @@
 # Console State Sync
 
-**Status:** Live event stream shipped. Polling remains as fallback.
-**Owners:** `fixthis-mcp` (server + console JS)
-
-The browser must show the same session the server just saved. A live event
-stream is the main path. Polling is only for when that stream is down.
+Studio receives session and preview updates over server-sent events (SSE)
+from `fixthis-mcp`. If the stream drops, polling keeps both the open
+annotation and its History row up to date.
 
 ## What the browser keeps
 
 | Piece | Source | Drives |
 | --- | --- | --- |
-| `state.sessionSummaries` | SSE `snapshot` / `sessions-updated`, or fallback `GET /api/sessions` | History rows, working pips |
-| `state.session` | `GET /api/session` and mutating session routes | Inspector, annotation markers, Copy Prompt / Save to MCP |
+| `state.sessionSummaries` | SSE `snapshot` / `sessions-updated`, or fallback `GET /api/sessions` | History rows and activity indicators |
+| `state.session` | `GET /api/session` and mutating session routes | Annotation editor, numbered pins, Copy Prompt / Save to MCP |
 
-Those two used to drift when a mutation refreshed summaries but not the
-active session.
+A save must update both views, including when the panel is in a drawer.
 
 ## Current design
 
@@ -31,7 +28,7 @@ Fallback polling still fetches `/api/sessions` and `/api/session` in
 lockstep while the event stream is down. Healthy EventSource sessions do not
 rely on automatic preview or session polling.
 
-Shared apply path: SSE and polling write the same session/preview reducers.
+SSE and polling use the same reducers for sessions and previews.
 
 ## Rules
 

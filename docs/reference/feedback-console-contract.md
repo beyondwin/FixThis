@@ -1,7 +1,9 @@
 # Feedback Console Contract
 
-**Status:** Current V1 Studio contract
-**Owner surface:** `fixthis-mcp`
+This contract covers the Point workspace served by `fixthis-mcp`. See
+the [console tour](../guides/feedback-console-tour.md) for user-facing steps
+and the [state sync design](../architecture/console-state-sync-design.md)
+for session updates.
 
 ## Canonical Labels
 
@@ -38,6 +40,9 @@
 - The session actions and settings live below History. The device selector,
   refresh and forget controls remain available when the connection card
   moves between the recovery area and the connected device panel.
+- Outside editable controls, A enters Annotate, Ctrl/Cmd+Z undoes a draft
+  change and Ctrl/Cmd+Shift+Z redoes it. Global shortcuts ignore composition
+  events. Escape closes an open drawer. Enter or Space activates a focused pin.
 
 ## Mode Semantics
 
@@ -116,13 +121,13 @@
   Recoverable draft items are current-schema items and must carry client draft
   identity (`workspaceId` plus per-item `draftItemId`) before they can be
   matched to persisted session items.
-- v0.4 supports schema-v2 `fixthis.workspace.*` draft recovery only. Pre-v0.4
-  `fixthis.pending.<sessionId>` mirrors are ignored; use `fixthis clean` or
-  clear browser storage if an old local recovery entry is confusing the
-  console.
-- On browser reload or session reattach, recovered pending work is not exposed
-  automatically. The console shows an explicit Recover / Recapture / Discard
-  banner; Recover is available only when the frozen preview context is present.
+- Studio supports schema-v2 `fixthis.workspace.*` draft recovery only. Pre-v0.4
+  `fixthis.pending.<sessionId>` mirrors are ignored. `fixthis clean` removes
+  project artifacts and cannot clear browser storage.
+- Reloading or reattaching a session offers **Resume draft** when the frozen
+  preview is available, **Recapture** when supported, **Discard** and
+  **Cancel**. Cancelling preserves the draft. **Review draft** reopens
+  the dialog from the recovery banner.
 - Mutating saved/draft item APIs and preview/screen artifact URLs must carry
   the session that created the item, preview, or screen. They must not fall
   back to "current active session" when an explicit session id is available.
@@ -196,7 +201,7 @@
   matches by client draft key.
 - Current retry and browser recovery dedupe require client draft keys. Keyless
   browser-local recovery items are not semantically matched by target/comment;
-  v0.4 drops them instead of promoting or double-counting unsupported
+  Studio drops them instead of promoting or double-counting unsupported
   pre-client-key local data.
 - History row counts include persisted session items plus browser-local
   draft/recovery items for that session. Completing `Save to MCP` must clear the
@@ -562,7 +567,7 @@ accidental minifier elimination. Tests now read unbundled JS from
 `fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/fixtures/ConsoleSourceFixtures.kt`)
 rather than the minified `app.js`.
 
-## v0.3 first-run trust follow-up — surfaces and contracts
+## Capture, notification and conflict handling
 
 ### Readiness state catalog
 

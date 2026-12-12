@@ -28,8 +28,26 @@ required before publishing any release.
 
 ## Unreleased
 
+### Added
+
+- Agents can verify a claimed note against the updated debug app and link
+  the latest compatible result when resolving it. Studio shows the result
+  in History and on the saved annotation.
+
+### Changed
+
+- The Point layout places the preview between History and Annotations.
+  Narrow windows use drawers. Numbered pins stay aligned with their targets
+  as you zoom, and overlapping pins open as a group.
+- The Android sample now uses the Point design across all five tabs. The
+  sidekick shows **FixThis console waiting** or **FixThis console connected**.
+
 ### Fixed
 
+- The sidekick finds the foreground activity even if the app resumes before
+  the bridge finishes starting.
+- Android log messages containing “not supported” no longer cause a valid
+  logcat capture to be reported as an unsupported collector.
 - Gradle Plugin Portal recovery now checks the exact plugin-version page rather
   than the Portal Maven proxy, which can expose a Maven Central marker before
   the plugin is actually published in the Portal.

@@ -1,11 +1,9 @@
 # FixThis Output Schema
 
-One annotation model for clipboard JSON, Markdown, CLI, and MCP.
-`schemaVersion` is `1.0`.
-
-MCP feedback-console sessions are the primary surface. Legacy
-single-annotation fields remain because session items map through the same
-core model.
+The core annotation has `schemaVersion` `1.0`. Session items reuse this
+model. **Copy Prompt** renders compact Markdown for the clipboard.
+`fixthis_read_feedback` returns structured JSON and Markdown. Changing
+`detailMode` affects only the Markdown.
 
 JSON encoding: `explicitNulls=false`, `encodeDefaults=true`. Null optionals
 are omitted. Empty collections are emitted as `[]`.
@@ -37,7 +35,7 @@ May be absent: `app.versionName`, `app.versionCode`, `selection.selectedUid`,
 ### `targetEvidence`
 
 Generated when Copy Prompt or Save to MCP persists written pending
-annotations. May be absent if the frozen screen is too thin.
+annotations. The field can be absent when the captured screen lacks enough context.
 
 - `identityHint` — strict test tags (`comp:<ComposableName>:<variant>`,
   `screen:<ComposableName>:<id>`, or `comp.<ComposableName>.<id>`) or stable
@@ -50,8 +48,8 @@ annotations. May be absent if the frozen screen is too thin.
 
 ### `targetReliability`
 
-How much to trust the selected target. Not a priority. Does not replace
-`targetEvidence` or `sourceCandidates`.
+This field rates the evidence behind a selection. Read it alongside
+`targetEvidence` and `sourceCandidates`. The note’s severity is separate.
 
 - `confidence`: `HIGH`, `MEDIUM`, `LOW`, `UNKNOWN`
 - `reasons`: e.g. `STRICT_COMPOSABLE_IDENTITY`, `MEANINGFUL_COMPOSE_NODE`,

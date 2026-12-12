@@ -1,9 +1,8 @@
-# Fullstack / Tooling Handover
+# Maintainer guide
 
-Short maintainer map. Start with the
-[architecture overview](../architecture/overview.md) for terms and ownership.
-Daily routing: [project map](project-map.md) and
-[agent code compass](../architecture/agent-code-compass.md).
+Start with the [sample](../getting-started/try-the-sample.md). Before changing
+the console, open a saved note and follow it from the [browser state](../architecture/console-state-sync-design.md)
+to the [session store](../architecture/overview.md#local-files).
 
 ## What to open
 
@@ -16,7 +15,7 @@ Daily routing: [project map](project-map.md) and
 | How to verify | [CONTRIBUTING](../../CONTRIBUTING.md) |
 | How to ship | [Release readiness](../contributing/release-readiness.md) |
 
-## Non-negotiables
+## Module and storage boundaries
 
 - `:fixthis-compose-core` stays free of MCP, CLI, Android UI, browser DTOs, and `.fixthis/` paths.
 - Persisted JSON field names are compatibility contracts.
@@ -25,13 +24,14 @@ Daily routing: [project map](project-map.md) and
 - Do not commit `.fixthis/`, screenshots, reports, or fixture workspaces.
 - Do not hand-edit generated console assets.
 
-## First week
+## Check a change
 
-1. Run the sample: [try the sample](../getting-started/try-the-sample.md).
-2. Read [architecture overview](../architecture/overview.md).
-3. Pick a task, then `npm run agent:route -- --task <id> --json`.
-4. Change the smallest surface the router names.
-5. Run the returned focused checks before the broad gate.
+1. Run `npm run agent:route -- --task <id> --json`.
+2. Check the relevant contract before editing source files.
+3. Run the focused checks, then route the actual diff with
+   `npm run agent:route -- --changed --json` and run the recommended gate.
+4. For Point changes, use the [manual checklist](manual-test-checklist.md)
+   to check draft recovery, pin positions, compact layouts and keyboard input.
 
 Historical planning lives under `docs/specs/` and `docs/plans/`; removed
 planning files remain in Git history. Use it only when a maintained page or

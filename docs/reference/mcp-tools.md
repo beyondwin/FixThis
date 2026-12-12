@@ -1,8 +1,8 @@
 # FixThis MCP
 
-Primary agent workflow. The Android app shows MCP connection status. Selection,
-comments, Copy Prompt, Save to MCP, and persistence happen in the desktop
-console.
+The desktop MCP server manages sessions and serves Studio on loopback.
+The debug app supplies screen information over ADB and shows the connection
+indicator. [Set up a client](../getting-started/connect-your-agent.md).
 
 Codex plugin skills wrap the same CLI and MCP workflows. They do not change
 the tool schemas below.
@@ -13,7 +13,6 @@ Gradle project `:app`, sources under `sample/`, package
 `io.github.beyondwin.fixthis.sample`.
 
 ```bash
-./gradlew :app:installDebug
 ./gradlew :fixthis-cli:installDist :fixthis-mcp:installDist
 fixthis-cli/build/install/fixthis/bin/fixthis run --package io.github.beyondwin.fixthis.sample
 ```
@@ -30,34 +29,29 @@ MCP client
   -> debug app sidekick
 ```
 
-The Android app does not host MCP. The in-app pill shows `MCP connected` only
-while an authorized browser heartbeat is recent.
+The app displays `FixThis console connected` while an authorized browser
+heartbeat is recent and `FixThis console waiting` otherwise.
 
 ## Feedback Console
 
-MCP-owned localhost UI. Sessions live under `.fixthis/feedback-sessions/`.
-Mutating `/api/*` needs `X-FixThis-Console-Token` and a localhost Origin.
+Studio stores sessions in `.fixthis/feedback-sessions/`. Mutating `/api/*`
+requests require `X-FixThis-Console-Token` and a local origin.
 
-Typical flow:
+1. Call `fixthis_open_feedback_console` and wait for **Live preview**.
+2. Navigate the app, choose **Annotate**, select a target and write a note.
+3. For an agent queue, choose **Save to MCP** and follow the
+   [claim and resolution steps](#agent-claimresolve-protocol).
+   For a chat, choose **Copy Prompt** and paste the Markdown.
 
-1. `fixthis_open_feedback_console`
-2. Connection card → `Ready`
-3. Navigate the live preview
-4. **Annotate** to freeze
-5. Select targets, write comments
-6. **Copy Prompt** or **Save to MCP** (Save follows runtime-evidence policy;
-   Copy Prompt never starts collection)
-7. `fixthis_list_feedback` → `fixthis_read_feedback` → `fixthis_claim_feedback`
-8. Edit, then optional `fixthis_verify_feedback`
-9. `fixthis_resolve_feedback`
+Both actions persist written notes on one frozen frame with a shared
+`screenId`. Copying keeps drafts and never starts diagnostics. Saving to
+MCP sends a local batch according to the session’s diagnostics policy.
 
-`Annotate` does not save. Written comments on one freeze share one `screenId`.
-Retries reuse `workspaceId` + `draftItemId`. Fingerprint mismatch returns
-HTTP 409 `screen_fingerprint_mismatch`. Save to MCP is local persistence, not
-an external AI call.
-
-Draft recovery: `localStorage["fixthis.workspace.<sessionId>.<workspaceId>"]`.
-v0.4 does not read pre-v0.4 `fixthis.pending.*` mirrors.
+Retries reuse `workspaceId` and `draftItemId`. Screen changes can return
+HTTP 409 `screen_fingerprint_mismatch`. Browser recovery uses
+`localStorage["fixthis.workspace.<sessionId>.<workspaceId>"]`.
+See the [console contract](feedback-console-contract.md#persistence-semantics)
+for retry and recovery behavior.
 
 ### Connection Recovery API
 
@@ -201,8 +195,9 @@ fields.
 1. `fixthis_list_feedback`
 2. `fixthis_read_feedback({itemId})`
 3. `fixthis_claim_feedback({itemId})` before any code change
-4. Optional `fixthis_verify_feedback({itemId, assertions})`
-5. `fixthis_resolve_feedback({itemId, status, summary, verificationReceiptId?})`
+4. Make the change and run the relevant checks.
+5. Optionally call `fixthis_verify_feedback({itemId, assertions})` against the updated debug build.
+6. `fixthis_resolve_feedback({itemId, status, summary, verificationReceiptId?})`
 
 ## Resources
 

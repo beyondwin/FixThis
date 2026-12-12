@@ -1,133 +1,66 @@
-# Connect Your AI Agent
+# Connect your agent
 
-Two handoff modes, same evidence:
+**Copy Prompt** works with any chat that accepts Markdown. **Save to MCP**
+lets an agent read the saved screen, claim a note and record the outcome
+in Studio. Both paths save written notes locally.
 
-| Agent | Use | Setup |
-| --- | --- | --- |
-| Claude Code | **Save to MCP** | `./scripts/bootstrap-mcp.sh --sample --target claude` |
-| Codex | **Save to MCP** | `./scripts/bootstrap-mcp.sh --sample --target codex` |
-| Cursor, ChatGPT, other chat | **Copy Prompt** | None. Paste the Markdown. |
+## Use the clipboard
 
-**Copy Prompt** puts compact Markdown on the clipboard. **Save to MCP** writes
-the same handoff locally so an MCP agent can read, claim, and resolve items.
+Choose **Annotate**, select a component or drag a region, and write your
+request. Choose **Copy Prompt**, review the text and paste it into your chat.
+If your browser blocks clipboard access, copy the text from the dialog.
+This path requires no client configuration.
 
-Agents working in this repository should also read [AGENTS.md](../../AGENTS.md)
-and the [project map](../guides/project-map.md).
+## Choose a client
 
-## Prerequisites
-
-- Sample app or a Compose debug build with FixThis installed.
-- The Android `applicationId`, or a Gradle project where FixThis can detect
-  a unique one.
-- ADB on PATH and an unlocked device or emulator.
-
-Sample package: `io.github.beyondwin.fixthis.sample`.
-
-Shortcut:
-
-```bash
-./scripts/bootstrap-mcp.sh --sample
-```
-
-## Agent-First Desktop Install
-
-On macOS, prefer Homebrew:
-
-```bash
-brew install beyondwin/tools/fixthis
-fixthis init --agent --project-dir . --target codex
-```
-
-If it is already installed: `brew update && brew upgrade beyondwin/tools/fixthis`,
-then `fixthis --version`.
-
-```bash
-npm install -g @beyondwin/fixthis
-fixthis init --agent --project-dir . --target codex
-```
-
-Without a package manager:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/beyondwin/FixThis/main/scripts/install-fixthis.sh \
-  | bash -s -- --version v1.5.0 --init --target codex --project-dir .
-```
-
-Use `--target claude` or `--target all`. Add `--package <applicationId>` if
-detection is ambiguous.
-
-For a new Android app, prefer:
+For your own project, [install the desktop tools](add-to-your-app.md)
+and run the following in the Android project root.
 
 ```bash
 fixthis install-agent --project-dir . --target all --verify --json
 ```
 
-Restart Claude Code or Codex after MCP config is written. Then open the
-console with `fixthis_open_feedback_console`.
+Replace `all` to limit which files the CLI updates.
 
-If doctor reports `NEEDS_INSTALL` or generated metadata is missing, run
-`./gradlew fixthisSetup` and rerun
-`fixthis install-agent --project-dir . --target all --verify --json`.
-Pasteable repo instructions: [Agent install snippet](agent-install-snippet.md).
+| Target | Configuration |
+| --- | --- |
+| `claude` | Claude Code in `.claude/settings.json` |
+| `codex` | Codex in `~/.codex/config.toml`, shared across projects |
+| `cursor` | Cursor in `.cursor/mcp.json` |
+| `local` | Claude Code and Cursor in this project |
+| `all` | All three clients in an Android project |
 
-## Claude Code
+Add `--dry-run` to preview changes. If your build already uses the plugin,
+pass `--skip-gradle-plugin`. Follow the report’s `actions[]` and restart
+the client if requested. See [setup recovery](add-to-your-app.md#3-launch-and-check-the-app).
+
+### Using the bundled sample
+
+In a FixThis checkout, run one of these instead.
 
 ```bash
 ./scripts/bootstrap-mcp.sh --sample --target claude
-```
-
-Restart Claude Code. Then:
-
-```text
-fixthis_open_feedback_console
-```
-
-After **Save to MCP**:
-
-```text
-Read the latest FixThis handoff, claim the item, make the change, and mark it resolved when done.
-```
-
-For your own app, use `--package <applicationId>` instead of `--sample`.
-
-## Codex
-
-```bash
 ./scripts/bootstrap-mcp.sh --sample --target codex
 ```
 
-Restart Codex. Same tools as Claude Code:
-`fixthis_open_feedback_console`, then read / claim / resolve.
+The script builds the local tools and registers the sample package. Restart
+the selected client. See [MCP setup](../../MCP.md) for other targets.
 
-## Cursor, ChatGPT, and chat-style agents
+## Send a note
 
-1. Open FixThis Studio.
-2. Click **Annotate**.
-3. Select a UI element or drag an area.
-4. Type the change.
-5. Click **Copy Prompt**.
-6. Paste into the agent.
+1. With the debug app open, ask the configured client to call
+   `fixthis_open_feedback_console`. After `install-agent`, wait for
+   `readyForMcpTooling=true` before making this call.
+2. In Studio, freeze the preview with **Annotate** and write a note.
+3. Choose **Save to MCP**. Check for **Sent**. The queue lives under
+   `.fixthis/feedback-sessions/` in the project the server opened.
+4. Give the agent a specific request.
 
-No MCP config or restart.
+> Read the latest FixThis batch. Claim the note about the count on Home,
+> check the selected label against the source, make the edit and run the
+> relevant tests. Resolve that note if the tests pass.
 
-## MCP Queue
-
-1. `fixthis_read_feedback`
-2. `fixthis_claim_feedback` before editing
-3. `fixthis_resolve_feedback` after editing (`resolved`, `needs_clarification`,
-   or `wont_fix`)
-
-Signatures: [MCP tools](../reference/mcp-tools.md). Flags: [CLI](../reference/cli.md).
-
-## Locality
-
-FixThis does not call an external AI API. **Save to MCP** writes
-`.fixthis/feedback-sessions/`. Do not commit `.fixthis/`.
-
-## Next
-
-- [Try the sample](try-the-sample.md)
-- [Add to your app](add-to-your-app.md)
-- [Working with agents](../guides/agents.md)
-- [MCP.md](../../MCP.md)
-- [Troubleshooting](../guides/troubleshooting.md)
+Open the session in **History** to see the agent’s progress, questions
+and any linked verification result. See [Working with agents](../guides/agents.md)
+for the queue protocol and [Privacy](../reference/privacy.md) for the
+files each action saves.

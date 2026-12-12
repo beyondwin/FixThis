@@ -1,35 +1,62 @@
-# Add FixThis to Your App
+# Add FixThis to your app
 
-How to wire FixThis into an external Compose debug app.
-
-Repo map: [project map](../guides/project-map.md). Flags: [CLI](../reference/cli.md).
+Use this guide from your Android project root. To explore the UI first,
+[run the sample](try-the-sample.md).
 
 ## Requirements
 
-Same as the sample: JDK 21, AGP 9.1.1, Kotlin 2.2.21, Compose BOM 2025.01.01,
-`minSdk` 23, ADB on PATH. See [sample prerequisites](try-the-sample.md#prerequisites)
-and [compatibility](../reference/compatibility.md).
+Choose a Jetpack Compose application module with a debuggable variant,
+`minSdk` 23 or higher and `compileSdk` 34 or higher. Check the
+[compatibility matrix](../reference/compatibility.md) before changing your build. Use JDK 21 and put `adb` on your `PATH`.
 
-## 1. Apply the Gradle plugin
+## 1. Install the desktop tools
 
-Agent-first path:
+Choose one installation method.
 
 ```bash
+# Homebrew on macOS
 brew install beyondwin/tools/fixthis
-# or: npm install -g @beyondwin/fixthis
-# or: curl -fsSL https://raw.githubusercontent.com/beyondwin/FixThis/main/scripts/install-fixthis.sh | bash -s -- --version v1.5.0
 
+# npm
+npm install -g @beyondwin/fixthis
+
+# GitHub release on macOS or Linux
+curl -fsSL https://raw.githubusercontent.com/beyondwin/FixThis/main/scripts/install-fixthis.sh \
+  | bash -s -- --version v1.5.0
+```
+
+Check `fixthis --version`. To upgrade a Homebrew install, run
+`brew update && brew upgrade beyondwin/tools/fixthis`. If Homebrew refuses
+to load the tap, review the [formula](https://github.com/beyondwin/homebrew-tools/blob/main/Formula/fixthis.rb)
+or use the npm package.
+
+## 2. Configure your debug build
+
+### With an MCP client
+
+```bash
+fixthis install-agent --project-dir . --target all --dry-run
 fixthis install-agent --project-dir . --target all --verify --json
 ```
 
-If Homebrew already has an older build:
-`brew update && brew upgrade beyondwin/tools/fixthis`, then `fixthis --version`.
+The first command previews the changes. The second applies the Gradle plugin,
+writes client configuration and creates `.fixthis/project.json` and
+`.fixthis/agent-setup.*`. It then checks the device and app.
+Use `--package <applicationId>` if multiple modules or variants match.
 
-`install-agent` finds the app module by `applicationId`, writes Claude Code /
-Codex MCP config, and creates `.fixthis/project.json` plus
-`.fixthis/agent-setup.*`.
+`--target all` includes **user-wide** Codex settings. Choose a
+[single client](connect-your-agent.md#choose-a-client) to limit the writes.
+If the plugin is already applied, add `--skip-gradle-plugin`.
 
-Manual equivalent:
+Read `readiness.state` and follow `actions[]` in order. Restart the client
+if requested. The current client may call `fixthis_open_feedback_console`
+when `readyForMcpTooling` is true. See the
+[setup report fields](../reference/agent-setup-schema.md) or use the
+[copyable setup instructions](agent-install-snippet.md).
+
+### Manually, including clipboard-only use
+
+Apply the published plugin to the app module’s `build.gradle.kts`.
 
 ```kotlin
 plugins {
@@ -37,83 +64,25 @@ plugins {
 }
 ```
 
-The plugin generates the source index and adds the sidekick as
-`debugImplementation`. You usually do not add this yourself:
+The plugin generates a source index and adds the sidekick to debug variants.
+Leave release dependencies unchanged. You can use **Copy Prompt** without
+writing any MCP configuration.
 
-```kotlin
-dependencies {
-    debugImplementation("io.github.beyondwin:fixthis-compose-sidekick:1.5.0")
-}
-```
+## 3. Launch and check the app
 
-Release builds are not supported. The sidekick is debug-only.
-
-## 2. Configure the agent
-
-Trust the `--verify --json` report. `readiness.state` is app readiness,
-`actions[]` is the follow-up queue, and `readyForMcpTooling` must be true
-before this agent opens the console.
-
-Preview writes with `fixthis install-agent --dry-run`. Skip the Gradle patch
-with `--skip-gradle-plugin` if the plugin is already applied.
-
-Run `./gradlew fixthisSetup` only when doctor reports `NEEDS_INSTALL`,
-generated metadata is missing, or you changed variants by hand. Flavored
-debug variants use a variant-specific task, for example
-`./gradlew :app:fixthisSetupStagingDebug`.
+Unlock the device and run the following, replacing the package with your
+debug application's ID.
 
 ```bash
-./scripts/bootstrap-mcp.sh --package <applicationId>
+fixthis run --package com.example.app.debug
 ```
 
-`--package` is the Android applicationId. The script writes:
+If your project uses a different install task, pass it explicitly, for
+example `--install-task :mobile:installStagingDebug`. When Studio shows
+**Live preview**, [write a test note](../guides/feedback-console-tour.md).
 
-- Claude Code → `.claude/settings.json`
-- Codex → `~/.codex/config.toml`
-
-Pass `--target claude` or `--target codex` to limit targets, or `--dry-run`
-to preview. Restart Claude Code or Codex after it finishes.
-
-Cursor, ChatGPT, and other chat agents use **Copy Prompt**. No MCP setup.
-
-If the plugin is not applied yet, prefer `install-agent` over `init`.
-
-### Manual setup (Windows or no bootstrap script)
-
-```bash
-./gradlew :fixthis-cli:installDist :fixthis-mcp:installDist
-fixthis-cli/build/install/fixthis/bin/fixthis setup \
-  --package <applicationId> \
-  --write \
-  --target all
-```
-
-## 3. Open the console
-
-From a configured agent:
-
-```
-fixthis_open_feedback_console
-```
-
-Or from the CLI:
-
-```bash
-fixthis console --package <applicationId>
-```
-
-## Done
-
-- `fixthis doctor --package <applicationId>` reaches a debug app and sidekick.
-- The console opens.
-- One written annotation can be copied or saved to MCP.
-- Release builds do not include the sidekick.
-
-## Next
-
-- [Connect your agent](connect-your-agent.md)
-- [Agent install snippet](agent-install-snippet.md)
-- [Console tour](../guides/feedback-console-tour.md)
-- [Working with agents](../guides/agents.md)
-- [MCP tools](../reference/mcp-tools.md)
-- [Troubleshooting](../guides/troubleshooting.md)
+If `fixthis doctor --project-dir . --json` reports `NEEDS_INSTALL`, check
+the plugin and generated metadata. Run `./gradlew fixthisSetup` or the
+variant task, such as `./gradlew :app:fixthisSetupStagingDebug`. Rerun
+the install verification if you configured MCP. For other states, see
+[troubleshooting](../guides/troubleshooting.md).

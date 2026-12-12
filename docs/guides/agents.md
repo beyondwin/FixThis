@@ -1,69 +1,42 @@
-# Working with AI Agents
+# Working with agents
 
-First-time setup: [Connect your agent](../getting-started/connect-your-agent.md).
-This page is the queue and confidence details.
+[Connect your client](../getting-started/connect-your-agent.md) first.
+Use **Copy Prompt** for a conversation and **Save to MCP** when you want
+to track a note through review and resolution.
 
-| Agent | Mode | Setup |
-| --- | --- | --- |
-| Claude Code | **Save to MCP** | `./scripts/bootstrap-mcp.sh --package <applicationId> --target claude` |
-| Codex | **Save to MCP** | `./scripts/bootstrap-mcp.sh --package <applicationId> --target codex` |
-| Cursor / ChatGPT / other chat | **Copy Prompt** | None. Paste from the clipboard. |
+## Work from the MCP queue
 
-Both modes share the same Markdown and JSON. Save to MCP skips the paste step.
+Ask the agent to handle a specific note or batch. For example, ask it to
+change the label on Home and leave the other notes for review.
 
-New sessions use **Auto** runtime evidence on Save to MCP. The session can
-switch to **Manual** or **Off**. Copy Prompt never starts collection.
+Use the [queue protocol](../reference/mcp-tools.md#agent-claimresolve-protocol)
+for each requested item.
 
-## Claude Code
+1. Find the saved `itemId` with `fixthis_list_feedback`.
+2. Read the comment and evidence with `fixthis_read_feedback`.
+3. Call `fixthis_claim_feedback` before editing. This marks the item
+   `in_progress`. Pass `agentNote` if useful.
+4. Make and verify the change. For supported assertions,
+   `fixthis_verify_feedback` can produce a verification receipt.
 
-```bash
-./scripts/bootstrap-mcp.sh --package <applicationId> --target claude
-```
+When you want the agent to resolve the verified items, ask explicitly.
 
-Restart Claude Code, then:
-
-```
-fixthis_open_feedback_console
-```
-
-After saving:
-
-> Read the latest FixThis handoff and start fixing.
-
-The agent calls `fixthis_read_feedback`, then edits. Claim before editing:
-
-```
-fixthis_claim_feedback
-```
-
-That marks the item `in_progress`. Pass `agentNote` if useful.
-
-When done:
-
-> Mark all FixThis items in that batch as resolved.
+> Resolve the verified Home label note and include the test result in the summary.
 
 `fixthis_resolve_feedback` takes `resolved`, `needs_clarification`, or
 `wont_fix`.
 
-Targeted diagnostics: `fixthis_collect_runtime_evidence` with one preset
-(`baseline`, `logs`, `memory`, `performance`). No arbitrary host commands.
+For additional diagnostics, `fixthis_collect_runtime_evidence` accepts
+`baseline`, `logs`, `memory` or `performance`. New sessions collect a
+baseline on **Save to MCP** by default. Choose **Manual** or **Off** to
+skip that step.
 
-## Codex
+## Work from a copied prompt
 
-```bash
-./scripts/bootstrap-mcp.sh --package <applicationId> --target codex
-```
-
-Restart Codex. Same tools as Claude Code. Codex also reads root `AGENTS.md`.
-
-## Cursor, ChatGPT, and other chat agents
-
-1. Annotate in the console.
-2. Click **Copy Prompt**.
-3. Paste. The Markdown has comments, target evidence, top-3 source candidates,
-   optional `editSurface` hints, and severity.
-
-No MCP setup.
+Paste the Markdown into your chat. It gives the agent the comment, target
+evidence, severity and any likely source locations. Copying leaves the
+notes as drafts and starts no diagnostics. The agent needs access to the
+project to open any local paths in the prompt.
 
 ## Shared behavior
 
@@ -72,7 +45,7 @@ No MCP setup.
 - JSON is complete. Markdown is compact but includes item and session IDs.
   See [output schema](../reference/output-schema.md) and
   [handoff rationale](../design/handoff-prompt-rationale.md).
-- Written annotations on one frozen preview share one batch. Pin-only leftovers
+- Written annotations on one frozen preview share one screenshot. Pin-only leftovers
   stay local for Copy Prompt and are dropped for Save to MCP.
 - Draft saves reuse browser draft ids, so retries do not duplicate items. Work
   from `itemId`, not `draftItemId`.
@@ -83,7 +56,8 @@ No MCP setup.
 
 ### Target reliability warnings
 
-`targetReliability` / `targetConfidence=` is confidence, not priority.
+`targetReliability` and `targetConfidence=` describe how well the evidence
+identifies the selection. Severity records the reviewer’s priority.
 
 | Signal | Meaning |
 | --- | --- |

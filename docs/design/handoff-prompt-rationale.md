@@ -1,20 +1,9 @@
 # Handoff Prompt Rationale
 
-FixThis produces compact Markdown for agents and complete JSON for tools.
-Grammar: [console contract](../reference/feedback-console-contract.md#compact-handoff-schema).
-
-The prompt should answer four questions quickly:
-
-1. What did the user ask?
-2. Which UI target?
-3. Which source files are likely?
-4. How much should the agent trust those hints?
-
-Rule:
-
-```text
-source hints are candidates; verify screenshot, target, and code before editing
-```
+An agent reading a note needs to know which element the reviewer selected,
+what should change and where to look in the code. The compact prompt puts
+the comment next to the target and flags uncertain matches. See the
+[prompt grammar](../reference/feedback-console-contract.md#compact-handoff-schema).
 
 ## Why Markdown plus JSON
 
@@ -68,8 +57,7 @@ Repeated list rows can share a call site. `instance i/N`, overlap groups, and
 
 Source confidence is “did a file match?” Target confidence is “is this UI
 target reliable?” Warnings such as `VISUAL_AREA_ONLY`,
-`POSSIBLE_VIEW_INTEROP`, and `SOURCE_INDEX_STALE` tell the agent to slow
-down.
+`POSSIBLE_VIEW_INTEROP`, and `SOURCE_INDEX_STALE` tell the agent to verify the selection against the screenshot and current source.
 
 ## Why one server renderer owns the prompt
 

@@ -1,39 +1,41 @@
 # FixThis Privacy
 
-Local-first debug tool for Jetpack Compose apps.
-
 ## Local-First Behavior
 
-The console is localhost. Session files are local. The Android sidekick
-supplies debug runtime evidence and MCP connection status. FixThis does not
-upload annotations, screenshots, UI text, source hints, target evidence, or
-source candidates.
+FixThis runs on your development machine and in the debug app. The desktop
+MCP process serves Studio on loopback and connects to the app over ADB.
+The Android sidekick requires no network permission. It displays the
+console connection status and supplies screen information to the desktop.
 
-The core sidekick does not require Android network permission. MCP uses a desktop stdio process plus ADB and the app-local bridge; it does not make the Android app open an external network server.
+| Action | Where the data goes |
+| --- | --- |
+| Preview a screen | Temporary local preview cache. Live frames stay out of saved session history. |
+| Type a note | Browser storage for draft recovery. |
+| Copy Prompt | Written notes and their evidence go to the local session. Markdown goes to the clipboard. |
+| Save to MCP | A local batch becomes available to the configured client. Auto can attach diagnostics. |
 
-The feedback console is served from localhost by the desktop MCP process. The Android app does not host the console and does not need network permissions.
+FixThis does not upload your work or call an external AI service. Review
+what you paste or make available to a client. The client may send context
+to its own provider.
 
-The localhost console adds a per-server browser token to served HTML and requires `X-FixThis-Console-Token` on mutating `/api/*` requests. Mutating console requests with a non-localhost `Origin` are rejected. Read-only console pages and `GET` APIs remain available from localhost without that token.
+Session files under `.fixthis/feedback-sessions/` include screenshots, source
+hints, comments, target evidence, batches and an event log for recovery.
+New sessions default to **Auto** diagnostics. Older sessions without a policy
+use **Manual**. Change **Settings → Runtime diagnostics policy** for the
+current session. **Copy Prompt** never starts collection.
 
-Feedback workspace files are local project artifacts under `.fixthis/feedback-sessions/`. They include feedback session metadata, saved evidence screenshots, source hints, optional target evidence, comments, handoff batches, and append-only event logs used to resume the console after MCP or console restarts. Live preview frames are transient and are not appended to the feedback session history.
-
-`Save to MCP` stores a local handoff batch in the feedback session so MCP tools
-can read it. New sessions default to automatic bounded runtime diagnostics
-before this local handoff; legacy sessions default to Manual. This collection
-uses host ADB commands and local files only. It does not upload feedback,
-screenshots, diagnostics, or prompts and does not call an external AI API.
-
-`Copy Prompt` never starts automatic runtime collection. The console policy can
-be changed per session to Auto, Manual, or Off; the choice is persisted in the
-local session rather than browser preferences.
+Keep console URLs private. The local server embeds a per-server token in
+the page. Mutating `/api/*` requests require `X-FixThis-Console-Token` and
+reject non-local origins. Read-only pages and GET APIs remain available
+on localhost without that token.
 
 Unsaved pending annotations are mirrored in browser `localStorage` as
 DraftWorkspace envelopes under
 `fixthis.workspace.<sessionId>.<workspaceId>`, with a per-session index at
 `fixthis.workspace.index.<sessionId>`. The mirror may contain comments, target
 bounds, frozen screen metadata, the preview id, a local screenshot URL, a
-frozen timestamp, lifecycle/revision state, and undo/redo history. v0.4 does
-not read pre-v0.4 `fixthis.pending.<sessionId>` mirrors. Browser draft mirrors
+frozen timestamp, lifecycle/revision state, and undo/redo history. Studio ignores
+pre-v0.4 `fixthis.pending.<sessionId>` mirrors. Browser draft mirrors
 stay local until you recover, recapture, discard, or persist the batch.
 Deleting a feedback session clears that session's browser-local DraftWorkspace
 entries and per-session workspace index.
@@ -128,7 +130,8 @@ process state. The app-side Bridge `capabilities` object is unchanged and
 Bridge protocol remains `1.3`; bridge status/snapshot calls only add local
 install, activity, and screen-fingerprint correlation context.
 
-Device selection is local FixThis console state. Clicking `Clear selection` in the console does not run `adb disconnect` and does not detach USB or Wi-Fi ADB; it clears FixThis's active device selection and owned bridge resources.
+**Forget device** clears the active selection and bridge resources owned
+by FixThis. USB and Wi-Fi ADB connections stay available to other tools.
 
 The browser console's recovery card uses local MCP-process HTTP endpoints to diagnose and recover the app connection. `GET /api/connection` checks ADB device state and the sidekick bridge. `POST /api/app/launch` starts the selected or only ready debug app through ADB when recovery requires opening the app. These endpoints are bound to localhost with the rest of the console and do not upload diagnostics, raw bridge errors, screenshots, or feedback.
 

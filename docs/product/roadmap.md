@@ -1,48 +1,42 @@
 # Roadmap
 
-V1 stays narrow: local, debug-only Compose handoff. Broader Android UI stacks
-and extra package channels wait.
+Use the [release notes](../releases/README.md) to check what a published
+version contains. The items under consideration have no release date.
 
-## V1
+## Available in v1.5.0
 
-- Jetpack Compose only. Views / XML / WebView are not source-targeted.
-- Debug builds only.
-- Local ADB and localhost. No upload.
-- No required `testTag`s.
-- No AccessibilityService.
-- MCP-first console. The app shows a status pill.
-- Best-effort source candidates and edit-surface hints.
-- Pixel screenshots. Semantics text can be redacted; pixels can still be
-  sensitive.
-- Bounded runtime diagnostics on Save to MCP. Copy Prompt never starts
-  collection.
+- Select a Compose component or a visual area in a debug app. Review the
+  screenshot and likely source files before sharing feedback.
+- Copy a prompt or send a batch to the local MCP queue for an agent to
+  read, claim and resolve.
+- On **Save to MCP**, collect a limited set of Android diagnostics using
+  host ADB. Choose Auto, Manual or Off for each session. **Copy Prompt**
+  never starts collection.
 
-## Shipped
+## On main, awaiting release
 
-**Feedback verification receipts.** MCP verifies a claimed item against the
-persisted baseline with `text_present`, `text_absent`, and `target_present`.
-Receipts are `PASS` / `WARN` / `FAIL`. Resolution can stay receipt-free.
-Bridge protocol `1.3` is unchanged.
+- **Point** updates the desktop workspace, pin placement, compact drawers,
+  theme support, sample app and connection indicator.
+- **Verification receipts** let an agent check a claimed item against its
+  saved screen with `text_present`, `text_absent` or `target_present`.
+  The agent can link a compatible result when resolving the note.
 
-**Runtime evidence autopilot.** Host CLI/MCP collects allowlisted logcat,
-memory, and frame evidence with a 2,500 ms deadline, redaction, and quotas.
-Presets: `baseline`, `logs`, `memory`, `performance`.
+See [unreleased changes](../releases/unreleased.md) for details.
 
-## Still in play
+## Under consideration
 
-- Keep public artifact coordinates honest:
-  [release readiness](../contributing/release-readiness.md).
-- Deeper AndroidView / WebView boundary context, not XML source targeting.
-- Observe SSE fallback until it is unused:
-  [console sync](../architecture/console-state-sync-design.md).
-- Smarter source matching for layouts, shared components, and edit-surface
-  roles.
-- First-class MCP writers for more agents. Copy Prompt already works.
+- Improve source suggestions when a shared component takes its styling
+  or copy from a caller.
+- Give agents more context near AndroidView and WebView boundaries while
+  preserving uncertainty about who rendered the pixels.
+- Measure use of the [polling fallback](../architecture/console-state-sync-design.md)
+  before considering its removal.
+- Support more MCP clients in the setup commands.
 
-## After V1
+## Scope
 
-XML/View exact source targeting, WebView DOM, Flutter / RN / iOS, production
-runtime, cloud review, automatic code edits inside FixThis, guaranteed exact
-source lines.
+The current focus is local feedback on Compose debug builds. Production
+feedback collection, cloud review, other UI frameworks and automatic code
+editing inside FixThis are outside that scope.
 
-Vote or contribute through [CONTRIBUTING](../../CONTRIBUTING.md).
+[Contributing](../../CONTRIBUTING.md) · [Release readiness](../contributing/release-readiness.md)

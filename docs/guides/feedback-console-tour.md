@@ -1,109 +1,103 @@
-# Feedback Console Tour
+# A tour of FixThis Studio
 
-Walkthrough of FixThis Studio: connect a device, annotate, hand off.
+Studio follows the system theme. **History** holds sessions and device
+controls, the center shows the Android screen, and **Annotations** holds
+your notes. The header follows **Connect → Preview → Annotate → Handoff**.
 
-The console is loopback-only. See [Privacy](../reference/privacy.md) and
-[Security](../../SECURITY.md).
+![Studio in light mode with a pin on the Home screen and the corresponding comment open](../assets/fixthis-studio-hero.png)
 
 ## Open it
 
-From a configured agent:
+From a configured MCP client, call `fixthis_open_feedback_console`.
+From a terminal, run `fixthis console --package <applicationId>`. If you
+still need to install the app, start with the [sample walkthrough](../getting-started/try-the-sample.md).
 
-```
-fixthis_open_feedback_console
-```
-
-Or:
-
-```bash
-fixthis console --package <applicationId>
-```
-
-It opens at `http://127.0.0.1:<port>`.
-
-Studio follows the system light or dark theme. History and device controls
-sit on the left, the preview in the center, and Annotations on the right.
-The header tracks **Connect → Preview → Annotate → Handoff** and shows how
-many annotations are ready for **Copy Prompt** or **Save to MCP**.
-
-On smaller screens, use **History** to reach the device picker, session
-actions, and settings. **Annotations** opens the editor on phone-sized
-screens. Press Escape or click the shaded background to close a drawer.
-The current session and text stay in place.
+Studio opens on `127.0.0.1`. Keep the URL private. It grants access to the
+local console.
 
 ## Connect a device
 
-1. `adb devices` shows the target as `device`.
-2. Pick it in the Android device selector below History.
-3. Click **Start**. FixThis launches the debug app and attaches the bridge.
+1. Check that `adb devices` shows the device as `device` and unlock it.
+2. Select it below **History**. Choose **Start** if prompted.
+3. Wait for **Live preview**. On the device, **FixThis console connected**
+   indicates recent contact with the browser.
 
-If it fails, the recovery card offers **Choose device**, **Open app**,
-**Reconnect**, or **Try again**. Drafts and the last preview stay visible.
-After reinstalling an app, Android can start its bridge before opening a
-screen. Choose **Open app** to bring the debug app to the foreground.
-If the screenshot is missing, use **Retry capture**. **Forget device**
-clears only the FixThis selection.
-
-If the device is blocked (screen off, locked, backgrounded, PiP, no Compose
-UI), the canvas shows a per-cause overlay and input waits until the cause
-clears.
+If the app is in the background, bring it forward with **Open app**.
+Use **Reconnect** after losing the bridge or **Retry capture** if only the
+image is missing. **Forget device** clears the selection in FixThis.
+Your notes stay in the session.
 
 ## Select mode
 
-Default after connect. Click **Live preview** content to navigate the debug
-app. The bridge pushes new frames. If the event stream goes offline,
-**Settings → Preview interval** controls fallback updates. Select Manual,
-1s (default), 2s, or 5s. A saved or stale frame cannot send a tap.
+Click the live preview to navigate the app. A saved screen or stale frame
+cannot send taps. If the screen is locked, off or in picture-in-picture,
+follow the message on the canvas to restore interaction.
+
+The bridge sends fresh frames as the app changes. If the event stream drops,
+Studio uses **Settings → Preview interval**. Choose Manual, 1s (the default),
+2s or 5s.
 
 ## Annotate mode
 
-Click **Annotate**. The preview freezes. The frame badge names the state:
-`Live preview`, `Frozen for annotation`, `Saved screen`, `Stale frame`,
-`No screenshot`, or `Interaction blocked`.
+Choose **Annotate** or press **A** outside a text field. Studio freezes the
+frame and shows **Frozen for annotation**. You can now select a target
+without activating the control in the app.
 
-If the app rotates, changes window mode, or leaves the screen before save,
-FixThis asks to re-capture, force-save, or cancel.
+- **Click a component** to anchor a note to a Compose node. Check its label,
+  bounds and occurrence if the same control appears more than once.
+- **Drag a rectangle** for a gap, chart or native AndroidView. A region
+  records the selected pixels and screen context. It cannot identify the
+  source of the pixels on its own.
 
-## Select a target
+Type the change in **Comment**. Add another note on the same frame to
+share one screenshot. A numbered pin opens its note. If the pins overlap,
+choose **+N** to see the rest. Zooming leaves the original bounds intact.
 
-**Click** pins the closest Compose node. Inspector shows composable name,
-labels, bounds, `instance i/N`, and top-3 source candidates.
-
-**Drag** draws a visual area for empty space, gaps, or AndroidView pixels.
-Area selections keep activity / screen metadata, not source candidates.
-
-## Write a comment
-
-A numbered marker appears, the detail editor opens, and a pending row is
-added. Type the change. Multiple annotations on one freeze share one
-screenshot. Draft numbers stay in sync until save; persisted numbers stay
-stable. Use the numbered buttons beside the screenshot or the list to
-reopen a note. A **+N** button opens the remaining targets when they do
-not fit. Dragging a new area requires a pointer.
-
-After a reload, choose **Resume draft** when available, recapture, discard,
-or cancel. If you cancel, **Review draft** reopens the choices. The
-browser keeps drafts local until you choose a save or handoff action.
+If you rotate the device or navigate away before saving, compare the frozen
+frame with the current screen. Recapture to update it, keep the old frame
+only if it still illustrates the request, or cancel to keep editing.
 
 ## Hand off
 
-The readiness summary sits near **Copy Prompt** and **Save to MCP**. It
-explains empty, draft-only, ready-to-copy, and ready-to-save. Only written
-comments persist. Copy Prompt keeps leftover pins in the browser draft. Save
-to MCP removes them after it creates the batch. If clipboard access fails,
-select and copy the prompt in the dialog. A manual copy does not update
-the handoff timestamp.
+Check the ready count next to the handoff buttons. Only notes with text
+are included.
 
-New sessions use **Auto** diagnostics on Save to MCP. Switch to Manual or Off
-if you do not want that. Copy Prompt never starts collection.
+| Action | Written notes | Empty pins |
+| --- | --- | --- |
+| **Copy Prompt** | Saves drafts and copies Markdown. Paste it into your chat. | Stay in this browser |
+| **Save to MCP** | Sends a local batch that an agent can claim. | Cleared when the batch succeeds |
 
-Open the session in **History**, then choose a saved annotation to check
-its original screen, agent questions, and any linked verification result.
-The open count includes work in progress. Choose **Annotate** to continue.
+If clipboard access fails, copy the text from the dialog. A manual copy
+leaves the handoff timestamp unchanged. If sending fails after the notes
+were saved, retry the handoff with those notes.
 
-## Next
+New sessions default to **Auto** under **Settings → Runtime diagnostics policy**.
+**Save to MCP** then collects a limited set of Android logs, memory and frame
+data. **Manual** lets you capture diagnostics from a saved note. **Off**
+disables collection in Studio. **Copy Prompt** never starts collection.
+A partial diagnostics result can accompany a successful handoff.
 
-- [Connect your agent](../getting-started/connect-your-agent.md)
-- [Working with agents](agents.md)
-- [Troubleshooting](troubleshooting.md)
-- [Console contract](../reference/feedback-console-contract.md)
+## Revisit a note
+
+![History showing two saved draft notes on one screenshot, with pin 1 selected](../assets/fixthis-studio-history.png)
+
+Open the session in **History** and select the note. **Saved screen** shows
+the original frame. Review the target details, source suggestions, agent
+questions and any linked verification result. Copied notes can still read
+**Draft**. The open count includes work in progress.
+
+After a reload, choose **Resume draft** if available. **Recapture** maps the
+pins onto a new frame. **Cancel** keeps the draft for later, and **Review draft** reopens the dialog.
+
+## Smaller screens and keyboard controls
+
+At 1060 CSS pixels or less, open **History** to switch sessions or devices.
+At 780 or less, **Annotations** opens a second drawer. Press **Escape** or
+click the backdrop to close a drawer. Only one drawer opens at a time.
+
+Use **Tab** to reach a pin and **Enter** or **Space** to open it. Outside
+an input, use **Ctrl+Z** or **⌘Z** to undo a draft change and add **Shift**
+to redo it. Drawing a new region requires a pointer.
+
+[Connect your agent](../getting-started/connect-your-agent.md) ·
+[Troubleshooting](troubleshooting.md) · [Console contract](../reference/feedback-console-contract.md)

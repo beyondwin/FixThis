@@ -1,47 +1,41 @@
 # Unreleased changes
 
-This page tracks user-visible changes after v1.5.0.
-It is not a tagged release. Use the GitHub Release page and registry listings
-as release evidence.
-
-`CHANGELOG.md` remains the chronological source of truth.
+This page tracks changes on `main` since v1.5.0. It is not a tagged release.
+See the [changelog](../../CHANGELOG.md#unreleased) for individual changes and
+the [v1.5.0 notes](v1.5.0.md) for the published version.
 
 ## Highlights
 
-- **Item-scoped verification receipts.** Agents can verify claimed feedback
-  against its persisted target and current debug app with explicit typed
-  assertions. Host source newer than the installed APK fails closed with
-  `SOURCE_INSTALL_STALE`; bounded receipts and one optional after screenshot
-  survive MCP restart/event replay. Resolution can atomically link only the
-  latest compatible `PASS` or `WARN` receipt, while receipt-free resolution
-  remains supported. The existing History and saved-detail views render
-  linked-versus-latest evidence as `verified`, `warning`,
-  `verification failed`, or `unverified` without adding polling.
-- **Repository Agent Kit.** Added a read-only task and verification router, scoped AGENTS.md guidance, repo-discovered maintainer skills, and semantic drift gates for commands, line budgets, connected-proof requirements, and installable-plugin audiences.
-- **Accurate Gradle Plugin Portal recovery.** Release automation now verifies
-  the exact `io.github.beyondwin.fixthis.compose` version page instead of the
-  Portal `/m2/` proxy marker, which can appear before the plugin listing is
-  actually public. HTTP 400 and 404 responses remain the expected
-  not-yet-published signals; other unexpected responses defer the check rather
-  than triggering an unsafe duplicate publication attempt.
+- **Point in Studio.** The device preview sits between History and
+  Annotations. Each numbered pin opens its note. When several pins overlap,
+  the selected pin stays visible and the rest open as a group. Narrow
+  windows use drawers. See the [console tour](../guides/feedback-console-tour.md).
+- **Android sample.** Home, Queue, Project, Review and Diagnostics now use
+  the Point design. Host apps show a connection indicator. The sidekick
+  also handles the first activity resuming before the bridge starts.
+- **Verification receipts.** Agents can use `fixthis_verify_feedback` to
+  check a claimed note against a new debug build. If the source is newer
+  than the installed app, the check fails with `SOURCE_INSTALL_STALE`.
+  A resolution can link the latest compatible pass or warning. Studio
+  displays the result in History and on the saved note.
+- **Diagnostics.** Text inside a timestamped Android log message can no
+  longer be mistaken for an ADB option error during log collection.
+- **Maintainer tools.** The read-only task router lists focused checks
+  for the changed files. Release recovery checks the exact Gradle Plugin
+  Portal version page before attempting publication again.
 
 ## Compatibility Notes
 
-- External Android apps should use the latest tagged Gradle plugin release until
-  the next release candidate updates this page.
-- The plugin resolves the debug-only sidekick from Maven Central.
-- The current source tree builds the sidekick and sample with Android
-  `compileSdk` 34, `targetSdk` 34, and `minSdk` 23 from
-  `gradle/libs.versions.toml`.
-- The current source tree uses Compose BOM `2025.01.01` and Compose UI test
-  artifacts `1.7.8` to keep the debug sidekick consumable by Android
-  14-pinned apps.
-- Bridge protocol version is `1.3`.
-- Runtime evidence is a host ADB/CLI capability. It does not add an app-side
-  bridge capability and does not change Bridge protocol `1.3`.
-- Feedback verification receipts are additive MCP/session fields. Legacy
-  sessions decode with empty receipt history and null resolution links,
-  `fixthis_verify_ui_change` is unchanged, and Bridge protocol remains `1.3`.
+- External apps can use the [published Gradle plugin](../getting-started/add-to-your-app.md)
+  and the debug sidekick from Maven Central. Use the source checkout to
+  try the new console and sample together.
+- The default build uses `compileSdk` 34, `minSdk` 23 and Compose BOM
+  `2025.01.01`. The sample targets API 34. The BOM controls Compose UI
+  test dependencies. See the [compatibility matrix](../reference/compatibility.md).
+- The [bridge protocol](../reference/bridge-protocol.md) stays at `1.3`.
+  Runtime diagnostics run on the desktop over ADB. Verification receipts
+  add optional fields to the MCP session. Older sessions open without
+  receipts, and `fixthis_verify_ui_change` keeps its existing behavior.
 
 ## Validation Surface
 
