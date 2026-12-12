@@ -2,7 +2,6 @@
             function itemBounds(item) {
               return boundsForTarget(item?.target) || item?.bounds || item?.target?.bounds || null;
             }
-
             function compactValue(value) {
               if (Array.isArray(value)) return value.filter(Boolean).join(', ') || '-';
               return text(value);
@@ -530,5 +529,6 @@
                   }
                 });
               });
+              bindVerificationComparison(draftItems, state.session, item);
               bindRuntimeEvidenceCollection(draftItems, item);
             }

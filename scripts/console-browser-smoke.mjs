@@ -80,6 +80,14 @@ fake.sessions.set('session-2', makeSession('session-2', -10_000, [
   ),
 ]));
 
+fake.sessions.get('session-2').verificationReceipts = [{
+  receiptId: 'check-2', itemId: 'item-old', baselineScreenId: 'screen-session-2',
+  createdAtEpochMillis: now, verdict: 'pass',
+  checks: ['APP_AVAILABLE', 'SCREEN_CONTEXT_MATCH', 'TARGET_HIGH'].map(kind => ({ kind, outcome: 'passed' })),
+  afterScreenshot: { desktopFullPath: '/tmp/smoke-after.png' },
+  matchedTargetSummary: { confidence: 'high', boundsInWindow: { left: 80, top: 40, right: 200, bottom: 120 } },
+}];
+
 function makeSession(sessionId, timeOffset, items) {
   return {
     sessionId,
@@ -476,7 +484,7 @@ function createServer() {
       if (request.method === 'GET' && url.pathname === '/favicon.ico') {
         return textResponse(response, '', 204, 'image/x-icon');
       }
-      if (request.method === 'GET' && url.pathname.endsWith('/screenshot/full')) {
+      if (request.method === 'GET' && (url.pathname.endsWith('/screenshot/full') || url.pathname.endsWith('/screenshot/after'))) {
         return textResponse(response, screenshotSvg(), 200, 'image/svg+xml; charset=utf-8');
       }
       if (url.pathname.startsWith('/api/')) return await handleApi(request, response, url);
@@ -677,6 +685,14 @@ async function runSmoke(baseUrl) {
       'annotationCommentInput',
       'Selecting a saved annotation should not move focus into its comment editor',
     );
+    const compare = page.getByRole('slider', { name: 'Compare before and after' });
+    await compare.waitFor({ state: 'visible' });
+    await compare.press('ArrowRight');
+    assert.equal(await compare.inputValue(), '51');
+    assert.deepEqual(await page.locator('.comparison-target').evaluateAll(nodes =>
+      nodes.map(node => node.style.left)), ['10%', '20%']);
+    await compare.press('End');
+    assert.equal(await compare.getAttribute('aria-valuetext'), '100% before, 0% after');
     const savedScreenSrcBeforeListBack = await page.$eval('#snapshotImage', image => image.src);
     await page.click('#editorBack');
     await page.waitForFunction(expectedSrc => {

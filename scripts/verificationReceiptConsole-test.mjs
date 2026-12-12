@@ -211,5 +211,31 @@ test('uses refreshed session state at both call sites and introduces no polling 
   assert.match(detailSource, /verificationBadgeHtml\(state\.session, item\)/);
   assert.match(detailSource, /verificationReceiptSectionHtml\(state\.session, item\)/);
   assert.doesNotMatch(verificationSource, /setInterval|setTimeout|\bpoll(?:ing)?\b/i);
-  assert.match(verificationSource, /^\/\/ @requires state\.js$/m);
+  assert.match(verificationSource, /^\/\/ @requires state\.js, api\.js$/m);
+});
+
+const comparableChecks = ['APP_AVAILABLE', 'SCREEN_CONTEXT_MATCH', 'TARGET_HIGH']
+  .map(kind => ({ kind, outcome: 'passed' }));
+
+function comparisonCard(overrides = {}, annotation = {}) {
+  const saved = receipt({ checks: comparableChecks, ...overrides });
+  return verification.verificationReceiptSectionHtml(session([saved]),
+    item({ status: 'in_progress', screenId: saved.baselineScreenId, ...annotation }));
+}
+
+test('offers a keyboard comparison only for matching saved screenshots', () => {
+  const html = comparisonCard();
+  assert.match(html, /type="range"[^>]+aria-label="Compare before and after"/);
+  assert.equal((html.match(/<img /g) || []).length, 2);
+  assert.doesNotMatch(html, /\/tmp\//);
+  for (const kind of ['SCREEN_CONTEXT_MISMATCH', 'SCREEN_CONTEXT_UNKNOWN', 'TARGET_NOT_FOUND', 'PACKAGE_MISMATCH']) {
+    const mismatch = comparisonCard({ checks: [...comparableChecks, { kind, outcome: 'failed' }] });
+    assert.doesNotMatch(mismatch, /type="range"/);
+    assert.match(mismatch, /Compare unavailable/);
+    assert.match(mismatch, /Open verification screenshot/);
+  }
+  assert.doesNotMatch(comparisonCard({}, { screenId: 'other' }), /type="range"/);
+  assert.match(comparisonCard({ afterScreenshot: null }), /After unavailable/);
+  assert.doesNotMatch(comparisonCard({ afterScreenshot: null }), /type="range"/);
+  assert.match(comparisonCard({ checks: comparableChecks.slice(0, 2) }), /Compare unavailable/);
 });

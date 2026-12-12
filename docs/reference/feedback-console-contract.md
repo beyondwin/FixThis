@@ -263,6 +263,13 @@ text fragment and URL attribute is passed through the existing HTML escaping
 helpers. Screen, receipt, and session ids are encoded with
 `encodeURIComponent`.
 
+Studio compares the two existing local images only after they load at the
+same natural size. The item must belong to the baseline screen, with passing
+app and activity checks and high or medium target correspondence. Each
+frame clips its own target outline at the divider. Missing bounds, missing
+images and incompatible screens are explained in the card. The viewer never
+requests a new capture or changes the verdict.
+
 The post-change screenshot route is:
 
 ```text

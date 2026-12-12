@@ -86,6 +86,11 @@ the original frame. Review the target details, source suggestions, agent
 questions and any linked verification result. Copied notes can still read
 **Draft**. The open count includes work in progress.
 
+When both saved images match in size and verification recognizes the screen
+and target, drag across the image or use the slider's arrow keys. **Before**
+is on the left and **After** on the right. Each outline follows its own
+frame. Use the links to open the full images separately.
+
 After a reload, choose **Resume draft** if available. **Recapture** maps the
 pins onto a new frame. **Cancel** keeps the draft for later, and **Review draft** reopens the dialog.
 

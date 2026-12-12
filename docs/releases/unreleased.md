@@ -6,6 +6,8 @@ the [v1.5.0 notes](v1.5.0.md) for the published version.
 
 ## Highlights
 
+- **Visual comparison.** Drag across a verification image to compare the
+  selected target with its earlier position in the saved screen.
 - **Studio handoff.** Review shows the selected notes and screens before
   copying or sending. Retries preserve note order. Draft conflicts keep
   local edits until you choose how to proceed. Auto skips diagnostics

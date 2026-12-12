@@ -30,6 +30,8 @@ required before publishing any release.
 
 ### Added
 
+- Studio compares saved before and after images with a draggable, keyboard
+  accessible divider and outlines the selected target in each frame.
 - Agents can verify a claimed note against the updated debug app and link
   the latest compatible result when resolving it. Studio shows the result
   in History and on the saved annotation.

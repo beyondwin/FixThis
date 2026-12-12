@@ -1,4 +1,4 @@
-// @requires state.js
+// @requires state.js, api.js
 
 function receiptForItem(session, item) {
   if (!item?.itemId) return null;
@@ -95,7 +95,7 @@ function verificationAssertionsHtml(receipt) {
 
 function verificationBaselineScreenshotUrl(session, receipt) {
   const screen = (session?.screens || []).find(candidate => candidate?.screenId === receipt?.baselineScreenId);
-  if (!screen?.screenshot?.desktopFullPath) return null;
+  if (!session?.sessionId || !screen?.screenshot?.desktopFullPath) return null;
   return '/api/screens/' + encodeURIComponent(String(receipt.baselineScreenId)) +
     '/screenshot/full?sessionId=' + encodeURIComponent(String(session.sessionId));
 }
@@ -106,16 +106,30 @@ function verificationAfterScreenshotUrl(session, receipt) {
     '/screenshot/after?sessionId=' + encodeURIComponent(String(session.sessionId));
 }
 
-function verificationScreenshotsHtml(session, receipt) {
+function comparisonAllowed(receipt, item) {
+  const checks = Array.isArray(receipt.checks) ? receipt.checks : [];
+  const passed = kind => checks.some(check => check?.kind === kind && check.outcome === 'passed');
+  return item.screenId === receipt.baselineScreenId && passed('APP_AVAILABLE') &&
+    passed('SCREEN_CONTEXT_MATCH') && (passed('TARGET_HIGH') || passed('TARGET_MEDIUM')) &&
+    !checks.some(check => ['PACKAGE_MISMATCH', 'APP_UNAVAILABLE', 'SCREEN_CONTEXT_UNKNOWN',
+      'SCREEN_CONTEXT_MISMATCH', 'TARGET_NOT_FOUND', 'TARGET_LOW_CONFIDENCE',
+      'MANUAL_VISUAL_REVIEW_REQUIRED'].includes(check?.kind));
+}
+
+function verificationScreenshotsHtml(session, receipt, item) {
   const baselineUrl = verificationBaselineScreenshotUrl(session, receipt);
   const afterUrl = verificationAfterScreenshotUrl(session, receipt);
   if (!baselineUrl && !afterUrl) return '<p>Before unavailable · After unavailable</p>';
-  const figure = (url, caption, alt, ariaLabel) => '<figure class="verification-screenshot">' +
+  const comparable = baselineUrl && afterUrl && comparisonAllowed(receipt, item);
+  const figure = (path, caption, alt, ariaLabel) => {
+    const url = consoleCapabilityUrl(path);
+    return '<figure class="verification-screenshot">' +
     '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener" aria-label="' + escapeHtml(ariaLabel) + '">' +
       '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async">' +
     '</a>' +
     '<figcaption>' + escapeHtml(caption) + '</figcaption>' +
-  '</figure>';
+    '</figure>';
+  };
   return '<div class="verification-screenshots" aria-label="Verification screenshots">' +
     (baselineUrl ? figure(
       baselineUrl,
@@ -129,7 +143,16 @@ function verificationScreenshotsHtml(session, receipt) {
       'Screenshot captured for this verification receipt',
       'Open verification screenshot',
     ) : '<span>After unavailable</span>') +
-  '</div>';
+    '</div>' +
+    '<p class="comparison-note" role="status">' +
+      (comparable ? '' : baselineUrl && afterUrl
+        ? 'Compare unavailable. The same screen and target could not be confirmed.'
+        : 'Compare needs both saved screenshots.') +
+    '</p>' +
+    (comparable ? '<div class="comparison" hidden dir="ltr">' +
+      '<div class="comparison-stage"></div>' +
+      '<input type="range" min="0" max="100" value="50" aria-label="Compare before and after">' +
+    '</div>' : '');
 }
 
 function verificationReceiptSectionHtml(session, item) {
@@ -150,6 +173,85 @@ function verificationReceiptSectionHtml(session, item) {
     '</dl>' +
     '<div class="verification-subsection"><h4>Checks</h4>' + verificationChecksHtml(receipt) + '</div>' +
     '<div class="verification-subsection"><h4>Assertions</h4>' + verificationAssertionsHtml(receipt) + '</div>' +
-    verificationScreenshotsHtml(session, receipt) +
+    verificationScreenshotsHtml(session, receipt, item) +
   '</section>';
+}
+
+function markComparisonTarget(layer, image, bounds) {
+  if (!bounds) return false;
+  const { left, top, right, bottom } = bounds;
+  const { naturalWidth: width, naturalHeight: height } = image;
+  if (![left, top, right, bottom].every(Number.isFinite) ||
+      left < 0 || top < 0 || right > width || bottom > height || right <= left || bottom <= top) return false;
+  const mark = document.createElement('span');
+  mark.className = 'comparison-target';
+  Object.assign(mark.style, {
+    left: left * 100 / width + '%', top: top * 100 / height + '%',
+    width: (right - left) * 100 / width + '%', height: (bottom - top) * 100 / height + '%',
+  });
+  layer.append(mark);
+  return true;
+}
+
+function bindVerificationComparison(root, session, item) {
+  const note = root.querySelector('.comparison-note');
+  if (!note) return;
+  const comparison = root.querySelector('.comparison');
+  const images = [...root.querySelectorAll('.verification-screenshot img')];
+  const receipt = receiptForItem(session, item);
+  function refresh() {
+    if (images.some(image => !image.complete)) return;
+    if (images.some(image => !image.naturalWidth)) {
+      note.textContent = 'Compare unavailable. A saved screenshot could not be loaded.';
+      images.filter(image => !image.naturalWidth).forEach(image => image.closest('a').hidden = true);
+      return;
+    }
+    if (!comparison || !comparison.hidden) return;
+    const [before, after] = images;
+    if (before.naturalWidth !== after.naturalWidth || before.naturalHeight !== after.naturalHeight) {
+      note.textContent = 'Compare unavailable. Screenshot sizes differ.';
+      return;
+    }
+    const stage = comparison.querySelector('.comparison-stage');
+    const slider = comparison.querySelector('input');
+    const bounds = [itemBounds(item), receipt.matchedTargetSummary?.boundsInWindow];
+    const marked = images.map((image, index) => {
+      const link = image.closest('a');
+      const caption = link.nextElementSibling;
+      link.textContent = caption.textContent + ' ↗';
+      caption.hidden = true;
+      const layer = document.createElement('div');
+      layer.append(image);
+      stage.append(layer);
+      return markComparisonTarget(layer, image, bounds[index]);
+    });
+    note.textContent = marked.every(Boolean) ? 'Drag to compare the outlined target.' :
+      'Drag to compare. Some target bounds are unavailable.';
+    function update() {
+      const value = Number(slider.value);
+      stage.style.setProperty('--split', value + '%');
+      slider.setAttribute('aria-valuetext', value + '% before, ' + (100 - value) + '% after');
+    }
+    function drag(event) {
+      const rect = stage.getBoundingClientRect();
+      slider.value = String(100 * (event.clientX - rect.left) / rect.width);
+      update();
+    }
+    stage.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      stage.setPointerCapture(event.pointerId);
+      drag(event);
+    });
+    stage.addEventListener('pointermove', event => {
+      if (stage.hasPointerCapture(event.pointerId)) drag(event);
+    });
+    slider.addEventListener('input', update);
+    update();
+    comparison.hidden = false;
+  }
+  images.forEach(image => {
+    image.addEventListener('load', refresh, { once: true });
+    image.addEventListener('error', refresh, { once: true });
+  });
+  refresh();
 }
