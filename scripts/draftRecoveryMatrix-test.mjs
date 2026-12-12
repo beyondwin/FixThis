@@ -79,7 +79,15 @@ function ports(choice = 'discard') {
       choose: async () => choice,
     },
     feedbackApi: {
-      saveDraftWorkspace: async () => ({ sessionId: 'session-1', items: [] }),
+      saveDraftWorkspace: async request => ({
+        sessionId: request.sessionId,
+        items: request.items.map(item => ({
+          itemId: 'saved-' + item.draftItemId,
+          clientWorkspaceId: request.workspaceId,
+          clientDraftItemId: item.draftItemId,
+          comment: item.comment,
+        })),
+      }),
     },
   };
 }
@@ -139,6 +147,7 @@ test('Save to MCP completion clears saved browser recovery', async () => {
 
   assert.equal(result.outcome, 'continue');
   assert.equal(result.savedSession.sessionId, 'session-1');
+  assert.equal(result.savedSession.items[0].comment, 'Make this smaller');
   assert.deepEqual(p.calls.map(call => call[0]), ['deleteWorkspace']);
 });
 
