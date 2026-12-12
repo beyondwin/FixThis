@@ -23,6 +23,12 @@ Subcommands:
 
 `fixthis --version` prints the same line as `fixthis version` and exits 0.
 
+Set `ANDROID_SERIAL` to a serial from `adb devices -l` to select the initial
+device for CLI and MCP bridge requests. The selected device must be ready.
+Connecting an emulator later does not redirect the requests. Studio can
+change or clear this selection. Without a selection, multiple ready devices
+require an explicit choice.
+
 `--package` is the Android applicationId. If omitted: `.fixthis/project.json`
 `applicationId`, then a unique Gradle `applicationId`. Flavor suffixes count
 as extra candidates. Fail if none or more than one. `--project-dir` defaults

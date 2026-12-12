@@ -24,6 +24,7 @@ class AdbTest {
 
         assertEquals(
             setOf(
+                "getInitialDeviceSerial",
                 "devices",
                 "forDevice",
                 "shell",

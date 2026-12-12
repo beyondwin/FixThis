@@ -58,7 +58,9 @@ class BridgeClient(
     private val socketConnector: (Int) -> BridgeSocket = { port -> TcpBridgeSocket(port, socketTimeoutMillis) },
 ) {
     private val resolvedAdb: AdbFacade by lazy { adb ?: Adb.forProject(projectRoot) }
-    private val deviceSelection = DeviceSelectionState()
+    private val deviceSelection by lazy {
+        DeviceSelectionState().apply { resolvedAdb.initialDeviceSerial?.let(::select) }
+    }
     private val sessionReader = BridgeSessionReader(expectedProtocolVersion = BridgeProtocolVersion)
     private val protocolClient = BridgeProtocolClient(expectedProtocolVersion = BridgeProtocolVersion)
     private val transport = AdbForwardingBridgeTransport(portAllocator, socketConnector)

@@ -58,6 +58,7 @@ fun interface AdbCommandRunner {
 }
 
 interface AdbFacade {
+    val initialDeviceSerial: String? get() = null
     fun devices(): List<AdbDevice>
     fun forDevice(serial: String?): AdbFacade = this
     fun execute(arguments: List<String>, limits: AdbExecutionLimits): AdbExecutionResult = error("Bounded ADB execution is unsupported")
@@ -74,6 +75,8 @@ class Adb(
     private val runner: AdbCommandRunner = ProcessAdbCommandRunner(),
     private val selectedSerial: String? = null,
 ) : AdbFacade {
+    override val initialDeviceSerial: String? get() = selectedSerial
+
     override fun forDevice(serial: String?): AdbFacade = Adb(adbExecutable = adbExecutable, runner = runner, selectedSerial = serial?.takeIf { it.isNotBlank() })
 
     override fun execute(arguments: List<String>, limits: AdbExecutionLimits): AdbExecutionResult {
@@ -161,7 +164,12 @@ class Adb(
     }
 
     companion object {
-        fun forProject(projectRoot: File): Adb = Adb(adbExecutable = defaultAdbExecutable(projectRoot = projectRoot))
+        fun forProject(projectRoot: File): Adb = fromEnvironment(defaultAdbExecutable(projectRoot = projectRoot))
+
+        internal fun fromEnvironment(adbExecutable: String, environment: Map<String, String> = System.getenv()): Adb = Adb(
+            adbExecutable = adbExecutable,
+            selectedSerial = environment["ANDROID_SERIAL"]?.trim()?.takeIf { it.isNotEmpty() },
+        )
 
         fun defaultAdbExecutable(
             projectRoot: File? = null,

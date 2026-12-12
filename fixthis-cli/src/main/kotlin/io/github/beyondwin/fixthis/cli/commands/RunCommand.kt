@@ -24,7 +24,7 @@ class RunCommand : CoreCliktCommand(name = "run") {
 
     override fun run() {
         val root = File(projectDir).canonicalFile
-        val adb = Adb(adbExecutable = requireAndroidRunEnvironment(root))
+        val adb = Adb.fromEnvironment(requireAndroidRunEnvironment(root))
         val client = BridgeClient(adb = adb, projectRoot = root)
         val config = failAsCliError { ProjectConfig.resolve(root, packageName) }
         val resolvedPackage = config.applicationId
