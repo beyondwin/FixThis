@@ -16,6 +16,7 @@ import { createInterface } from "node:readline";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { readFixThisVersion } from "./release-version.mjs";
 import { resolveAndroidEnvironment } from "./evidence-runner.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
@@ -664,7 +665,7 @@ plugins {
 }
 allprojects {
     group = "io.github.beyondwin"
-    version = "1.5.0"
+    version = ${kotlinString(readFixThisVersion())}
 }
 `.trimStart());
   writeGenerated(join(fixtureDirectory, "gradle.properties"), `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nkotlin.code.style=official\n`);

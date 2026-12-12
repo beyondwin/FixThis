@@ -1,8 +1,8 @@
 # Release Readiness
 
-The [published v1.5.0 release](../releases/v1.5.0.md) includes automatic
-runtime diagnostics. The [Point workspace and verification receipts](../releases/unreleased.md)
-are on `main` and await release. Check each channel with `npm run release:reality`
+[FixThis v1.6.0](../releases/v1.6.0.md) includes the Point workspace,
+verification receipts, visual comparison and Android Studio navigation.
+Check each channel with `npm run release:reality`
 before announcing a version. A deferred result leaves that channel unverified.
 
 ## Current Status
@@ -29,7 +29,7 @@ before announcing a version. A deferred result leaves that channel unverified.
 - Install the CLI/MCP package with npm:
   `npm install -g @beyondwin/fixthis`.
 - Install the CLI/MCP package from GitHub Releases:
-  `scripts/install-fixthis.sh --version v1.5.0`.
+  `scripts/install-fixthis.sh --version v1.6.0`.
 - Use `fixthis install-agent --project-dir . --target all` in an external
   debug Compose app.
 - Use **Copy Prompt** for chat-style agents without MCP.
