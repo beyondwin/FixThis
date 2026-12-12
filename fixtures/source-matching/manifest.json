@@ -151,7 +151,7 @@
           "mode": "runtime-trust",
           "trustPurpose": "AndroidView interop target stays caveated as possible View ownership rather than exact Compose source ownership",
           "navigateBefore": { "contentDescription": "Diagnostics tab" },
-          "runtimeTarget": { "visualArea": { "left": 72, "top": 1560, "right": 1008, "bottom": 1696 } },
+          "runtimeTarget": { "visualAreaOfTestTag": "comp:NativeChartHost:chart" },
           "expectedConfidence": "low-or-medium",
           "expectedBoundaryContextKinds": ["host"],
           "mustWarn": ["VISUAL_AREA_ONLY", "POSSIBLE_VIEW_INTEROP"],

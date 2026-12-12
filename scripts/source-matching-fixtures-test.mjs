@@ -1505,3 +1505,14 @@ test("docs explain that fixture lab is local-only and gitignored", () => {
   const index = read("docs/index.md");
   assert.match(index, /source-matching-fixture-lab\.md/);
 });
+
+test("interop area follows the host without converting the selection to a node", () => {
+  const manifest = loadManifest();
+  const entry = manifest.fixtures.flatMap(f => f.cases).find(c => c.id === "fixthis-sample-diagnostics-androidview-interop");
+  assert.deepEqual(entry.runtimeTarget, { visualAreaOfTestTag: "comp:NativeChartHost:chart" });
+  assert.deepEqual(entry.expectedBoundaryContextKinds, ["host"]);
+  assert.ok(entry.mustWarn.includes("VISUAL_AREA_ONLY"));
+  assert.doesNotThrow(() => validateManifest(manifest));
+  entry.runtimeTarget.testTag = "ambiguous";
+  assert.throws(() => validateManifest(manifest), /visualAreaOfTestTag must be the only selector/);
+});

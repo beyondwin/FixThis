@@ -28,6 +28,7 @@ data class RuntimeTargetSelector(
     val contentDescription: String? = null,
     val role: String? = null,
     val visualArea: RuntimeVisualAreaSelector? = null,
+    val visualAreaOfTestTag: String? = null,
 )
 
 @Serializable

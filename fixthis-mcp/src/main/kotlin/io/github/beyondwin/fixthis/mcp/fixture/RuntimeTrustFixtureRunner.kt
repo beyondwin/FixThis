@@ -10,11 +10,12 @@ import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationAction
 import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationRequest
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
-import io.github.beyondwin.fixthis.mcp.session.source.SourceIndexRegistry
 import io.github.beyondwin.fixthis.mcp.tools.CliFixThisBridge
 import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -130,21 +131,29 @@ class RuntimeTrustFixtureRunner(
         )
     }
 
-    private suspend fun createRuntime(
+    private fun createRuntime(
         input: RuntimeTrustFixtureInput,
         projectRoot: File,
         hostSourceIndex: SourceIndex?,
     ): RuntimeFixtureRuntime {
-        val sourceIndexRegistry = SourceIndexRegistry()
-        hostSourceIndex?.let { sourceIndexRegistry.put(input.packageName, it) }
         val store = FeedbackSessionStore()
-        val bridge = bridgeFactory(projectRoot)
+        val device = bridgeFactory(projectRoot)
+        // An explicit host fixture is scoped to this run, independent of installation caches.
+        val bridge = if (hostSourceIndex == null) {
+            device
+        } else {
+            object : FixThisBridge by device {
+                override suspend fun readSourceIndex(packageName: String) = buildJsonObject {
+                    put("sourceIndexAvailable", true)
+                    put("sourceIndex", McpProtocol.json.encodeToJsonElement(SourceIndex.serializer(), hostSourceIndex))
+                }
+            }
+        }
         val service = FeedbackSessionService(
             bridge = bridge,
             store = store,
             projectRoot = projectRoot.absolutePath,
             defaultPackageName = input.packageName,
-            sourceIndexRegistry = sourceIndexRegistry,
         )
         return RuntimeFixtureRuntime(bridge = bridge, service = service, store = store)
     }
@@ -161,29 +170,38 @@ class RuntimeTrustFixtureRunner(
         screen: SnapshotDto,
         testCase: RuntimeTrustCaseInput,
         hostSourceIndex: SourceIndex?,
-    ): RuntimeFeedbackItemResult = if (testCase.runtimeTarget.visualArea != null) {
-        RuntimeFeedbackItemResult(
-            screen = screen,
-            item = runtime.service.addAreaFeedback(
+    ): RuntimeFeedbackItemResult {
+        val selector = testCase.runtimeTarget
+        val areaTag = selector.visualAreaOfTestTag
+        val resolved = when {
+            selector.visualArea != null -> null
+            else -> resolveTargetWithCaptureRetry(
+                runtime,
+                sessionId,
+                screen,
+                areaTag?.let { RuntimeTargetSelector(testTag = it) } ?: selector,
+                hostSourceIndex,
+            )
+        }
+        val frame = resolved?.screen ?: screen
+        val comment = "Runtime trust fixture ${testCase.caseId}"
+        // Use the tagged node only to position an area on this device. The feedback
+        // service must discover any nearby host independently, without a node UID.
+        val feedback = if (selector.visualArea != null || areaTag != null) {
+            val bounds = selector.visualArea?.rect() ?: checkNotNull(resolved).node.boundsInWindow
+            runtime.service.addAreaFeedback(sessionId, frame.screenId, bounds, comment)
+        } else {
+            val node = checkNotNull(resolved).node
+            runtime.service.addFeedbackItem(
                 sessionId = sessionId,
-                screenId = screen.screenId,
-                bounds = testCase.runtimeTarget.visualArea.rect(),
-                comment = "Runtime trust fixture ${testCase.caseId}",
-            ),
-        )
-    } else {
-        val resolved = resolveTargetWithCaptureRetry(runtime, sessionId, screen, testCase.runtimeTarget, hostSourceIndex)
-        RuntimeFeedbackItemResult(
-            screen = resolved.screen,
-            item = runtime.service.addFeedbackItem(
-                sessionId = sessionId,
-                screenId = resolved.screen.screenId,
+                screenId = frame.screenId,
                 targetType = FeedbackTargetType.NODE,
-                bounds = resolved.node.boundsInWindow,
-                nodeUid = resolved.node.uid,
-                comment = "Runtime trust fixture ${testCase.caseId}",
-            ),
-        )
+                bounds = node.boundsInWindow,
+                nodeUid = node.uid,
+                comment = comment,
+            )
+        }
+        return RuntimeFeedbackItemResult(frame, feedback)
     }
 
     private suspend fun resolveTargetWithCaptureRetry(

@@ -54,7 +54,7 @@ const runtimeTrustCaseFields = new Set([
   "expectedTop3PathContains",
   "navigateBefore",
 ]);
-const runtimeTargetFields = new Set(["text", "testTag", "contentDescription", "role", "visualArea"]);
+const runtimeTargetFields = new Set(["text", "testTag", "contentDescription", "role", "visualArea", "visualAreaOfTestTag"]);
 const runtimeNavigationTargetFields = new Set(["text", "testTag", "contentDescription", "role"]);
 const visualAreaFields = new Set(["left", "top", "right", "bottom"]);
 const targetWarnings = new Set([
@@ -214,13 +214,16 @@ function validateRuntimeTarget(target, label, errors, options = {}) {
   const allowVisualArea = options.allowVisualArea !== false;
   const allowedFields = allowVisualArea ? runtimeTargetFields : runtimeNavigationTargetFields;
   const allowedDescription = allowVisualArea
-    ? "text, testTag, contentDescription, role, or visualArea"
+    ? "text, testTag, contentDescription, role, visualArea, or visualAreaOfTestTag"
     : "text, testTag, contentDescription, or role";
   if (!target || typeof target !== "object" || Array.isArray(target)) {
     errors.push(`${label} runtime-trust case must define runtimeTarget`);
     return;
   }
   const keys = Object.keys(target);
+  if (keys.includes("visualAreaOfTestTag") && keys.length !== 1) {
+    errors.push(`${label} runtimeTarget.visualAreaOfTestTag must be the only selector`);
+  }
   const supported = keys.filter((key) => allowedFields.has(key));
   if (supported.length === 0) {
     errors.push(`${label} runtimeTarget must include ${allowedDescription}`);

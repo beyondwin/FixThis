@@ -100,6 +100,34 @@ class RuntimeTrustFixtureRunnerTest {
     }
 
     @Test
+    fun areaFromTagUsesTheFrameWithoutPromotingTheNode() {
+        val runner = RuntimeTrustFixtureRunner(
+            bridgeFactory = { FakeFixThisBridge() },
+            captureRetryPolicy = RuntimeCaptureRetryPolicy(maxAttempts = 1, retryDelayMillis = 0),
+            delay = {},
+        )
+        fun area(tag: String): RuntimeTargetSelector = McpProtocol.json.decodeFromString(
+            RuntimeTargetSelector.serializer(),
+            """{"visualAreaOfTestTag":"$tag"}""",
+        )
+        val output = runner.run(
+            RuntimeTrustFixtureInput(
+                projectDir = "/repo",
+                packageName = "io.github.beyondwin.fixthis.sample",
+                cases = listOf(
+                    RuntimeTrustCaseInput("tagged area", area("emailField")),
+                    RuntimeTrustCaseInput("missing host", area("removed")),
+                ),
+                strict = true,
+            ),
+        )
+        val observed = checkNotNull(output.cases.first().observed)
+        assertTrue("VISUAL_AREA_ONLY" in observed.warnings.orEmpty())
+        assertTrue(observed.candidates.isEmpty())
+        assertEquals(listOf("target_not_found"), output.cases.last().failures)
+    }
+
+    @Test
     fun visualAreaRuntimeTargetCreatesAreaFeedback() {
         val bridge = FakeFixThisBridge()
         val runner = RuntimeTrustFixtureRunner(

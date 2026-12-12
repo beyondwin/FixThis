@@ -22,9 +22,11 @@ import io.github.beyondwin.fixthis.mcp.session.editsurface.EditSurfaceCandidateS
 import io.github.beyondwin.fixthis.mcp.session.source.SourceCandidateStalenessChecker
 import io.github.beyondwin.fixthis.mcp.session.source.SourceIndexRegistry
 import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import java.io.File
 
 class TargetEvidenceService(
@@ -35,17 +37,30 @@ class TargetEvidenceService(
     private val reliabilityCalculator: TargetReliabilityCalculator = TargetReliabilityCalculator,
     private val targetValidator: FeedbackTargetValidator = FeedbackTargetValidator(),
 ) {
+    suspend fun readSourceIndexOrNull(packageName: String, screen: SnapshotDto): SourceIndex? {
+        if (!screen.sourceIndexAvailable) return null
+        val epoch = runCatching {
+            bridge.status(packageName)["installEpochMillis"]?.jsonPrimitive?.longOrNull
+        }.getOrElse { error ->
+            if (error is CancellationException) throw error
+            null
+        }
+        return readSourceIndexOrNull(packageName, screen, epoch)
+    }
+
     @Suppress("ReturnCount")
     suspend fun readSourceIndexOrNull(
         packageName: String,
         screen: SnapshotDto,
-        installEpochMillis: Long? = null,
+        installEpochMillis: Long?,
     ): SourceIndex? {
         if (!screen.sourceIndexAvailable) return null
-        if (sourceIndexRegistry.contains(packageName, installEpochMillis)) {
-            return sourceIndexRegistry.cached(packageName, installEpochMillis)
+        val epoch = installEpochMillis?.takeIf { it > 0 }
+        if (epoch != null) sourceIndexRegistry.cached(packageName, epoch)?.let { return it }
+        val result = runCatching { bridge.readSourceIndex(packageName) }.getOrElse { error ->
+            if (error is CancellationException) throw error
+            return null
         }
-        val result = runCatching { bridge.readSourceIndex(packageName) }.getOrElse { return null }
         val available = result["sourceIndexAvailable"]?.jsonPrimitive?.booleanOrNull ?: false
         val sourceIndexElement = result["sourceIndex"]
         val sourceIndex = if (available && sourceIndexElement != null) {
@@ -56,7 +71,7 @@ class TargetEvidenceService(
         } else {
             null
         }
-        sourceIndexRegistry.put(packageName, installEpochMillis, sourceIndex)
+        if (epoch != null && sourceIndex != null) sourceIndexRegistry.put(packageName, epoch, sourceIndex)
         return sourceIndex
     }
 

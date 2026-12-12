@@ -276,10 +276,15 @@ class FeedbackDraftService(
         fingerprintCheck: PreviewSaveFingerprintCheck,
         fingerprintUnavailableReason: String?,
     ): List<AnnotationDto> {
+        // A frozen preview can outlive the installation it came from.
+        val sourceIndex = runBlocking {
+            val session = store.getSession(reservation.sessionId)
+            targetEvidenceService.readSourceIndexOrNull(session.packageName, preview.snapshot.screen)
+        }
         val baseFeedbackItems = reservation.items.map { pending ->
             targetEvidenceService.buildFeedbackItem(
                 screen = preview.snapshot.screen,
-                sourceIndex = preview.sourceIndex,
+                sourceIndex = sourceIndex,
                 targetType = pending.targetType,
                 bounds = pending.bounds,
                 nodeUid = pending.nodeUid,
@@ -378,12 +383,11 @@ class FeedbackDraftService(
     private fun fallbackPreviewRecord(sessionId: String, previewId: String, screen: SnapshotDto): PreviewRecord {
         val session = store.getSession(sessionId)
         val sanitizedScreen = screen.withExistingScreenshotArtifactsOnly()
-        val sourceIndex = runBlocking { targetEvidenceService.readSourceIndexOrNull(session.packageName, sanitizedScreen) }
         return PreviewRecord(
             sessionId = sessionId,
             projectRoot = session.projectRoot,
             snapshot = io.github.beyondwin.fixthis.mcp.console.FeedbackPreviewSnapshot(previewId = previewId, screen = sanitizedScreen),
-            sourceIndex = sourceIndex,
+            sourceIndex = null,
         )
     }
 

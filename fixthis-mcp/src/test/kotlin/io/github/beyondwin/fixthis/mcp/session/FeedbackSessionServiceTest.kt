@@ -768,7 +768,7 @@ class FeedbackSessionServiceTest {
     @Test
     fun capturePreviewCachesDecodedSourceIndexForSessionProcess() = runBlocking {
         val root = tempDir(prefix = "fixthis-v2-source-index-cache-")
-        val bridge = FakeFixThisBridge()
+        val bridge = FakeFixThisBridge().apply { installEpochMillis = 1000L }
         val store = FeedbackSessionStore(
             clock = sequenceClock(1_000L, 2_000L),
             idGenerator = sequenceIds("session-1", "preview-1", "screen-1", "preview-2", "screen-2"),
