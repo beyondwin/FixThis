@@ -150,6 +150,12 @@ export async function startFakeBridge(options = {}) {
   const requestLog = [];
   const eventClients = new Set();
   let eventId = 0;
+  const revisions = new Map();
+  const revision = () => revisions.get(session.sessionId) || 0;
+  function draftHeaders(res) {
+    res.setHeader('X-FixThis-Draft-Instance', 'fixture');
+    res.setHeader('X-FixThis-Draft-Revision', '"' + revision() + '"');
+  }
   const savedDraftKeys = new Set();
   let nextFingerprintMismatch = null;
 
@@ -243,6 +249,7 @@ export async function startFakeBridge(options = {}) {
     }
 
     if (url.pathname === '/api/session' && req.method === 'GET') {
+      draftHeaders(res);
       json(res, session);
       return;
     }
@@ -257,6 +264,7 @@ export async function startFakeBridge(options = {}) {
       session.updatedAtEpochMillis = Date.now();
       emitEvent('session-updated', { sessionId: session.sessionId, session });
       emitEvent('sessions-updated', { sessionId: session.sessionId, sessions: { sessions: Array.from(sessionsById.values()).map(sessionSummary) } });
+      draftHeaders(res);
       json(res, session);
       return;
     }
@@ -310,6 +318,15 @@ export async function startFakeBridge(options = {}) {
     }
     if (url.pathname === '/api/items/batch' && req.method === 'POST') {
       const body = await readJson(req);
+      draftHeaders(res);
+      const tag = req.headers['if-match'];
+      const instance = req.headers['x-fixthis-draft-instance'];
+      const current = '"' + revision() + '"';
+      if (tag !== '*' && ((tag ? tag !== current : revision() !== 0) || (instance && instance !== 'fixture'))) {
+        res.setHeader('ETag', current);
+        json(res, { state: 'STALE_PREVIEW', serverDraft: session }, 412);
+        return;
+      }
       if (nextFingerprintMismatch && body.forceMismatchOverride !== true) {
         const conflict = nextFingerprintMismatch;
         nextFingerprintMismatch = null;
@@ -330,7 +347,7 @@ export async function startFakeBridge(options = {}) {
       }
       const items = Array.isArray(body.items) ? body.items : [];
       for (const draft of items) {
-        const draftKey = body.workspaceId && draft.draftItemId ? `${body.workspaceId}\u0000${draft.draftItemId}` : null;
+        const draftKey = body.workspaceId && draft.draftItemId ? `${session.sessionId}:${body.workspaceId}\u0000${draft.draftItemId}` : null;
         if (draftKey && savedDraftKeys.has(draftKey)) continue;
         if (draftKey) savedDraftKeys.add(draftKey);
         session.items.push({
@@ -353,6 +370,8 @@ export async function startFakeBridge(options = {}) {
         });
       }
       session.updatedAtEpochMillis = now;
+      revisions.set(session.sessionId, revision() + 1);
+      res.setHeader('ETag', '"' + revision() + '"');
       session.nextItemSequenceNumber = session.items.length + 1;
       emitEvent('session-updated', { sessionId: session.sessionId, session });
       emitEvent('sessions-updated', { sessionId: session.sessionId, sessions: { sessions: Array.from(sessionsById.values()).map(sessionSummary) } });

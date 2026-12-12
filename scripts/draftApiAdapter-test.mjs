@@ -132,3 +132,20 @@ test('save request rejects invalid area bounds client-side', () => {
     },
   );
 });
+
+test('save returns the quoted revision and instance across adapter recreation', async () => {
+  const calls = [];
+  const fetchImpl = async (_, init) => {
+    calls.push(init.headers);
+    return Response.json({ sessionId: 'session-a' }, {
+      headers: { ETag: '"' + calls.length + '"', 'X-FixThis-Draft-Instance': 'one' },
+    });
+  };
+  const request = m.buildDraftWorkspaceSaveRequest(workspace);
+  const first = await m.createDraftApiAdapter({ fetchImpl }).saveDraftWorkspace(request);
+  assert.equal(first.session.sessionId, 'session-a');
+  await m.createDraftApiAdapter({ fetchImpl }).saveDraftWorkspace(request, { ifMatch: first.etag, instance: first.instance });
+  assert.equal(calls[0].get('If-Match'), null);
+  assert.equal(calls[1].get('If-Match'), '"1"');
+  assert.equal(calls[1].get('X-FixThis-Draft-Instance'), 'one');
+});

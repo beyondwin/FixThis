@@ -229,7 +229,12 @@ function validateSaveSnapshotRequest(body) {
   return null;
 }
 
+const revisions = new Map();
 function jsonResponse(response, value, status = 200) {
+  if (value?.sessionId && value === currentSession()) {
+    response.setHeader('X-FixThis-Draft-Instance', 'smoke');
+    response.setHeader('X-FixThis-Draft-Revision', '"' + (revisions.get(value.sessionId) || 0) + '"');
+  }
   response.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
@@ -337,9 +342,22 @@ async function handleApi(request, response, url) {
     }
     if (fake.batchSaveDelayMs > 0) await delay(fake.batchSaveDelayMs);
     const session = currentSession();
+    const revision = revisions.get(session.sessionId) || 0;
+    const match = request.headers['if-match'];
+    response.setHeader('X-FixThis-Draft-Instance', 'smoke');
+    if (match !== '*' && match !== (revision ? '"' + revision + '"' : undefined)) {
+      response.setHeader('ETag', '"' + revision + '"');
+      return jsonResponse(response, { state: 'STALE_PREVIEW', serverDraft: session }, 412);
+    }
+    revisions.set(session.sessionId, revision + 1);
+    response.setHeader('ETag', '"' + (revision + 1) + '"');
     const screen = body.screen || makeScreen('screen-batch');
     session.screens = [screen];
-    const items = (body.items || []).map((item, index) => ({
+    const incoming = body.items.filter(item => !session.items.some(existing =>
+      existing.clientWorkspaceId === body.workspaceId && existing.clientDraftItemId === item.draftItemId));
+    const items = incoming.map((item, index) => ({
+      clientWorkspaceId: body.workspaceId,
+      clientDraftItemId: item.draftItemId,
       itemId: 'item-' + (session.items.length + index + 1),
       sequenceNumber: session.items.length + index + 1,
       screenId: screen.screenId,
@@ -787,7 +805,7 @@ async function runSmoke(baseUrl) {
     await page.waitForSelector('#annotationCommentInput');
     const firstAnnotationComment = 'Make the checkout heading clearer';
     await page.fill('#annotationCommentInput', firstAnnotationComment);
-    await assertPromptReadiness(page, '1 ready');
+    await assertPromptReadiness(page, '1 note · 1 screen · 0 pins excluded · Save · Manual');
     await page.evaluate(() => {
       window.fixThisPromptPendingBoundary = () => 'keep';
     });
@@ -859,7 +877,10 @@ async function runSmoke(baseUrl) {
     }
     await page.fill('#annotationCommentInput', annotationComment);
     await page.waitForFunction(() => !document.getElementById('copyPromptButton').disabled);
+    const conflictResponse = page.waitForResponse(response => response.url().endsWith('/api/items/batch'));
     await page.click('#copyPromptButton');
+    assert.equal((await conflictResponse).status(), 412);
+    await page.click('#sessionBoundarySheet [data-boundary-action="overwrite"]');
     try {
       await page.waitForFunction(() => window.__fixthisCopiedText?.includes('Make the checkout button clearer'), { timeout: 10_000 });
     } catch (_) {
@@ -935,7 +956,8 @@ async function runSmoke(baseUrl) {
     assert.equal(chipSuffixCleared.includes('·'), false,
       'Chip suffix must clear once interaction is unblocked');
 
-    assert.deepEqual(consoleErrors, []);
+    // The deliberate stale write above is the only expected HTTP error.
+    assert.deepEqual(consoleErrors, ['Failed to load resource: the server responded with a status of 412 (Precondition Failed)']);
   } finally {
     await browser.close();
   }

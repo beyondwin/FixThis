@@ -54,7 +54,7 @@ test('Save waits for the latest durable policy before persisting annotations', a
   const send = functionBody(promptSource, 'async function sendAgentPrompt()');
   const awaitPolicy = send.indexOf('await runtimeEvidenceController().awaitPolicySettled(sessionId)');
   const persist = send.indexOf('await persistAndCollectItemIds');
-  const handoff = send.indexOf("requestJson('/api/agent-handoffs'");
+  const handoff = send.indexOf('await requestAgentHandoff(sessionId, itemIds)');
   assert.ok(awaitPolicy >= 0 && awaitPolicy < persist && persist < handoff);
 });
 
@@ -89,7 +89,7 @@ test('handoff terminal copy is allowlisted and never projects raw collector outp
 
 test('Save shows bounded collection status while Copy Prompt stays outside automatic collection', () => {
   const send = functionBody(promptSource, 'async function sendAgentPrompt()');
-  assert.ok(send.indexOf("showStatus('Collecting diagnostics…'") < send.indexOf("requestJson('/api/agent-handoffs'"));
+  assert.ok(send.indexOf("showStatus('Collecting diagnostics…'") < send.indexOf('await requestAgentHandoff(sessionId, itemIds)'));
   assert.match(send, /runtimeEvidenceHandoffSuccessMessage\(result\.runtimeEvidence\)/);
 
   const copy = functionBody(promptSource, 'async function copyPrompt()');
@@ -104,7 +104,7 @@ test('session switch fences every asynchronous Save boundary and late responses'
   const send = functionBody(promptSource, 'async function sendAgentPrompt()');
   const policyBarrier = send.indexOf('await runtimeEvidenceController().awaitPolicySettled(sessionId)');
   const persist = send.indexOf('await persistAndCollectItemIds');
-  const request = send.indexOf("requestJson('/api/agent-handoffs'");
+  const request = send.indexOf('await requestAgentHandoff(sessionId, itemIds)');
   const apply = send.indexOf('setConsoleSession(result.session)');
   const fences = [...send.matchAll(/handoffContextMatches\(handoffContext\)/g)].map(match => match.index);
   assert.equal(fences.length, 3);

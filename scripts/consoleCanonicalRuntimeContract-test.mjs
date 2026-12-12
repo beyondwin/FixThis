@@ -154,7 +154,9 @@ test('legacy session navigation does not also dispatch canonical session effects
   const openBody = extractFunctionBody(history, 'async function openSession(sessionId)');
   assert.doesNotMatch(openBody, /store\.dispatch\(ConsoleEvents\.sessionRowClicked/);
   assert.match(openBody, /resolvePendingBeforeBoundary\('open-session',\s*sessionId\)/);
-  assert.match(openBody, /requestJson\('\/api\/session\/open'/);
+  assert.match(openBody, /await openStudioSession\(\{ sessionId \}\)/);
+  assert.equal(history.match(/requestJson\('\/api\/session\/open'/g).length, 1);
+  assert.match(extractFunctionBody(history, 'async function openStudioSession(request)'), /requestJson\('\/api\/session\/open'/);
 });
 
 test('legacy annotate flow does not dispatch duplicate canonical preview capture', () => {

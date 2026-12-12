@@ -381,6 +381,7 @@
                 }
                 const ports = createBrowserDraftPorts();
                 const nextWorkspace = await startDraftFreeze(draftWorkspace, {
+                  draftBase: state.draftBase,
                   sessionId: state.session?.sessionId || null,
                   selectedDeviceSerial: state.selectedDeviceSerial || null,
                   activityName: state.connection?.availability?.activity ?? null,
@@ -492,15 +493,12 @@
             }
 
             function applySavedSessionUpdate(updatedSession, sessionId) {
-              const updatedSessionId = updatedSession?.sessionId || sessionId;
-              if (state.session?.sessionId === updatedSessionId) {
+              if (sessionId === state.session?.sessionId && updatedSession?.sessionId === sessionId) {
                 setConsoleSession(updatedSession);
                 renderCurrentSessionList();
                 updateComposerState();
-                refreshSessionsWhenEventsDisconnected().catch(showError);
-              } else {
-                refreshSessionsWhenEventsDisconnected().catch(showError);
               }
+              refreshSessionsWhenEventsDisconnected().catch(showError);
               return updatedSession;
             }
 
@@ -526,18 +524,13 @@
                 ? '?sessionId=' + encodeURIComponent(sessionId)
                 : '';
               const updatedSession = await withMutationLock(() => requestJson('/api/items/' + encodeURIComponent(itemId) + sessionQuery, { method: 'DELETE' }));
-              if (state.session?.sessionId === (updatedSession?.sessionId || sessionId)) {
+              if (applySavedSessionUpdate(updatedSession, sessionId) === state.session) {
                 const previousScreenId = toolMode.getState().focusedSavedScreenId;
                 const fallbackItem = (updatedSession?.items || []).find(item => item.screenId === previousScreenId) || null;
                 const fallbackScreenId = fallbackItem?.screenId || ((updatedSession?.screens || []).some(screen => screen.screenId === previousScreenId) ? previousScreenId : null);
                 toolMode.focusSavedItem(fallbackItem?.itemId || null, fallbackScreenId ? sessionId : null, fallbackScreenId);
-                setConsoleSession(updatedSession);
                 renderPreviewOnly();
                 renderInspectorRegion();
-                renderCurrentSessionList();
-                refreshSessionsWhenEventsDisconnected().catch(showError);
-              } else {
-                refreshSessionsWhenEventsDisconnected().catch(showError);
               }
             }
 
@@ -556,14 +549,13 @@
               const onlyWrittenComments = Boolean(options.onlyWrittenComments);
               const allowBlankComments = Boolean(options.allowBlankComments);
               const forceMismatchOverride = Boolean(options.forceMismatchOverride);
-              const keepResidualDraftActive = options.keepResidualDraftActive !== false;
               const source = currentDraftWorkspace();
               const items = draftWorkspaceItems(source);
-              const residualPinOnlyItems = onlyWrittenComments ? pinOnlyDraftItems(items) : [];
               if (!allowFallbackComments && !onlyWrittenComments && !allowBlankComments && items.some(item => !String(item.comment || '').trim())) throw new Error('Add a comment to every annotation before saving.');
               if (onlyWrittenComments && !commentedDraftItems(items).length) throw new Error('Add a comment to at least one annotation before sending.');
               const meta = {
                 kind: 'persist-draft-workspace',
+                sessionId: source.context.sessionId,
                 workspaceId: draftWorkspace.workspaceId,
                 expectedRevision: draftWorkspace.revision,
               };
@@ -573,12 +565,16 @@
                   : workspace;
                 const saved = await persistDraftWorkspace(saveWorkspace, createBrowserDraftPorts(), {
                   allowBlankComments,
+                  deferCleanup: true,
                   onlyWrittenComments,
                   allowFallbackComments,
                   forceMismatchOverride,
                 });
                 // A rejected subset never owns the full local list.
-                if (saved.conflict) saved.workspace = { ...saved.workspace, items: workspace.items };
+                if (saved.conflict) saved.workspace = { ...saved.workspace, items: workspace.items, revision: workspace.revision };
+                if (!saved.conflict && !saved.adoptedServer && onlyWrittenComments) {
+                  saved.workspace = { ...workspace, context: { ...workspace.context, draftBase: saved.draftBase } };
+                }
                 return saved;
               });
               if (!result.applied || source.context.sessionId !== state.session?.sessionId) return null;
@@ -599,27 +595,25 @@
                 }
                 return null;
               }
-              const conflict = result.result?.conflict;
-              if (conflict?.action === 'useServer') {
-                const server = conflict.staleDraft?.serverDraft;
-                if (server?.sessionId !== source.context.sessionId || !Array.isArray(server.items)) {
-                  showWarning('The saved draft is unavailable. Your local edits are still here.');
+              if (result.result?.conflict) return null;
+              if (result?.result?.session) {
+                const saved = result.result;
+                setConsoleSession(saved.session, saved.draftBase);
+                if (saved.adoptedServer) {
+                  createBrowserDraftPorts().storage.deleteWorkspace(source.context.sessionId, source.workspaceId);
+                  resetComposer();
+                  render();
                   return null;
                 }
-                resetComposer();
-                setConsoleSession(server);
-                render();
-              }
-              if (conflict) return null;
-              if (result?.result?.session) {
-                setConsoleSession(result.result.session);
-                setConsolePreview(null);
-                // SAVE_SUCCEEDED has already emptied the command queue's workspace.
-                const residual = saveResidualPinOnlyDraft(source, residualPinOnlyItems, { keepActive: keepResidualDraftActive });
-                if (!draftFlow()) toolMode.enterSelect();
-                if (residual) options.onResidual?.(residual);
-                render();
-                return state.session;
+                if (onlyWrittenComments) {
+                  persistCurrentDraftWorkspaceIfNeeded();
+                } else {
+                  createBrowserDraftPorts().storage.deleteWorkspace(source.context.sessionId, source.workspaceId);
+                  setConsolePreview(null);
+                  toolMode.enterSelect();
+                  render();
+                }
+                return saved;
               }
               await refreshSessionsWhenEventsDisconnected();
               return state.session;

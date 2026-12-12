@@ -21,7 +21,10 @@ function dropEmptyEntries(envelope) {
   let dropped = 0;
   const items = (envelope.items || []).filter((item) => {
     const comment = String(item?.comment || '');
-    if (comment.length === 0) {
+    const bounds = item?.bounds;
+    const pin = envelope.context?.previewId && item?.draftItemId && bounds &&
+      bounds.right > bounds.left && bounds.bottom > bounds.top;
+    if (comment.length === 0 && !pin) {
       dropped += 1;
       return false;
     }

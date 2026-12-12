@@ -112,7 +112,7 @@
 
             function clearDisplayedSessionState() {
               pendingRecovery = null;
-              resetComposer();
+              resetComposer(true, false);
               clearPreview();
               setConsoleSession(null);
             }
@@ -167,6 +167,14 @@
               );
             }
 
+            async function openStudioSession(request) {
+              setConsoleSession(await withMutationLock(() => requestJson('/api/session/open', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(request)
+              })));
+            }
+
             async function ensureSessionForAnnotating() {
               if (hasActiveHistorySessionForAnnotating()) return;
               if (!requirePendingRecoveryChoiceBeforeSessionChange()) {
@@ -174,11 +182,7 @@
               }
               resetComposer();
               clearPreview();
-	              setConsoleSession(await withMutationLock(() => requestJson('/api/session/open', {
-	                method: 'POST',
-	                headers: { 'Content-Type': 'application/json' },
-	                body: JSON.stringify({ newSession: true })
-	              })));
+              await openStudioSession({ newSession: true });
               await refreshSessions();
             }
 
@@ -225,10 +229,8 @@
               activeRow?.scrollIntoView({ block: 'nearest' });
             }
 
-            // Wraps the history module's global listeners so the boot
-            // controller (main.js) can dispose them via __fixthisDisposers.
-            // Per-row listeners attached inside renderSessionsListFromPayload
-            // re-attach on every render and are out of scope for dispose().
+            // Dispose global listeners at teardown. History rows own their
+            // listeners for the lifetime of each rendered row.
             function initHistory({
               document,
               historyToggleButton,
@@ -354,16 +356,18 @@
               renderSessionsListFromPayload(state.sessionSummaries || []);
             }
 
-            // Sync sidebar summaries and the active session in lockstep so the panel/toolbar
-            // (driven by state.session) cannot drift behind the sidebar (driven by summaries).
-            // Both endpoints fetched in parallel; if one fails the call rejects as before.
             async function refreshSessions() {
               const previousSessionId = state.session?.sessionId || null;
+              const generation = pollingUseCases.getState().mutationGeneration;
               const [response, currentSession] = await Promise.all([
                 requestJson('/api/sessions'),
                 requestJson('/api/session'),
               ]);
               const nextSessionId = currentSession?.sessionId || null;
+              const active = state.session?.sessionId || null;
+              if (generation !== pollingUseCases.getState().mutationGeneration ||
+                  (active !== previousSessionId && (previousSessionId || active !== nextSessionId)) ||
+                  (draftFlow() && active !== nextSessionId)) return state.sessionSummaries || [];
               if (previousSessionId !== nextSessionId) clearPreview();
               setConsoleSession(currentSession || null);
               renderSessionsListFromPayload(response.sessions || []);
@@ -414,11 +418,7 @@
                 stopLivePreviewPolling();
                 resetComposer(true, false);
                 clearPreview();
-	                setConsoleSession(await withMutationLock(() => requestJson('/api/session/open', {
-	                  method: 'POST',
-	                  headers: { 'Content-Type': 'application/json' },
-	                  body: JSON.stringify({ sessionId: sessionId })
-	                })));
+                await openStudioSession({ sessionId });
                 renderCurrentSessionList();
                 renderInspectorRegion();
                 await refresh();
@@ -442,11 +442,7 @@
               bumpSessionMutationGeneration();
               resetComposer();
               clearPreview();
-	              setConsoleSession(await withMutationLock(() => requestJson('/api/session/open', {
-	                method: 'POST',
-	                headers: { 'Content-Type': 'application/json' },
-	                body: JSON.stringify({ newSession: true })
-	              })));
+              await openStudioSession({ newSession: true });
               await refresh();
               startLivePreviewPolling();
               return true;

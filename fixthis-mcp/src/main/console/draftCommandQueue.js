@@ -1,11 +1,12 @@
 // @requires draftUseCases.js, draftWorkspace.js
 // draftCommandQueue.js - serialize DraftWorkspace application commands.
 
-function createDraftCommandQueue({ getWorkspace, setWorkspace, onStaleResponse = () => {}, onError = () => {} }) {
+function createDraftCommandQueue({ getWorkspace, setWorkspace, getSessionId, onStaleResponse = () => {}, onError = () => {} }) {
   let tail = Promise.resolve();
   let pendingCount = 0;
 
   function matchesMeta(workspace, meta) {
+    if (meta.sessionId && getSessionId && getSessionId() !== meta.sessionId) return false;
     if (meta.workspaceId && workspace?.workspaceId !== meta.workspaceId) return false;
     if (Number.isInteger(meta.expectedRevision) && workspace?.revision !== meta.expectedRevision) return false;
     return true;

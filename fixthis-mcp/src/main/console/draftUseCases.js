@@ -17,6 +17,7 @@ async function startDraftFreeze(workspace, input, ports) {
     frozenAtEpochMillis: ports.clock.now(),
     activityName: preview.activity || input?.activityName || null,
   });
+  context.draftBase = input.draftBase || null;
   return createFrozenDraftWorkspace({
     workspaceId: ports.ids.nextWorkspaceId(),
     context,
@@ -146,10 +147,34 @@ function deleteDraftItem(workspace, draftItemId) {
   return before ? { ...next, history: recordDraftDelete(next.history, before, index) } : next;
 }
 
+function requestedDraftItemIds(request, session) {
+  const keys = request.items.map(item => item.draftItemId);
+  const invalid = () => { throw new Error('Cannot identify the saved draft. Keep your notes and retry.'); };
+  if (!request.workspaceId || session?.sessionId !== request.sessionId || !keys.length ||
+      keys.some(key => !key) || new Set(keys).size !== keys.length) invalid();
+  const matches = new Map();
+  for (const item of session.items || []) {
+    if (item.clientWorkspaceId !== request.workspaceId || !keys.includes(item.clientDraftItemId)) continue;
+    if (!item.itemId || matches.has(item.clientDraftItemId)) invalid();
+    const requested = request.items.find(entry => entry.draftItemId === item.clientDraftItemId);
+    if (item.delivery === 'sent') throw new Error('This note was already sent. Check History before sending again.');
+    if ((item.comment != null && item.comment.trim() !== requested.comment.trim()) ||
+        (item.severity != null && item.severity !== requested.severity) ||
+        ('label' in item && (item.label || null) !== requested.label)) {
+      throw new Error('The saved note differs from your edits. Your text is still here. Copy your changes and edit the saved note in History.');
+    }
+    matches.set(item.clientDraftItemId, item.itemId);
+  }
+  if (matches.size !== keys.length || new Set(matches.values()).size !== keys.length) invalid();
+  return keys.map(key => matches.get(key));
+}
+
 async function persistDraftWorkspace(workspace, ports, options = {}) {
   const started = reduceDraftWorkspace(workspace, { type: 'SAVE_STARTED', workspaceId: workspace.workspaceId });
   const request = buildDraftWorkspaceSaveRequest(started, options);
-  let response = await ports.feedbackApi.saveDraftWorkspace(request);
+  const base = started.context.draftBase;
+  const ifMatch = base?.etag === '"0"' ? null : base?.etag;
+  let response = await ports.feedbackApi.saveDraftWorkspace(request, { ifMatch, instance: base?.instance });
   if (response?.staleDraft) {
     const resolver = ports.staleDraftConflict?.resolve;
     if (typeof resolver === 'function') {
@@ -163,10 +188,19 @@ async function persistDraftWorkspace(workspace, ports, options = {}) {
       if (resolution?.action === 'overwrite' && typeof resolution.retry === 'function') {
         response = await resolution.retry();
       } else {
+        const server = response.staleDraft.serverDraft;
+        if (resolution?.action === 'useServer' && server?.sessionId === request.sessionId && Array.isArray(server.items)) {
+          if (!options.deferCleanup) ports.storage?.deleteWorkspace?.(request.sessionId, started.workspaceId);
+          return {
+            workspace: createEmptyDraftWorkspace(), session: server, adoptedServer: true,
+            draftBase: { etag: response.etag, instance: response.instance }, itemIds: [],
+          };
+        }
         const conflict = {
           error: 'stale_draft',
           staleDraft: response.staleDraft,
           etag: response.etag || null,
+          draftBase: { etag: response.etag, instance: response.instance },
           action: resolution?.action || 'cancel',
         };
         return {
@@ -211,15 +245,18 @@ async function persistDraftWorkspace(workspace, ports, options = {}) {
       conflict: response.conflict,
     };
   }
-  ports.storage?.deleteWorkspace?.(started.context.sessionId, started.workspaceId);
+  const session = response.session || response;
+  const itemIds = requestedDraftItemIds(request, session);
+  if (!options.deferCleanup) ports.storage?.deleteWorkspace?.(started.context.sessionId, started.workspaceId);
   return {
     workspace: reduceDraftWorkspace(started, {
       type: 'SAVE_SUCCEEDED',
       workspaceId: started.workspaceId,
       expectedRevision: started.revision,
     }),
-    session: response,
-    itemIds: (response?.items || []).map((item) => item.itemId),
+    session,
+    draftBase: { etag: response.etag, instance: response.instance },
+    itemIds,
   };
 }
 
@@ -240,6 +277,7 @@ async function persistDraftWorkspaceForBoundary(workspace, ports) {
     ports,
     { allowBlankComments: false },
   );
+  if (result.conflict) result.workspace = { ...result.workspace, items: workspace.items };
   return result;
 }
 
@@ -264,7 +302,11 @@ function recoverDraftWorkspaceFromEnvelope(envelope) {
   return {
     ...createFrozenDraftWorkspace({
       workspaceId: envelope.workspaceId,
-      context: envelope.context,
+      context: {
+        ...envelope.context,
+        // Pre-revision recovery must compare with the server even when its counter is zero.
+        draftBase: envelope.context?.draftBase?.instance ? envelope.context.draftBase : { etag: '"unknown"' },
+      },
       screen: envelope.screen,
       screenshotUrl: envelope.screenshotUrl,
       history: envelope.history || { undoStack: [], redoStack: [] },
@@ -366,6 +408,7 @@ async function resolveLifecycleBoundary({
   let nextWorkspace = activeWorkspace || createEmptyDraftWorkspace();
   let nextPendingRecovery = pendingRecovery || null;
   let savedSession = null;
+  let draftBase = null;
   const activeItems = nextWorkspace?.workspaceId ? (nextWorkspace.items || []) : [];
 
   if (activeItems.length) {
@@ -377,8 +420,9 @@ async function resolveLifecycleBoundary({
       const result = await resolveDraftBoundary(nextWorkspace, boundaryAction, ports);
       nextWorkspace = result.workspace || nextWorkspace;
       savedSession = result.session || null;
+      draftBase = result.draftBase || null;
       if (result.choice === 'cancel' || result.conflict) {
-        return { outcome: 'cancel', nextWorkspace, nextPendingRecovery, savedSession, targetSessionId };
+        return { outcome: 'cancel', nextWorkspace, nextPendingRecovery, savedSession, draftBase, targetSessionId };
       }
       if (result.choice === 'save' || result.choice === 'discard' || result.choice === 'keep') {
         nextWorkspace = result.workspace || createEmptyDraftWorkspace();
@@ -388,14 +432,14 @@ async function resolveLifecycleBoundary({
   }
 
   if (!recoveryItems(nextPendingRecovery).length) {
-    return { outcome: 'continue', nextWorkspace, nextPendingRecovery: null, savedSession, targetSessionId };
+    return { outcome: 'continue', nextWorkspace, nextPendingRecovery: null, savedSession, draftBase, targetSessionId };
   }
 
   requireDraftPort(ports, 'recoveryPrompt');
   const choice = await ports.recoveryPrompt.choose(nextPendingRecovery, boundaryAction);
   if (choice === 'clear') {
     ports.storage.deleteWorkspace(recoverySessionId(nextPendingRecovery), recoveryWorkspaceId(nextPendingRecovery));
-    return { outcome: 'continue', nextWorkspace, nextPendingRecovery: null, savedSession, targetSessionId };
+    return { outcome: 'continue', nextWorkspace, nextPendingRecovery: null, savedSession, draftBase, targetSessionId };
   }
   if (choice === 'resume') {
     return {
@@ -403,11 +447,12 @@ async function resolveLifecycleBoundary({
       nextWorkspace: recoverDraftWorkspaceFromEnvelope(nextPendingRecovery),
       nextPendingRecovery: null,
       savedSession,
+      draftBase,
       targetSessionId,
     };
   }
   if (choice === 'recapture') {
-    return { outcome: 'cancel', nextWorkspace, nextPendingRecovery, savedSession, targetSessionId };
+    return { outcome: 'cancel', nextWorkspace, nextPendingRecovery, savedSession, draftBase, targetSessionId };
   }
-  return { outcome: 'cancel', nextWorkspace, nextPendingRecovery, savedSession, targetSessionId };
+  return { outcome: 'cancel', nextWorkspace, nextPendingRecovery, savedSession, draftBase, targetSessionId };
 }

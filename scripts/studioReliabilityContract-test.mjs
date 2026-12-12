@@ -107,7 +107,8 @@ test('item and handoff mutation paths use SSE-aware session refresh fallback', (
 
   const deleteSaved = body(annotations, 'async function deleteSavedEvidenceItem(itemId');
   assert.doesNotMatch(deleteSaved, /refreshSessions\(\)\.catch\(showError\)/);
-  assert.match(deleteSaved, /refreshSessionsWhenEventsDisconnected\(\)\.catch\(showError\)/);
+  assert.match(deleteSaved, /applySavedSessionUpdate\(updatedSession, sessionId\)/);
+  assert.doesNotMatch(deleteSaved, /refreshSessionsWhenEventsDisconnected|setConsoleSession/);
 
   const persistPending = body(annotations, 'async function persistPendingFeedbackItems(options = {})');
   assert.doesNotMatch(persistPending, /await refreshSessions\(\);/);
@@ -173,4 +174,22 @@ test('direct refreshSessions calls stay limited to explicit session lifecycle pa
     .reduce((count, sourceText) => count + [...sourceText.matchAll(/refreshSessions\(\)/g)].length, 0);
 
   assert.equal(allowedCallCount, directCallCount);
+});
+
+test('late refresh of A cannot replace session B or its edit base', async () => {
+  const history = readFileSync(resolve(root, 'fixthis-mcp/src/main/console/history.js'), 'utf8');
+  const state = { session: { sessionId: 'A' }, draftBase: { etag: '"1"' } };
+  const current = { sessionId: 'B' };
+  const refresh = new Function('state', 'requestJson', 'setConsoleSession', 'renderSessionsListFromPayload',
+    'clearPreview', 'draftFlow', 'pollingUseCases', 'async function refreshSessions() {' +
+      body(history, 'async function refreshSessions()') + '} return refreshSessions;')(
+    state, async path => path.endsWith('/session') ? state.session : { sessions: [] },
+    session => { state.session = session; state.draftBase = null; }, () => {}, () => {}, () => null,
+    { getState: () => ({ mutationGeneration: 1 }) });
+  const pending = refresh();
+  state.session = current;
+  state.draftBase = { etag: '"7"' };
+  await pending;
+  assert.equal(state.session, current);
+  assert.equal(state.draftBase.etag, '"7"');
 });

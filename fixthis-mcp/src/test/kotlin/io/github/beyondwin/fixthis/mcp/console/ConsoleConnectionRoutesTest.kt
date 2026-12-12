@@ -647,7 +647,7 @@ class ConsoleDeviceSelectionRoutesTest {
         assertTrue(
             Regex(
                 "async function openSession\\(sessionId\\)[\\s\\S]*clearPreview\\(\\);" +
-                    "[\\s\\S]*/api/session/open",
+                    "[\\s\\S]*await openStudioSession",
             ).containsMatchIn(html),
         )
         assertTrue(
@@ -671,7 +671,7 @@ class ConsoleDeviceSelectionRoutesTest {
         assertTrue(
             Regex(
                 "async function newSession\\(\\)[\\s\\S]*clearPreview\\(\\);" +
-                    "[\\s\\S]*/api/session/open",
+                    "[\\s\\S]*await openStudioSession",
             ).containsMatchIn(html),
         )
         assertTrue(

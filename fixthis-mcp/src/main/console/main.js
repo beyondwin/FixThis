@@ -190,6 +190,7 @@
               const activeWorkspace = currentDraftWorkspace();
               const meta = {
                 kind: 'session-boundary',
+                sessionId: state.session?.sessionId,
               };
               if (activeWorkspace?.workspaceId) {
                 meta.workspaceId = activeWorkspace.workspaceId;
@@ -206,7 +207,11 @@
                 });
                 return { ...boundaryResult, workspace: boundaryResult.nextWorkspace };
               });
-              const boundary = result?.result;
+              if (!result.applied) return 'cancel';
+              const boundary = result.result;
+              if (boundary.savedSession && boundary.savedSession.sessionId === state.session?.sessionId) {
+                setConsoleSession(boundary.savedSession, boundary.draftBase);
+              }
               if (boundary?.nextPendingRecovery !== pendingRecovery) {
                 pendingRecovery = boundary?.nextPendingRecovery || null;
               }

@@ -18,6 +18,7 @@ function createBrowserPollingUseCases(options = {}) {
     onChange,
     api: {
       sessions: async ({ sessionsEtag, sessionEtag }) => {
+        const generation = pollingUseCases.getState().mutationGeneration;
         let nextSessionsEtag = sessionsEtag ?? null;
         let nextSessionEtag = sessionEtag ?? null;
         const listResp = await fetch('/api/sessions', {
@@ -35,7 +36,11 @@ function createBrowserPollingUseCases(options = {}) {
           });
           if (sessResp.status === 200) {
             nextSessionEtag = sessResp.headers.get('ETag');
-            const fresh = await sessResp.json();
+            const fresh = await readSessionBody(sessResp);
+            if (activeDisplayedSessionId !== displayedSessionId() || generation !== pollingUseCases.getState().mutationGeneration ||
+                (draftFlow() && (fresh?.sessionId !== activeDisplayedSessionId || isClosedSession(fresh)))) {
+              return { sessionsEtag: nextSessionsEtag, sessionEtag: null };
+            }
             if (fresh && fresh.sessionId === activeDisplayedSessionId && !isClosedSession(fresh)) {
               mergeSessionIntoState(fresh);
               renderInspectorRegion();

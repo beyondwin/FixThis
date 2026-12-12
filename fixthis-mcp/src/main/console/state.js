@@ -20,7 +20,9 @@
 	              runtimeEvidenceByItem: new Map(),
 	            };
 
-	            function setConsoleSession(session) {
+	            function setConsoleSession(session, draftBase = session?.draftBase) {
+                  if (state.session?.sessionId !== session?.sessionId) state.draftBase = null;
+                  if (draftBase) state.draftBase = draftBase;
 	              state['session'] = session;
 	              return state['session'];
 	            }
@@ -242,6 +244,7 @@
               if (existingQueue) return existingQueue;
               const nextQueue = createDraftCommandQueue({
                 getWorkspace: currentDraftWorkspace,
+                getSessionId: () => state.session?.sessionId,
                 setWorkspace: replaceDraftWorkspace,
                 onStaleResponse: () => {
                   showWarning('An older draft save finished after newer edits. Your latest local edits are still here.');

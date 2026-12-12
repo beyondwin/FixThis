@@ -78,7 +78,7 @@ const BoundaryDialogVariants = Object.freeze({
   }),
   staleDraftConflict: Object.freeze({
     title: () => 'Saved draft changed elsewhere.',
-    summary: () => 'Another FixThis console saved this draft after your last sync. Choose which version to keep.',
+    summary: () => 'Another FixThis console may have saved changes, or the app restarted. Keep editing preserves your local notes. Load saved draft replaces them. Overwrite saves your notes against the latest revision.',
     primary: Object.freeze({ label: 'Overwrite saved draft', action: 'overwrite' }),
     secondary: Object.freeze({ label: 'Load saved draft', action: 'useServer' }),
     cancel: Object.freeze({ label: 'Keep editing', action: 'cancel' }),

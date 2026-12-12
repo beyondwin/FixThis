@@ -124,3 +124,13 @@ test('loadWorkspacesForSession ignores stored workspaces with no non-empty entri
 
   assert.deepEqual(adapter.loadWorkspacesForSession('session-a'), []);
 });
+
+test('reading history in another tab keeps a valid empty pin after Copy', () => {
+  const store = fakeLocalStorage();
+  const pin = { draftItemId: 'pin', comment: '', bounds: { left: 1, top: 2, right: 10, bottom: 12 } };
+  m.createDraftStorageAdapter(store).saveWorkspace({
+    workspaceId: 'w', context: { sessionId: 's', previewId: 'p' }, items: [pin],
+  });
+  const loaded = m.createDraftStorageAdapter(store).loadWorkspacesForSession('s');
+  assert.deepEqual(loaded[0]?.items, [pin]);
+});

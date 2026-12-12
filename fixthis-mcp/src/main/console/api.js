@@ -66,7 +66,19 @@
                 if (typeof surfaceReloadConsoleNotice === 'function') surfaceReloadConsoleNotice(err);
                 throw err;
               }
-              return response.json();
+              return readSessionBody(response);
+            }
+
+            async function readSessionBody(response) {
+              const body = await response.json();
+              const etag = response.headers?.get?.('X-FixThis-Draft-Revision');
+              if (body?.sessionId && etag) {
+                // Only the session object decoded from this exact HTTP response owns the base.
+                Object.defineProperty(body, 'draftBase', { value: {
+                  etag, instance: response.headers.get('X-FixThis-Draft-Instance'),
+                } });
+              }
+              return body;
             }
 
             async function copyTextToClipboard(text) {

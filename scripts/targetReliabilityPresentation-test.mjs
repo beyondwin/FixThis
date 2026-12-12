@@ -19,7 +19,7 @@ const reliabilityModel = loadConsoleSymbols({
 
 test('prompt readiness counts reliability warnings without blocking save', () => {
   assert.match(annotationsSource, /function reliabilityWarnings\(item\)/);
-  assert.match(annotationsSource, /const warningCount = annotations\.reduce/);
+  assert.match(annotationsSource, /const warningCount = ready\.reduce/);
   assert.match(annotationsSource, /state: missing > 0 \? 'blocked' : \(warningCount > 0 \? 'warn' : 'ready'\)/);
 });
 

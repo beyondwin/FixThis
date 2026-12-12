@@ -36,31 +36,39 @@
               return workspace;
             }
 
-            async function persistAndCollectItemIds(options = {}) {
-                const before = (state.session && Array.isArray(state.session.items)) ? state.session.items : [];
-                const beforeIds = new Set(before.map(item => item.itemId));
-                if (draftFlow()) {
-                    flushFocusedPendingComment();
-                    const writtenDraftItems = commentedDraftItems(draftItemList());
-                    if (writtenDraftItems.length === 0) {
-                        throw new Error('Add a comment to at least one annotation before sending.');
-                    }
-                    const persisted = await persistPendingFeedbackItems({
-                        onlyWrittenComments: true,
-                        keepResidualDraftActive: options.keepResidualDraftActive !== false,
-                        onResidual: options.onResidual,
-                    });
-                    if (!persisted) return null;
-                }
-                const after = (state.session && Array.isArray(state.session.items)) ? state.session.items : [];
-                const newlyPersisted = after.filter(item => !beforeIds.has(item.itemId)).map(item => item.itemId);
-                if (newlyPersisted.length === 0) {
-                    // No new items: fall back to currently-pending (already-sent or already-drafted) prompt selection.
-                    const fallback = currentPromptAnnotations().map(item => item.itemId).filter(Boolean);
-                    if (fallback.length === 0) throw new Error('Add a comment to at least one annotation before sending.');
-                    return fallback;
-                }
-                return newlyPersisted;
+            function freezePromptSelection() {
+              if (draftFlow()) flushFocusedPendingComment();
+              const workspace = currentDraftWorkspace();
+              return {
+                workspaceId: workspace?.workspaceId,
+                revision: workspace?.revision,
+                itemIds: currentPromptAnnotations().map(item => item.itemId),
+              };
+            }
+
+            function selectionStillCurrent(selection) {
+              const current = currentDraftWorkspace();
+              return current?.workspaceId === selection.workspaceId && current?.revision === selection.revision;
+            }
+
+            async function persistAndCollectItemIds(selection) {
+              if (!selectionStillCurrent(selection)) return null;
+              if (!selection.workspaceId) return selection.itemIds;
+              const saved = await persistPendingFeedbackItems({ onlyWrittenComments: true });
+              return saved?.itemIds || null;
+            }
+
+            // Keep the exact workspace through transport failure. On success only this
+            // action's pins may be removed, even if the user started another edit.
+            function finishPromptDraft(selection, keepPins) {
+              if (!selection.workspaceId || !selectionStillCurrent(selection)) return;
+              const source = currentDraftWorkspace();
+              deleteCurrentDraftWorkspaceStorage();
+              replaceDraftWorkspace(createEmptyDraftWorkspace());
+              setConsolePreview(null);
+              if (keepPins) saveResidualPinOnlyDraft(source, pinOnlyDraftItems(source.items), { keepActive: true });
+              if (!draftFlow()) toolMode.enterSelect();
+              render();
             }
 
             async function fetchHandoffPreview(sessionId, itemIds) {
@@ -118,7 +126,8 @@
                         const sessionId = draftWorkspace?.context?.sessionId || state.session?.sessionId;
                         if (!sessionId) throw new Error('Feedback session context is missing. Re-capture and try again.');
                         const context = { sessionId, generation: pollingUseCases.getState().mutationGeneration };
-                        const itemIds = await persistAndCollectItemIds();
+                        const selection = freezePromptSelection();
+                        const itemIds = await persistAndCollectItemIds(selection);
                         if (!itemIds || !handoffContextMatches(context)) return;
                         const markdown = await fetchHandoffPreview(sessionId, itemIds);
                         if (!handoffContextMatches(context)) return;
@@ -129,6 +138,8 @@
                         try {
                             await copyTextToClipboard(markdown);
                         } catch {
+                            if (!handoffContextMatches(context)) return;
+                            finishPromptDraft(selection, true);
                             const dialog = document.getElementById('manualCopy');
                             if (dialog && state.session?.sessionId === sessionId) {
                                 const body = dialog.querySelector('textarea');
@@ -145,6 +156,8 @@
                             });
                             return;
                         }
+                        if (!handoffContextMatches(context)) return;
+                        finishPromptDraft(selection, true);
                         copied = true;
                         try {
                             const updated = await markItemsHandedOff(sessionId, itemIds);
@@ -172,19 +185,40 @@
             function runtimeEvidenceHandoffSuccessMessage(runtimeEvidence) {
                 if (!runtimeEvidence) return 'Saved to MCP ✓ — agent will pick up';
                 if (runtimeEvidence.attempted === false) {
+                    if (runtimeEvidence.skippedReason === 'multiple_screens') return 'Saved to MCP ✓ — diagnostics skipped across multiple screens';
                     if (runtimeEvidence.skippedReason === 'off') return 'Saved to MCP ✓ — diagnostics Off';
                     if (runtimeEvidence.skippedReason === 'manual') return 'Saved to MCP ✓ — diagnostics Manual';
                     return 'Saved to MCP ✓ — diagnostics skipped';
                 }
                 if (runtimeEvidence.status === 'complete') return 'Saved to MCP ✓ — diagnostics complete';
                 if (runtimeEvidence.status === 'partial') return 'Saved to MCP ✓ — diagnostics partial';
-                if (runtimeEvidence.status === 'failed') return 'Saved to MCP ✓ — diagnostics failed';
+                if (runtimeEvidence.status === 'failed') return 'Feedback sent to MCP. Diagnostics failed. Open the saved note to capture again.';
                 if (runtimeEvidence.status === 'unsupported') return 'Saved to MCP ✓ — diagnostics unsupported';
                 return 'Saved to MCP ✓ — diagnostics finished';
             }
 
             function handoffContextMatches(context, sessionId = state.session?.sessionId, generation = pollingUseCases.getState().mutationGeneration) {
                 return Boolean(context && context.sessionId === sessionId && context.generation === generation);
+            }
+
+            function requestAgentHandoff(sessionId, itemIds, draftOnly = true) {
+                return requestJson('/api/agent-handoffs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-FixThis-Draft-Only': String(draftOnly) },
+                    body: JSON.stringify({ sessionId, itemIds }),
+                });
+            }
+
+            async function resaveAnnotation(sessionId, itemId) {
+                const context = { sessionId, generation: pollingUseCases.getState().mutationGeneration };
+                await runtimeEvidenceController().awaitPolicySettled(sessionId);
+                if (!handoffContextMatches(context)) return;
+                const result = await requestAgentHandoff(sessionId, [itemId], false);
+                if (!handoffContextMatches(context)) return;
+                applySavedSessionUpdate(result.session, sessionId);
+                renderInspectorRegion();
+                renderPreviewOnly();
+                showSuccess(runtimeEvidenceHandoffSuccessMessage(result.runtimeEvidence), 3000);
             }
 
             async function sendAgentPrompt() {
@@ -206,28 +240,24 @@
                             sessionId,
                             generation: pollingUseCases.getState().mutationGeneration,
                         };
+                        const selection = freezePromptSelection();
                         await runtimeEvidenceController().awaitPolicySettled(sessionId);
                         if (!handoffContextMatches(handoffContext)) return;
-                        let residual;
-                        const itemIds = await persistAndCollectItemIds({
-                            keepResidualDraftActive: false,
-                            onResidual: workspace => { residual = workspace; },
-                        });
+                        const itemIds = await persistAndCollectItemIds(selection);
                         if (!itemIds || !handoffContextMatches(handoffContext)) return;
-                        showStatus('Collecting diagnostics…', { variant: 'info' });
-                        const result = await requestJson('/api/agent-handoffs', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                sessionId,
-                                itemIds
-                            }),
-                        });
+                        const screens = new Set(state.session.items.filter(item => itemIds.includes(item.itemId)).map(item => item.screenId));
+                        if (screens.size === 1 && state.session.runtimeEvidencePolicy === 'auto_on_handoff') {
+                            showStatus('Collecting diagnostics…', { variant: 'info' });
+                        } else {
+                            showStatus('Saving to MCP…', { variant: 'info' });
+                        }
+                        const result = await requestAgentHandoff(sessionId, itemIds);
                         if (!handoffContextMatches(handoffContext)) {
                             await refreshSessionsWhenEventsDisconnected();
                             return;
                         }
-                        if (residual) createBrowserDraftPorts().storage.deleteWorkspace(sessionId, residual.workspaceId);
+                        if (!selectionStillCurrent(selection)) return;
+                        finishPromptDraft(selection, false);
                         setConsoleSession(result.session);
                         comment.value = '';
                         resetComposer();
@@ -235,6 +265,7 @@
                         await refreshSessionsWhenEventsDisconnected();
                         render();
                         successMessage = runtimeEvidenceHandoffSuccessMessage(result.runtimeEvidence);
+                        if (result.runtimeEvidence?.skippedReason === 'multiple_screens') successMessage += ' (' + screens.size + ' screens)';
                         sent = true;
                     } finally {
                         pollingUseCases.setPromptActionInFlight(false);

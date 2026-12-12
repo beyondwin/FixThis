@@ -46,7 +46,7 @@ test('draft workspace selects draft inspector and frozen canvas', () => {
   assert.equal(inspector.primaryAction, null);
   assert.equal(inspector.secondaryAction, null);
   assert.equal(canvas.mode, 'frozenDraft');
-  assert.match(canvas.lockLabel, /Session/);
+  assert.doesNotMatch(canvas.lockLabel, /session-a|preview-a/);
 });
 
 test('pending boundary selects session switch sheet', () => {

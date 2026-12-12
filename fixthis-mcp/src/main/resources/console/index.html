@@ -57,7 +57,10 @@
         </ol>
       </nav>
               <div class="studio-actions">
-                <span id="promptReadiness" class="prompt-readiness" aria-live="polite" data-testid="prompt-readiness">No annotations ready</span>
+                <button type="button" id="handoffReviewButton" aria-haspopup="dialog">
+                  <span id="promptReadiness" class="prompt-readiness" aria-live="polite" data-testid="prompt-readiness">No annotations ready</span>
+                  <span class="review-link">Review</span>
+                </button>
                 <button id="copyPromptButton" class="with-icon" type="button" disabled data-testid="copy-prompt-button">
                   <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
                   <span>Copy Prompt</span>
@@ -224,6 +227,11 @@
           <dialog id="pinGroup" aria-labelledby="pinGroupTitle">
             <h2 id="pinGroupTitle">Annotations</h2>
             <section></section><form method="dialog"><button>Cancel</button></form>
+          </dialog>
+          <dialog id="handoffReview" aria-labelledby="reviewTitle">
+            <h2 id="reviewTitle">Handoff preview</h2>
+            <section id="reviewScope"></section>
+            <form method="dialog"><button autofocus>Close preview</button></form>
           </dialog>
           <dialog id="manualCopy" aria-labelledby="copyTitle">
             <h2 id="copyTitle">Copy failed</h2>

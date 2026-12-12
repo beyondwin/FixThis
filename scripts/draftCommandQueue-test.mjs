@@ -89,3 +89,18 @@ test('in-flight save cannot clear workspace after reducer edit increments revisi
   assert.equal(workspace.revision, 3);
   assert.equal(workspace.items[0].comment, 'newer edit');
 });
+
+test('late A cannot replace B even with identical workspace and edit revisions', async () => {
+  let sessionId = 'A';
+  const workspace = { workspaceId: 'id', revision: 3, items: ['B'], context: { draftBase: { etag: '"7"' } } };
+  const queue = m.createDraftCommandQueue({
+    getWorkspace: () => workspace,
+    getSessionId: () => sessionId,
+    setWorkspace: () => assert.fail('late response applied'),
+  });
+  const result = await queue.enqueue({ sessionId, workspaceId: 'id', expectedRevision: 3 }, async () => {
+    sessionId = 'B';
+    return { workspace: { revision: 4, items: ['A'], context: { draftBase: { etag: '"8"' } } } };
+  });
+  assert.equal(result.reason, 'stale_after');
+});

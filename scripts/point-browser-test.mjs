@@ -270,3 +270,108 @@ test('a background bridge started by package replacement offers Open app before 
   await page.waitForFunction(()=>FixThisConsoleDebug.getState().connection.current?.availability?.appForeground===true);
   assert.equal(await action.getAttribute('data-connection-action'),'CAPTURE');
 });
+
+for (const action of ['copy', 'send']) {
+  for (const scenario of ['partial retry', 'full retry', 'concurrent addition']) {
+    test(action + ' uses only ordered workspace keys on ' + scenario, async t => {
+      const { page, add, fixture } = await open(t);
+      await add('A');
+      if (scenario === 'partial retry') await add('B');
+      const workspace = await page.evaluate(() => FixThisConsoleDebug.getDraftWorkspace());
+      const [a, b] = workspace.items.map(item => ({
+        itemId: item.comment, comment: item.comment, clientWorkspaceId: workspace.workspaceId,
+        clientDraftItemId: item.draftItemId, screenId: 'screen-1', delivery: 'draft', status: 'open',
+      }));
+      const c = { ...a, itemId: 'C', clientWorkspaceId: 'another' };
+      const session = fixture.currentSession();
+      session.items = scenario === 'partial retry' ? [a] : scenario === 'full retry' ? [a, c] : [];
+      fixture.emitSessionUpdated();
+      await page.waitForFunction(n => FixThisConsoleDebug.getState().session.items.length === n, session.items.length);
+      const result = { ...session, items: b ? [b, a] : [c, a] };
+      await page.route('**/api/items/batch', route => route.fulfill({ json: result, headers: { ETag: '"1"' } }));
+      await page.route('**/handoff-preview', route => route.fulfill({ body: 'preview' }));
+      await page.route('**/mark-handed-off', route => route.fulfill({ json: result }));
+      await page.route('**/api/agent-handoffs', route => route.fulfill({ json: { session: result } }));
+      const calls = [];
+      page.on('request', req => {
+        if (/handoff-preview|mark-handed-off|agent-handoffs/.test(req.url())) calls.push(req.postDataJSON().itemIds);
+      });
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }));
+      const copied = action === 'copy';
+      const done = page.waitForResponse(copied ? '**/mark-handed-off' : '**/api/agent-handoffs');
+      await page.click(copied ? '#copyPromptButton' : '#sendAgentButton');
+      await done;
+      const expected = b ? ['A', 'B'] : ['A'];
+      assert.deepEqual(calls, copied ? [expected, expected] : [expected]);
+    });
+  }
+}
+
+test('preview summarizes only written pins with no mutation and restores focus', async t => {
+  const { page, add, fixture } = await open(t);
+  await add('A');
+  await add('');
+  assert.match(await page.innerText('#promptReadiness'), /1 note.*1 screen.*1 pin.*Manual/s);
+  assert.doesNotMatch(await page.innerText('#draftLockBar'), /session-1|preview-1/);
+  const before = fixture.getRequestLog().filter(r => r.method === 'POST').length;
+  for (const width of [1440, 390]) {
+    for (const colorScheme of ['dark', 'light']) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ colorScheme });
+      if (await page.locator('body[data-notes-open]').count()) await page.keyboard.press('Escape');
+      await page.focus('#handoffReviewButton');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#handoffReview[open]');
+      const text = await page.innerText('#handoffReview');
+      assert.match(text, /Copy Prompt.*no automatic diagnostics/i);
+      assert.match(text, /before saving|unsaved/i);
+      assert.match(text, /preview-1/);
+      assert.ok(await page.locator('#handoffReview').evaluate(el => el.scrollWidth <= el.clientWidth));
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#handoffReview', { state:'hidden' });
+      assert.ok(await page.locator('#handoffReviewButton').evaluate(el => document.activeElement === el));
+    }
+  }
+  assert.equal(fixture.getRequestLog().filter(r => r.method === 'POST').length, before);
+});
+
+test('matching screen titles remain distinct and Auto explains multi-screen skip before sending', async t => {
+  const fixture = await startFakeBridge({scenario:'happy-path'});
+  t.after(() => fixture.close());
+  const session = fixture.currentSession();
+  session.runtimeEvidencePolicy = 'auto_on_handoff';
+  const ids = ['aaaaaa-111111', 'aaaaaa-222222'];
+  ids.forEach((screenId, i) => fixture.seedAnnotation({ screenId, itemId:'note-'+i }));
+  for (const screen of session.screens) {
+    screen.capturedAtEpochMillis = 1000;
+    screen.displayName = 'Projects'.repeat(45);
+    screen.screenshot = { desktopFullPath: '/tmp/synthetic.png' };
+  }
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport:{width:390,height:844}, colorScheme:'dark' });
+  page.setDefaultTimeout(5000);
+  await page.goto(fixture.url);
+  await page.waitForFunction(() => window.FixThisConsoleDebug?.getState().session?.items.length === 2);
+  await page.click('#handoffReviewButton');
+  const text = await page.innerText('#handoffReview');
+  assert.match(text, /2 notes.*2 screens/s);
+  assert.match(text, /2 screenshot/);
+  assert.match(text, /skipped.*multiple screens/i);
+  assert.match(text, /unknown/i);
+  for (const id of ids) assert.match(text, new RegExp(id));
+  const headers = await page.locator('.ann-screen-header').allTextContents();
+  for (const id of ids) assert.ok(headers.some(header => header.includes(id.slice(-6))));
+  assert.ok(await page.locator('#handoffReview').evaluate(el => el.scrollWidth <= el.clientWidth));
+});
+
+test('another tab closing the session leaves the local edit recoverable', async t => {
+  const {page,fixture,add} = await open(t);
+  await add('unsaved edit in another tab');
+  const hasEdit = () => Object.values(localStorage).some(value => value.includes('unsaved edit in another tab'));
+  await page.waitForFunction(hasEdit);
+  fixture.currentSession().status = 'closed';
+  fixture.emitSessionUpdated();
+  await page.waitForFunction(() => !FixThisConsoleDebug.getState().session);
+  assert.equal(await page.evaluate(hasEdit), true);
+});

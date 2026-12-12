@@ -40,7 +40,7 @@
               }
               on('snapshot', (data) => {
                 const previousDisplayedSessionId = displayedSessionId();
-                if ('session' in data) {
+                if ('session' in data && (!draftFlow() || data.session?.sessionId === previousDisplayedSessionId)) {
                   if (!data.session && previousDisplayedSessionId) clearDisplayedSessionState();
                   else applySessionFromServer(data.session || null);
                 }

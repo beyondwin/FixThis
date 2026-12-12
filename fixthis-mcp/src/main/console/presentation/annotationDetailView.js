@@ -522,18 +522,7 @@
                   if (button.disabled || editSessionId !== state.session?.sessionId) return;
                   button.disabled = true;
                   try {
-                    await runtimeEvidenceController().awaitPolicySettled(editSessionId);
-                    if (editSessionId !== state.session?.sessionId) return;
-                    const result = await requestJson('/api/agent-handoffs', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ sessionId: editSessionId, itemIds: [item.itemId] }),
-                    });
-                    if (editSessionId !== state.session?.sessionId) return;
-                    setConsoleSession(result.session);
-                    renderInspectorRegion();
-                    renderPreviewOnly();
-                    showSuccess('Re-saved to MCP ✓', 2000);
+                    await resaveAnnotation(editSessionId, item.itemId);
                   } catch (error) {
                     showError(error);
                   } finally {

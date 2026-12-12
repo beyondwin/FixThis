@@ -50,7 +50,9 @@ test('random draft workflow never crosses captured session context', async () =>
     feedbackApi: {
       saveDraftWorkspace: async (request) => {
         savedRequests.push(request);
-        return { sessionId: request.sessionId, items: request.items.map((_, index) => ({ itemId: `item-${index + 1}` })) };
+        return { sessionId: request.sessionId, items: request.items.map((item, index) => ({
+          itemId: `item-${index + 1}`, clientWorkspaceId: request.workspaceId, clientDraftItemId: item.draftItemId,
+        })) };
       },
     },
   });

@@ -32,7 +32,7 @@
             function renderCanonicalDraftLockModel(model) {
               renderDraftLockBar(model?.visible ? {
                 mode: 'frozenDraft',
-                lockLabel: 'Locked: Session ' + model.sessionId + ' · Preview ' + model.previewId,
+                screen: draftFlow()?.screen,
               } : { mode: 'livePreview' });
             }
 

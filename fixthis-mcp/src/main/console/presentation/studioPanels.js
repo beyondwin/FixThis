@@ -106,6 +106,11 @@ function initStudioPanels() {
   on(window,'resize',resize);
   on(compact,'change',resize);
   on(narrow,'change',resize);
+  on(byId('handoffReviewButton'), 'click', () => {
+    byId('reviewScope').textContent = handoffReviewText();
+    byId('handoffReview').showModal();
+  });
+  on(byId('handoffReview'), 'close', () => byId('handoffReviewButton').focus());
   on(byId('manualCopy'),'close',() => { byId('copyBody').value = ''; });
   on(notes, 'click', event => {
     if (event.target.closest('[data-start-annotating]')) close();

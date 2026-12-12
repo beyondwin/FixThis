@@ -57,7 +57,7 @@ test('preview and screen URLs include explicit sessionId query', () => {
 
 test('agent handoff includes sessionId in request body', () => {
   assert.match(promptSource, /const sessionId = draftWorkspace\?\.context\?\.sessionId \|\| state\.session\?\.sessionId;/);
-  assert.match(promptSource, /sessionId,\s*\n\s*itemIds/);
+  assert.match(promptSource, /body: JSON.stringify\(\{ sessionId, itemIds \}\)/);
 });
 
 test('session summary updates rebuild the history list instead of only toggling active rows', () => {

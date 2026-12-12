@@ -104,11 +104,9 @@
 	                statusSurfaceRegistry.hide('draftLockBar');
 	                return;
 	              }
-	              const label = canvasModel?.lockLabel || (
-	                'Locked: Session ' + (draftFlow()?.context?.sessionId || state.session?.sessionId || 'current') +
-	                ' · Preview ' + (draftFlow()?.previewId || draftFlow()?.context?.previewId || 'frozen')
-	              );
-	              statusSurfaceRegistry.show('draftLockBar', {
+	              const screen = canvasModel?.screen || draftFlow()?.screen;
+                  const label = 'Locked · ' + screenCaption(screen);
+                  statusSurfaceRegistry.show('draftLockBar', {
 	                surfaceClass: 'inline',
 	                priority: 3,
 	                element: root,
@@ -231,3 +229,15 @@
               updateComposerState();
               renderWorkflowProgress();
             }
+
+function screenCaption(screen, screens = state.session?.screens || []) {
+  const caption = value => {
+    const name = value?.displayName || value?.activityName || 'Screen';
+    const time = value?.capturedAtEpochMillis;
+    return (name.length > 48 ? name.slice(0, 47) + '…' : name) +
+      (time ? ' · ' + new Date(time).toLocaleTimeString([], { hour12: false }) : '');
+  };
+  const label = caption(screen);
+  const duplicate = screens.some(other => other.screenId !== screen?.screenId && caption(other) === label);
+  return duplicate ? label + ' · ' + String(screen?.screenId || '').slice(-6) : label;
+}

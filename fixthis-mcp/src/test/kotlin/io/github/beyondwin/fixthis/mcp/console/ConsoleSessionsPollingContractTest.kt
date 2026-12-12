@@ -60,15 +60,15 @@ class ConsoleSessionsPollingContractTest {
             "Prompt actions must not reject residual pin-only items when at least one draft item has a written comment",
         )
         assertTrue(
-            persistAndCollect.contains("const writtenDraftItems = commentedDraftItems(draftItemList());"),
-            "Prompt actions must compute the written subset before persistence",
+            persistAndCollect.contains("selectionStillCurrent(selection)") && html.contains("requestedDraftItemIds(request, session)"),
+            "Prompt actions must preserve selection identity across persistence",
         )
         assertTrue(
             persistAndCollect.contains("onlyWrittenComments: true"),
             "Prompt actions must persist only written comments so residual pin-only items stay on the recovery path",
         )
         assertTrue(
-            persistAndCollect.contains("keepResidualDraftActive: options.keepResidualDraftActive !== false"),
+            html.contains("finishPromptDraft(selection, true)") && html.contains("finishPromptDraft(selection, false)"),
             "Copy Prompt keeps residual drafts active while Save to MCP can discard them intentionally",
         )
     }

@@ -152,7 +152,9 @@ test('persistDraftWorkspace can retry stale draft save with overwrite resolver',
             etag: '"1"',
           };
         }
-        return { sessionId: 'session-a', items: [{ itemId: 'item-1' }] };
+        return { sessionId: 'session-a', items: [{
+          itemId: 'item-1', clientWorkspaceId: _request.workspaceId, clientDraftItemId: _request.items[0].draftItemId,
+        }] };
       },
     },
     staleDraftConflict: {
@@ -307,7 +309,9 @@ test('resolveLifecycleBoundary save persists written items without sending blank
         if (request.items.some((item) => !String(item.comment || '').trim())) {
           throw new Error('server rejected blank comments');
         }
-        return { sessionId: 'session-a', items: [{ itemId: 'item-1' }] };
+        return { sessionId: 'session-a', items: [{
+          itemId: 'item-1', clientWorkspaceId: request.workspaceId, clientDraftItemId: request.items[0].draftItemId,
+        }] };
       },
     },
     storage: {
@@ -357,4 +361,110 @@ test('resolveLifecycleBoundary keep stores active draft and clears active worksp
   assert.equal(result.outcome, 'continue');
   assert.equal(result.nextWorkspace.lifecycle, 'empty');
   assert.equal(saved[0].workspaceId, 'ws-a');
+});
+
+function retryWorkspace(keys, draftBase) {
+  return {
+    workspaceId: 'ws', revision: 1, lifecycle: 'editing',
+    context: { sessionId: 'session-a', previewId: 'preview-a', draftBase },
+    items: keys.map(draftItemId => ({
+      draftItemId, targetType: 'area', bounds: { left: 1, top: 1, right: 2, bottom: 2 }, comment: 'fix',
+    })),
+  };
+}
+
+const savedItem = key => ({ itemId: key, clientWorkspaceId: 'ws', clientDraftItemId: key });
+
+test('two saves carry the successful base into a fresh port without using local edit revision', async () => {
+  const attempts = [];
+  const ports = () => m.createFakeDraftPorts({ feedbackApi: {
+    saveDraftWorkspace: async (_, init) => {
+      attempts.push(init);
+      return { session: { sessionId: 'session-a', items: [savedItem('A')] }, etag: '"1"', instance: 'one' };
+    },
+  } });
+  const result = await m.persistDraftWorkspace(retryWorkspace(['A']), ports());
+  await m.persistDraftWorkspace(retryWorkspace(['A'], result.draftBase), ports());
+  assert.equal(attempts[1].ifMatch, '"1"');
+  assert.equal(attempts[1].instance, 'one');
+});
+
+for (const [requested, response] of [[['A', 'B'], ['B', 'A']], [['A'], ['A', 'C']], [['A'], ['C', 'A']]]) {
+  test('draft IDs follow request order ' + requested + ' from ' + response, async () => {
+    const ports = m.createFakeDraftPorts({ feedbackApi: {
+      saveDraftWorkspace: async () => ({ sessionId: 'session-a', items: response.map(savedItem) }),
+    } });
+    const result = await m.persistDraftWorkspace(retryWorkspace(requested), ports, { onlyWrittenComments: true });
+    assert.deepEqual(result.itemIds, requested);
+  });
+}
+
+test('missing, foreign and duplicate keys stop delivery and retain recovery', async () => {
+  for (const items of [[], [{ ...savedItem('A'), clientWorkspaceId: 'other' }], [savedItem('A'), savedItem('A')]]) {
+    let deleted = false;
+    const ports = m.createFakeDraftPorts({
+      feedbackApi: { saveDraftWorkspace: async () => ({ sessionId: 'session-a', items }) },
+      storage: { deleteWorkspace: () => { deleted = true; } },
+    });
+    await assert.rejects(m.persistDraftWorkspace(retryWorkspace(['A']), ports, { onlyWrittenComments: true }), /draft/i);
+    assert.equal(deleted, false);
+  }
+});
+
+test('boundary cancellation preserves pins, adopting server synchronizes the next save base', async () => {
+  const base = { etag: '"5"', instance: 'new' };
+  const server = { sessionId: 'session-a', items: [savedItem('C')] };
+  for (const action of ['cancel', 'useServer']) {
+    const activeWorkspace = retryWorkspace(['A', 'pin'], { etag: '"5"', instance: 'old' });
+    activeWorkspace.items[1].comment = '';
+    const ports = m.createFakeDraftPorts({
+      boundaryPrompt: { choose: async () => 'save' },
+      staleDraftConflict: { resolve: async () => ({ action }) },
+      feedbackApi: { saveDraftWorkspace: async () => ({ ...base, staleDraft: { serverDraft: server } }) },
+    });
+    const result = await m.resolveLifecycleBoundary({ action: 'new-session', activeWorkspace, ports });
+    if (action === 'cancel') {
+      assert.equal(result.outcome, 'cancel');
+      assert.deepEqual(result.nextWorkspace.items, activeWorkspace.items);
+      assert.equal(result.nextWorkspace.context.draftBase.instance, 'old');
+    } else {
+      assert.equal(result.savedSession, server);
+      assert.deepEqual(result.draftBase, base);
+      assert.equal(result.nextWorkspace.lifecycle, 'empty');
+      ports.feedbackApi.saveDraftWorkspace = async (_, init) => {
+        assert.deepEqual(init, { ifMatch: '"5"', instance: 'new' });
+        return { session: server, ...base };
+      };
+      await m.persistDraftWorkspace(retryWorkspace(['C'], result.draftBase), ports);
+    }
+  }
+});
+
+test('a retry never delivers a stale comment or an already sent key', async () => {
+  for (const fields of [{ comment: 'previous text' }, { comment: 'fix', delivery: 'sent' }]) {
+    const ports = m.createFakeDraftPorts({
+      feedbackApi: { saveDraftWorkspace: async () => ({
+        sessionId: 'session-a', items: [{ ...savedItem('A'), ...fields }],
+      }) },
+      storage: { deleteWorkspace: () => assert.fail('lost pending edits') },
+    });
+    await assert.rejects(m.persistDraftWorkspace(retryWorkspace(['A']), ports, { onlyWrittenComments: true }), /saved note|already sent/i);
+  }
+});
+
+test('save and switch keeps the recovery copy when a deduplicated note has older text', async () => {
+  let deleted = false;
+  const activeWorkspace = retryWorkspace(['A']);
+  const ports = m.createFakeDraftPorts({
+    boundaryPrompt: { choose: async () => 'save' },
+    feedbackApi: { saveDraftWorkspace: async () => ({
+      sessionId: 'session-a', items: [{ ...savedItem('A'), comment: 'old' }],
+    }) },
+    storage: { deleteWorkspace: () => { deleted = true; } },
+  });
+  await assert.rejects(m.resolveLifecycleBoundary({
+    action: 'open-session', targetSessionId: 'other', activeWorkspace, ports,
+  }), /saved note/i);
+  assert.equal(deleted, false);
+  assert.equal(activeWorkspace.items[0].comment, 'fix');
 });

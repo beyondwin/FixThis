@@ -101,12 +101,15 @@ function createDraftApiAdapter({ fetchImpl = fetch, consoleToken = null } = {}) 
 
   async function requestJson(path, body, init = {}) {
     const headers = createDraftApiHeaders(consoleToken);
+    if (init.instance) headers.set('X-FixThis-Draft-Instance', init.instance);
     if (init.ifMatch) headers.set('If-Match', init.ifMatch);
     const response = await fetchImpl(path, {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
     });
+    const instance = response.headers?.get?.('X-FixThis-Draft-Instance') || null;
+    const etag = response.headers?.get?.('ETag') || null;
     if (!response.ok) {
       if (response.status === 409) {
         const conflict = await response.json().catch(() => ({}));
@@ -114,12 +117,13 @@ function createDraftApiAdapter({ fetchImpl = fetch, consoleToken = null } = {}) 
       }
       if (response.status === 412) {
         const staleDraft = await response.json().catch(() => ({}));
-        return { staleDraft, etag: response.headers?.get?.('ETag') || null };
+        return { staleDraft, etag, instance };
       }
       const errorBody = await readErrorBody(response);
       throw createDraftApiError({ ...errorBody, status: response.status });
     }
-    return await response.json();
+    const session = await response.json();
+    return path === '/api/items/batch' ? { session, etag, instance } : session;
   }
 
   return {

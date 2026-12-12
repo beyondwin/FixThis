@@ -238,13 +238,13 @@ class ConsoleAssetContractTest {
             Regex(
                 "async function openSession\\(sessionId\\)[\\s\\S]*" +
                     "resetComposer\\(true, false\\);" +
-                    "[\\s\\S]*/api/session/open",
+                    "[\\s\\S]*await openStudioSession",
             ).containsMatchIn(html),
         )
         assertTrue(
             Regex(
                 "async function newSession\\(\\)[\\s\\S]*resetComposer\\(\\);" +
-                    "[\\s\\S]*/api/session/open",
+                    "[\\s\\S]*await openStudioSession",
             ).containsMatchIn(html),
         )
         assertTrue(
@@ -387,10 +387,10 @@ class ConsoleAssetContractTest {
         // card kept showing the old "1 open" badge after the panel had emptied. Both code
         // paths must refresh summaries when SSE is unavailable so the summary cache is
         // rehydrated without adding redundant pull refreshes while events are healthy.
-        val deleteCount = Regex("refreshSessionsWhenEventsDisconnected\\(\\)").findAll(deleteSavedEvidenceItem).count()
+        assertTrue(deleteSavedEvidenceItem.contains("applySavedSessionUpdate(updatedSession, sessionId)"))
+        assertFalse(deleteSavedEvidenceItem.contains("refreshSessionsWhenEventsDisconnected"))
         val applyCount = Regex("refreshSessionsWhenEventsDisconnected\\(\\)").findAll(applySavedSessionUpdate).count()
-        assertEquals(2, deleteCount, "deleteSavedEvidenceItem should use the SSE-aware refresh in both branches")
-        assertEquals(2, applyCount, "applySavedSessionUpdate should use the SSE-aware refresh in both branches")
+        assertEquals(1, applyCount, "edits and deletes share one SSE-aware refresh")
     }
 
     @Test
@@ -710,8 +710,7 @@ class ConsoleAssetContractTest {
 
         assertTrue(
             Regex(
-                "setConsoleSession\\(await withMutationLock\\(\\(\\) => requestJson\\('/api/session/open',[\\s\\S]*" +
-                    "\\)\\)\\);\\s+" +
+                "await openStudioSession\\(\\{ sessionId \\}\\);\\s+" +
                     "renderCurrentSessionList\\(\\);\\s+" +
                     "renderInspectorRegion\\(\\);\\s+" +
                     "await refresh\\(\\);",
@@ -828,8 +827,8 @@ class ConsoleAssetContractTest {
         assertTrue(ensureSessionForAnnotating.contains("if (hasActiveHistorySessionForAnnotating()) return;"))
         assertTrue(hasActiveHistorySessionForAnnotating.contains("state.session.status !== 'closed'"))
         assertTrue(hasActiveHistorySessionForAnnotating.contains("(state.sessionSummaries || []).some"))
-        assertTrue(ensureSessionForAnnotating.contains("/api/session/open"))
-        assertTrue(ensureSessionForAnnotating.contains("body: JSON.stringify({ newSession: true })"))
+        assertTrue(javascriptFunctionBody(html, "openStudioSession").contains("/api/session/open"))
+        assertTrue(ensureSessionForAnnotating.contains("await openStudioSession({ newSession: true })"))
         assertTrue(ensureSessionForAnnotating.contains("await refreshSessions();"))
         assertTrue(enterAnnotateMode.contains("await ensureSessionForAnnotating();"))
         assertTrue(enterAnnotateMode.contains("toolMode.enterAnnotate();"))

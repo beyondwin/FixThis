@@ -80,8 +80,8 @@
             function savedScreenHeaderHtml(item, ordinalByScreenId, isFirst) {
               const screen = (state.session?.screens || []).find(s => s.screenId === item.screenId);
               const ordinal = ordinalByScreenId.get(item.screenId) || ordinalByScreenId.size + 1;
-              const time = screen?.capturedAtEpochMillis ? formatTime(screen.capturedAtEpochMillis) : '-';
+              const caption = screenCaption(screen);
               return '<div class="ann-screen-header' + (isFirst ? ' first' : '') + '">' +
-                escapeHtml('Screen ' + ordinal + ' · ' + time) +
+                escapeHtml(ordinal + ' · ' + caption) +
               '</div>';
             }

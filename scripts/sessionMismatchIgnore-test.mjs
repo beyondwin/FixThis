@@ -173,7 +173,8 @@ test('session polling cannot keep a deleted displayed session alive', () => {
     'utf8',
   );
   assert.match(pollingSource, /const activeDisplayedSessionId = displayedSessionId\(\);/);
-  assert.match(pollingSource, /const fresh = await sessResp\.json\(\);/);
+  assert.match(pollingSource, /const fresh = await readSessionBody\(sessResp\);/);
+  assert.match(pollingSource, /activeDisplayedSessionId !== displayedSessionId\(\)/);
   assert.match(pollingSource, /fresh && fresh\.sessionId === activeDisplayedSessionId && !isClosedSession\(fresh\)/);
   assert.match(pollingSource, /clearDisplayedSessionState\(\);/);
 });

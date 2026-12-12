@@ -117,6 +117,12 @@ h1 { font:820 1.571rem/1 DM; letter-spacing:-.04em }
 .prompt-readiness:is([data-state=ready],[data-state=sent]) { color:var(--linked) }
 .prompt-readiness:is([data-state=warn],[data-state=blocked]) { color:var(--ochre) }
 .studio-actions button { justify-content:center; min-width:9.8em }
+#handoffReviewButton { display:flex; align-items:center; background:transparent; border-color:transparent; padding:4px 6px; gap:6px }
+#handoffReviewButton:hover { border-color:var(--hair) }
+#handoffReviewButton .prompt-readiness { max-width:28ch; line-height:1.4 }
+.review-link { font-size:.929rem; text-decoration:underline; text-underline-offset:3px }
+#reviewScope { white-space:pre-line; overflow-wrap:anywhere; line-height:1.55 }
+.ann-screen-header { overflow-wrap:anywhere }
 .studio-body {
   flex:1; min-height:500px; display:grid; grid-template-rows:minmax(0,1fr);
   grid-template-columns:clamp(238px,19vw,306px) minmax(0,1fr) clamp(342px,26vw,410px);
