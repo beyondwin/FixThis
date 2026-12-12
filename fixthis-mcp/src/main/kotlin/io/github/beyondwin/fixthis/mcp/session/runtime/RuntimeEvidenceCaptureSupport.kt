@@ -57,12 +57,11 @@ internal class RuntimeEvidenceCollector(
     }
 
     suspend fun capabilitiesOrEmpty(
-        packageName: String,
-        deviceSerial: String,
+        context: CliRuntimeEvidenceContext,
         budget: RuntimeEvidenceDeadline,
     ): CliRuntimeEvidenceCapabilities = try {
         withTimeoutOrNull(budget.remainingMillis().coerceAtLeast(1L)) {
-            runInterruptible(Dispatchers.IO) { bridge.capabilitiesForDevice(packageName, deviceSerial) }
+            runInterruptible(Dispatchers.IO) { bridge.capabilitiesForCapture(context) }
         } ?: CliRuntimeEvidenceCapabilities(false, emptySet())
     } catch (cancelled: CancellationException) {
         throw cancelled

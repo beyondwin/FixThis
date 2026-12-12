@@ -5,6 +5,7 @@ import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceCapabilities
 import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceContext
 import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceKind
 import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceResult
+import io.github.beyondwin.fixthis.cli.runtime.capabilities
 import io.github.beyondwin.fixthis.cli.runtime.collectRuntimeEvidence
 import io.github.beyondwin.fixthis.cli.runtime.runtimeEvidenceCapabilities
 import io.github.beyondwin.fixthis.cli.runtime.runtimeEvidenceContext
@@ -21,6 +22,8 @@ interface RuntimeEvidenceBridge {
         kind: CliRuntimeEvidenceKind,
         screenCapturedAtEpochMillis: Long,
     ): CliRuntimeEvidenceResult
+
+    fun capabilitiesForCapture(context: CliRuntimeEvidenceContext): CliRuntimeEvidenceCapabilities = capabilitiesForDevice(context.packageName, context.deviceSerial)
 
     fun capabilitiesForDevice(
         packageName: String,
@@ -45,6 +48,8 @@ internal class CliRuntimeEvidenceBridge(
     private val client: BridgeClient,
 ) : RuntimeEvidenceBridge {
     override fun capabilities(packageName: String): CliRuntimeEvidenceCapabilities = client.runtimeEvidenceCapabilities(packageName)
+
+    override fun capabilitiesForCapture(context: CliRuntimeEvidenceContext): CliRuntimeEvidenceCapabilities = context.capabilities()
 
     override fun capabilitiesForDevice(packageName: String, deviceSerial: String): CliRuntimeEvidenceCapabilities = client.runtimeEvidenceCapabilities(packageName, deviceSerial)
 

@@ -27,14 +27,8 @@ fun BridgeClient.runtimeEvidenceContext(
     deviceSerial: String? = null,
 ): CliRuntimeEvidenceContext {
     val scope = runtimeEvidenceScope(deviceSerial)
-    val adbContext = AndroidRuntimeEvidenceCollector(scope.adb, scope.deviceSerial()).context(packageName)
-    val (status, snapshot) = runtimeEvidenceBridgeContext(scope, packageName)
-    return adbContext.copy(
-        installEpochMillis = status.stringValue("installEpochMillis")?.toLongOrNull() ?: adbContext.installEpochMillis,
-        currentActivity = status.stringValue("activity") ?: snapshot.stringValue("activity"),
-        bridgeProtocolVersion = status.stringValue("bridgeProtocolVersion"),
-        currentScreenFingerprint = snapshot.stringValue("fingerprint"),
-    )
+    RuntimeEvidenceCommandPlanner.validatePackageName(packageName)
+    return runtimeEvidenceBridgeContext(scope, packageName)
 }
 
 fun BridgeClient.collectRuntimeEvidence(
@@ -61,19 +55,28 @@ private fun BridgeClient.runtimeEvidenceScope(deviceSerial: String?): BridgeRequ
 private fun BridgeClient.runtimeEvidenceBridgeContext(
     scope: BridgeRequestScope,
     packageName: String,
-): Pair<JsonObject?, JsonObject?> {
+): CliRuntimeEvidenceContext {
     val executor = Executors.newFixedThreadPool(2) { task ->
         thread(start = false, isDaemon = true, name = "fixthis-runtime-evidence-bridge", block = task::run)
     }
     return try {
-        val status = executor.submit<JsonObject?> {
+        val statusRequest = executor.submit<JsonObject?> {
             runtimeEvidenceRequest(scope, packageName, "status")
         }
-        val snapshot = executor.submit<JsonObject?> {
+        val snapshotRequest = executor.submit<JsonObject?> {
             runtimeEvidenceRequest(scope, packageName, "captureScreenSnapshot")
         }
         val deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(RUNTIME_EVIDENCE_ENRICHMENT_DEADLINE_MILLIS)
-        status.getBefore(deadlineNanos) to snapshot.getBefore(deadlineNanos)
+        // The bridge and ADB reads are independent and share this capture's device scope.
+        val adbContext = AndroidRuntimeEvidenceCollector(scope.adb, scope.deviceSerial()).context(packageName)
+        val status = statusRequest.getBefore(deadlineNanos)
+        val snapshot = snapshotRequest.getBefore(deadlineNanos)
+        adbContext.copy(
+            installEpochMillis = status.stringValue("installEpochMillis")?.toLongOrNull() ?: adbContext.installEpochMillis,
+            currentActivity = status.stringValue("activity") ?: snapshot.stringValue("activity"),
+            bridgeProtocolVersion = status.stringValue("bridgeProtocolVersion"),
+            currentScreenFingerprint = snapshot.stringValue("fingerprint"),
+        )
     } finally {
         executor.shutdownNow()
     }
@@ -94,14 +97,14 @@ private fun BridgeClient.runtimeEvidenceRequest(
     }
 }.getOrNull()
 
-private fun <T> Future<T>.getBefore(deadlineNanos: Long): T? {
-    val remainingNanos = deadlineNanos - System.nanoTime()
-    if (remainingNanos <= 0) {
-        cancel(true)
-        return null
-    }
+internal fun <T> Future<T>.getBefore(deadlineNanos: Long): T? {
+    // ADB may have consumed the budget while this request was already complete.
+    val remainingNanos = (deadlineNanos - System.nanoTime()).coerceAtLeast(0L)
     return runCatching { get(remainingNanos, TimeUnit.NANOSECONDS) }
-        .onFailure { cancel(true) }
+        .onFailure { failure ->
+            cancel(true)
+            if (failure is InterruptedException) throw failure
+        }
         .getOrNull()
 }
 

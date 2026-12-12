@@ -175,8 +175,11 @@ collector. `type`: `logcat_window`, `frame_summary`, `memory_summary`,
 `fixthis_collect_runtime_evidence` — host ADB collection. Presets: `baseline`,
 `logs`, `memory`, `performance`. Returns metadata only (`attempted`,
 `captureId`, `status`, `attachmentIds`, `linkedItemIds`, `artifactDirectory`,
-`warnings`, `failureReason`, `skippedReason`). 2,500 ms deadline. Not a Bridge
-`1.3` change.
+`warnings`, `failureReason`, `skippedReason`). The 2,500 ms deadline includes
+the start and end context checks on the same device. Each baseline collector
+checks the package and PID. The host derives available collectors from the
+starting context and reads installation metadata at the context boundaries.
+The Bridge `1.3` wire format is unchanged.
 
 ### Optional SourceCandidate fields
 

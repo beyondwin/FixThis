@@ -42,3 +42,12 @@ data class CliRuntimeEvidenceCapabilities(
     val traceAvailable: Boolean = false,
     val limits: CliRuntimeEvidenceLimits = CliRuntimeEvidenceLimits(),
 )
+
+fun CliRuntimeEvidenceContext.capabilities(limits: CliRuntimeEvidenceLimits = CliRuntimeEvidenceLimits()): CliRuntimeEvidenceCapabilities {
+    val supported = when {
+        !packageAvailable -> emptySet()
+        pid == null -> setOf(CliRuntimeEvidenceKind.CONTEXT, CliRuntimeEvidenceKind.LOGCAT_WINDOW)
+        else -> CliRuntimeEvidenceKind.entries.toSet()
+    }
+    return CliRuntimeEvidenceCapabilities(baselineAvailable = packageAvailable, supportedCollectors = supported, limits = limits)
+}

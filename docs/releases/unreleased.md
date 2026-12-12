@@ -15,6 +15,11 @@ the [v1.5.0 notes](v1.5.0.md) for the published version.
 - **Debug builds.** Reinstalling refreshes source hints. Generation rejects
   indexes above 4 MiB and doctor reports index availability. Turning off
   screenshots prevents image capture while keeping semantics redacted.
+- **Connected checks.** The Android proof restores existing display
+  overrides and verifies log redaction on devices without `log -b`.
+  The CLI and MCP bridge honor `ANDROID_SERIAL` when several devices are connected.
+  Runtime evidence collection reduces repeated ADB queries on wireless devices
+  while retaining its 2,500 ms deadline.
 
 - **Point in Studio.** The device preview sits between History and
   Annotations. Each numbered pin opens its note. When several pins overlap,

@@ -11,19 +11,7 @@ class AndroidRuntimeEvidenceCollector(
     private val clock: () -> Long = System::currentTimeMillis,
     private val zoneId: ZoneId = ZoneId.systemDefault(),
 ) {
-    fun capabilities(packageName: String): CliRuntimeEvidenceCapabilities {
-        val context = collectContext(packageName).context
-        val supported = when {
-            !context.packageAvailable -> emptySet()
-            context.pid == null -> setOf(CliRuntimeEvidenceKind.CONTEXT, CliRuntimeEvidenceKind.LOGCAT_WINDOW)
-            else -> CliRuntimeEvidenceKind.entries.toSet()
-        }
-        return CliRuntimeEvidenceCapabilities(
-            baselineAvailable = context.packageAvailable,
-            supportedCollectors = supported,
-            limits = limits,
-        )
-    }
+    fun capabilities(packageName: String): CliRuntimeEvidenceCapabilities = collectContext(packageName, includeInstall = false).context.capabilities(limits)
 
     fun context(packageName: String): CliRuntimeEvidenceContext = collectContext(packageName).context
 
@@ -33,7 +21,7 @@ class AndroidRuntimeEvidenceCollector(
         screenCapturedAtEpochMillis: Long,
     ): CliRuntimeEvidenceResult {
         val startedAt = clock()
-        val baseline = collectContext(packageName)
+        val baseline = collectContext(packageName, includeInstall = kind == CliRuntimeEvidenceKind.CONTEXT)
         val plan = RuntimeEvidenceCommandPlanner.baseline(
             packageName = packageName,
             pid = baseline.context.pid,
@@ -58,17 +46,17 @@ class AndroidRuntimeEvidenceCollector(
         }
     }
 
-    private fun collectContext(packageName: String): CollectedContext {
+    private fun collectContext(packageName: String, includeInstall: Boolean = true): CollectedContext {
         val plan = RuntimeEvidenceCommandPlanner.context(packageName)
         val packagePath = execute(plan.packagePath)
         val pid = execute(plan.pid)
-        val packageInfo = execute(plan.packageInfo)
+        val packageInfo = if (includeInstall) execute(plan.packageInfo) else null
         val context = CliRuntimeEvidenceContext(
             deviceSerial = deviceSerial,
             packageName = packageName,
             packageAvailable = packagePath.exitCode == 0 && packagePath.stdout.lineSequence().any { it.trim().startsWith("package:") },
             pid = if (pid.exitCode == 0) RuntimeEvidenceParsers.pid(pid.stdout) else null,
-            installEpochMillis = if (packageInfo.exitCode == 0) {
+            installEpochMillis = if (packageInfo?.exitCode == 0) {
                 RuntimeEvidenceParsers.lastUpdateEpochMillis(packageInfo.stdout, zoneId)
             } else {
                 null
@@ -77,7 +65,7 @@ class AndroidRuntimeEvidenceCollector(
             bridgeProtocolVersion = null,
             currentScreenFingerprint = null,
         )
-        return CollectedContext(context, plan, listOf(packagePath, pid, packageInfo))
+        return CollectedContext(context, plan, listOfNotNull(packagePath, pid, packageInfo))
     }
 
     private fun contextResult(startedAt: Long, baseline: CollectedContext): CliRuntimeEvidenceResult {

@@ -4,6 +4,7 @@ import io.github.beyondwin.fixthis.cli.AdbDevice
 import io.github.beyondwin.fixthis.cli.AdbExecutionLimits
 import io.github.beyondwin.fixthis.cli.AdbExecutionResult
 import io.github.beyondwin.fixthis.cli.AdbFacade
+import io.github.beyondwin.fixthis.cli.BridgeClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,8 +12,49 @@ import org.junit.Test
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class AndroidRuntimeEvidenceCollectorTest {
+    @Test
+    fun baselineCollectorsCheckLivePidWithoutReadingUnusedInstallMetadata() {
+        val adb = evidenceAdb("123") { result(stdout = "line") }
+        val sample = AndroidRuntimeEvidenceCollector(adb, "phone")
+        val pkg = "io.example.app"
+        sample.capabilities(pkg)
+        for (kind in CliRuntimeEvidenceKind.entries.filterNot { it == CliRuntimeEvidenceKind.CONTEXT }) {
+            sample.collect(pkg, kind, 1_000L)
+        }
+        val commands = adb.executions.map { it.first }
+        assertEquals(4, commands.count { it == listOf("shell", "pidof", pkg) })
+        assertEquals(4, commands.count { it == listOf("shell", "pm", "path", pkg) })
+        assertFalse(commands.any { it == listOf("shell", "dumpsys", "package", pkg) })
+        sample.context(pkg)
+        assertEquals(1, adb.executions.count { it.first == listOf("shell", "dumpsys", "package", pkg) })
+    }
+
+    @Test
+    fun slowAdbContextOverlapsOptionalBridgeEnrichmentAndSurvivesMissingBridge() {
+        val enrichment = CountDownLatch(1)
+        val base = evidenceAdb("123") { error("unexpected evidence request") }
+        val adb = object : AdbFacade by base {
+            override fun devices() = listOf(AdbDevice("phone", "device"))
+            override fun forDevice(serial: String?) = this
+            override fun runAsCat(packageName: String, path: String): String {
+                enrichment.countDown()
+                error("no session")
+            }
+            override fun execute(arguments: List<String>, limits: AdbExecutionLimits): AdbExecutionResult {
+                assertTrue(enrichment.await(1, TimeUnit.SECONDS))
+                return base.execute(arguments, limits)
+            }
+        }
+        val context = BridgeClient(adb).runtimeEvidenceContext("io.example.app")
+        assertEquals(123, context.pid)
+        assertEquals("phone", context.deviceSerial)
+        assertEquals(null, context.currentScreenFingerprint)
+    }
+
     @Test
     fun contextParsesPackagePidAndInstallTimeWithContextLimits() {
         val adb = RecordingAdbFacade { arguments, _ ->
