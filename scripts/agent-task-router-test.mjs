@@ -13,6 +13,7 @@ import {
 } from "./agent-task-router.mjs";
 import {
   CONNECTED_PROOF_COMMAND,
+  ROUTES,
   SAFE_FALLBACK_COMMAND,
   selectRoutes,
 } from "./agent-route-registry.mjs";
@@ -23,6 +24,85 @@ const state = {
   dirty: false,
   worktreeCount: 1,
 };
+
+test("every reported route id and alias selects that route by itself", () => {
+  for (const route of ROUTES) {
+    for (const task of new Set([route.id, ...route.tasks])) {
+      const report = buildAgentRouteReport({ task, repositoryState: state });
+      assert.deepEqual(report.routes.map(({ id }) => id), [route.id], task);
+    }
+  }
+});
+
+test("help lists the registry without needing a Git checkout", () => {
+  const result = spawnSync(
+    process.execPath,
+    [path.resolve("scripts/agent-task-router.mjs"), "--help"],
+    { encoding: "utf8", cwd: tmpdir() },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  for (const option of ["--task", "--changed", "--base", "--json"]) {
+    assert.ok(result.stdout.includes(option), option);
+  }
+  for (const { id, tasks } of ROUTES) {
+    assert.ok(result.stdout.includes(id), id);
+    for (const alias of tasks) assert.ok(result.stdout.includes(alias), alias);
+  }
+});
+
+test("sample changes build the app and instrumented tests without claiming device proof", () => {
+  const report = buildAgentRouteReport({
+    changedFiles: ["sample/src/main/res/font/sample.ttf", "sample/src/androidTest/Smoke.kt"],
+    repositoryState: state,
+  });
+  assert.deepEqual(report.routes.map(({ id }) => id), ["sample"]);
+  assert.deepEqual(report.focusedChecks, [
+    "./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon",
+  ]);
+  assert.equal(report.connectedProof.required, false);
+  assert.deepEqual(report.warnings, []);
+});
+
+test("console tooling and registered tests route even without a console filename prefix", () => {
+  const report = buildAgentRouteReport({
+    changedFiles: ["scripts/build-console-assets.mjs", "scripts/undoKeymatch-test.mjs"],
+    repositoryState: state,
+  });
+  assert.deepEqual(report.routes.map(({ id }) => id), ["console"]);
+  assert.deepEqual(report.warnings, []);
+  assert.ok(report.focusedChecks.includes("node scripts/build-console-assets.mjs --check"));
+});
+
+test("Android toolchain files select compatibility checks without release actions", () => {
+  for (const file of [
+    "settings.gradle.kts",
+    "gradle/libs.versions.toml",
+    ".github/workflows/nightly-compat.yml",
+    "scripts/android-compatibility-docs-test.mjs",
+    "docs/reference/compatibility.md",
+  ]) {
+    const report = buildAgentRouteReport({ changedFiles: [file], repositoryState: state });
+    assert.deepEqual(report.warnings, [], file);
+    assert.ok(report.focusedChecks.includes("npm run release:compat:test"), file);
+    assert.equal(report.broadGate, SAFE_FALLBACK_COMMAND, file);
+    assert.equal(report.connectedProof.required, false, file);
+  }
+});
+
+test("MCP instructions and the CLI surface checker select documentation checks", () => {
+  for (const file of [
+    "MCP.md",
+    "scripts/check-docs-cli-surface.sh",
+    "AGENTS.md",
+    "README.md",
+    "CLAUDE.md",
+    "docs/getting-started/agent-install-snippet.md",
+  ]) {
+    const report = buildAgentRouteReport({ changedFiles: [file], repositoryState: state });
+    assert.deepEqual(report.warnings, [], file);
+    assert.ok(report.focusedChecks.includes("bash scripts/check-docs-cli-surface.sh"), file);
+  }
+});
 
 test("task and paths select ordered deduplicated routes", () => {
   const routes = selectRoutes({

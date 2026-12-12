@@ -22,6 +22,7 @@ const nested = [
   "scripts/AGENTS.md",
 ];
 const allowedNonNpmCommands = new Set([
+  "./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon",
   "./gradlew :fixthis-compose-core:test --no-daemon",
   "./gradlew :fixthis-mcp:test --tests '*architecture*' --no-daemon",
   "./gradlew :fixthis-mcp:test --tests '*Handoff*' --no-daemon",

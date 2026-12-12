@@ -1,15 +1,10 @@
 # FixThis Project Map
 
-Human map of modules, runtime path, and where to start.
-
-FixThis attaches a debug-only sidekick to a Jetpack Compose app, mirrors the
-UI into a local desktop console, and turns annotations into source-aware
-handoffs.
-
-Plain-language architecture: [overview](../architecture/overview.md).
-Task routes (first files and checks): [agent code compass](../architecture/agent-code-compass.md).
-Deep maintainer notes: [tooling handover](fullstack-tooling-handover.md).
-Stable contracts: [`docs/reference/`](../reference/).
+Start with the [architecture overview](../architecture/overview.md) for
+the runtime flow or [agent code compass](../architecture/agent-code-compass.md)
+for task-specific checks. The [maintainer guide](fullstack-tooling-handover.md)
+covers local setup and [reference docs](../index.md#reference-contracts)
+describe the CLI, bridge and stored data.
 
 ## Source Of Truth
 
@@ -37,9 +32,10 @@ flowchart TD
     D["Desktop CLI or MCP"] --> E["ADB reads session token and forwards localhost"]
     E --> C
     C --> F["Inspect semantics, screenshot, source index, or navigate"]
-    F --> G["Browser console renders preview and annotations"]
-    G --> H["Copy Prompt or Save to MCP writes local handoff"]
-    H --> I["Agent reads, claims, edits, verifies, resolves"]
+    F --> G["Studio displays the preview and numbered pins"]
+    G --> H["Copy Prompt saves drafts and copies Markdown"]
+    G --> I["Save to MCP sends a local batch"]
+    I --> J["Agent reads, claims, edits, verifies and resolves"]
 ```
 
 The Android app does not host MCP or HTTP. Desktop `fixthis-mcp` owns the
@@ -56,10 +52,30 @@ local HTTP console, MCP tools, session store, and `.fixthis/feedback-sessions/`.
 | `:fixthis-cli` | Desktop commands, ADB bridge client | Browser DOM or MCP internals | `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/Main.kt` | `./gradlew :fixthis-cli:test --no-daemon` |
 | `:fixthis-mcp` | MCP stdio server, console, session store, handoff, queue | Android-only APIs | `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/FeedbackSessionService.kt` | `./gradlew :fixthis-mcp:test --no-daemon` |
 
+## Point UI
+
+- Edit the Studio shell in `fixthis-mcp/src/main/resources/console/index.html`.
+  The drawer and pin logic lives in `fixthis-mcp/src/main/console/presentation/`
+  in `studioPanels.js` and `pinRail.js`. Use the
+  [bundle pipeline](../reference/feedback-console-contract.md#bundle-pipeline)
+  to rebuild generated assets.
+- Start with `FixThisStudioApp.kt` for the five sample tabs and
+  `FixThisConnectionStatusHostLayout.kt` for the host app indicator.
+  Check the [console tour](feedback-console-tour.md) and
+  [manual checklist](manual-test-checklist.md) when changing these screens.
+
 ## Work Routes
+
+Run `npm run agent:route -- --help` to list current tasks and aliases.
+For example, `npm run agent:route -- --task sample --json` selects the app in
+`sample/` (Gradle project `:app`). Use `npm run agent:route -- --changed --json`
+to include uncommitted work. The [registry](../../scripts/agent-route-registry.mjs)
+defines the commands. Run them separately.
 
 | Work | First docs | First source | Verification |
 | --- | --- | --- | --- |
+| Sample app | `docs/getting-started/try-the-sample.md`, `docs/contributing/connected-tests.md` | `sample/src/main/java/io/github/beyondwin/fixthis/sample/FixThisStudioApp.kt`, `sample/src/androidTest/java/io/github/beyondwin/fixthis/sample/SampleAppSmokeTest.kt` | `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon` builds both APKs on the host |
+| Android toolchain | `docs/reference/compatibility.md` | `gradle/libs.versions.toml`, `settings.gradle.kts`, `.github/workflows/nightly-compat.yml` | `npm run release:compat:test` |
 | External app setup | `docs/getting-started/add-to-your-app.md`, `docs/reference/cli.md`, `docs/reference/agent-setup-schema.md` | `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/commands/SetupCommand.kt`, `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/commands/DoctorCommand.kt` | `bash scripts/check-docs-cli-surface.sh`, `./gradlew :fixthis-cli:test --no-daemon` |
 | Agent and MCP | `docs/getting-started/connect-your-agent.md`, `docs/guides/agents.md`, `docs/reference/mcp-tools.md` | `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/tools/FixThisTools.kt`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/tools/McpToolRegistry.kt` | `./gradlew :fixthis-mcp:test --no-daemon` |
 | Compact handoff | `docs/reference/output-schema.md`, `docs/reference/feedback-console-contract.md`, `docs/design/handoff-prompt-rationale.md` | `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/CompactHandoffRenderer.kt`, `fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/format/FixThisMarkdownFormatter.kt` | `npm run handoff:eval:test`, `./gradlew :fixthis-mcp:test --no-daemon` |

@@ -1,3 +1,18 @@
+import { readFileSync } from "node:fs";
+
+const consoleGroups = JSON.parse(readFileSync(new URL("./console-tests.json", import.meta.url), "utf8"));
+const consoleTests = new Set(Object.values(consoleGroups).flat());
+
+// Keep the CLI build scoped to the inputs of check-docs-cli-surface.sh.
+const cliSurfaceFiles = new Set([
+  "README.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "MCP.md",
+  "docs/getting-started/agent-install-snippet.md",
+  "scripts/check-docs-cli-surface.sh",
+]);
+
 export const CONNECTED_PROOF_COMMAND = "npm run android:proof -- --strict";
 export const SAFE_FALLBACK_COMMAND = "npm run ci:local:changed";
 export const RELEASE_FOCUSED_CHECKS = Object.freeze([
@@ -92,7 +107,11 @@ export const ROUTES = Object.freeze([
       "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/console/",
       "scripts/console",
       "scripts/run-console",
+      "scripts/build-console-assets",
+      "scripts/fixthis-console-dev.sh",
+      "scripts/restart-console.sh",
     ],
+    files: consoleTests,
     docs: [
       "docs/reference/feedback-console-contract.md",
       "docs/architecture/console-state-sync-design.md",
@@ -158,6 +177,24 @@ export const ROUTES = Object.freeze([
     connectedProof: true,
   },
   {
+    id: "sample",
+    tasks: ["sample", "app"],
+    pathPrefixes: ["sample/"],
+    docs: [
+      "docs/getting-started/try-the-sample.md",
+      "docs/contributing/connected-tests.md",
+    ],
+    sources: [
+      "sample/src/main/java/io/github/beyondwin/fixthis/sample/FixThisStudioApp.kt",
+      "sample/src/androidTest/java/io/github/beyondwin/fixthis/sample/SampleAppSmokeTest.kt",
+    ],
+    focusedChecks: [
+      "./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon",
+    ],
+    broadGate: SAFE_FALLBACK_COMMAND,
+    connectedProof: false,
+  },
+  {
     id: "android-runtime",
     tasks: ["android-runtime", "sidekick", "bridge", "connected-proof"],
     pathPrefixes: ["fixthis-compose-sidekick/"],
@@ -175,6 +212,26 @@ export const ROUTES = Object.freeze([
     ],
     broadGate: SAFE_FALLBACK_COMMAND,
     connectedProof: true,
+  },
+  {
+    id: "android-toolchain",
+    tasks: ["android-toolchain", "toolchain"],
+    pathPrefixes: [
+      "settings.gradle.kts",
+      "gradle/libs.versions.toml",
+      ".github/workflows/nightly-compat.yml",
+      "scripts/android-compatibility-docs-test.mjs",
+      "docs/reference/compatibility.md",
+    ],
+    docs: ["docs/reference/compatibility.md"],
+    sources: [
+      "gradle/libs.versions.toml",
+      "settings.gradle.kts",
+      ".github/workflows/nightly-compat.yml",
+    ],
+    focusedChecks: ["npm run release:compat:test"],
+    broadGate: SAFE_FALLBACK_COMMAND,
+    connectedProof: false,
   },
   {
     id: "gradle-plugin",
@@ -308,9 +365,11 @@ export const ROUTES = Object.freeze([
       "docs/",
       "README.md",
       "CLAUDE.md",
+      "MCP.md",
       "CONTRIBUTING.md",
       ".codex-plugin/",
       "scripts/check-doc-",
+      "scripts/check-docs-cli-surface.sh",
       "scripts/perf/README.md",
     ],
     docs: [
@@ -337,14 +396,26 @@ export function orderedUnique(values) {
   return [...new Set(values)];
 }
 
-function routeMatchesFile(route, file) {
+export function routeMatchesFile(route, file) {
   const guidancePath = file === "AGENTS.md" || file.endsWith("/AGENTS.md");
   if (guidancePath) {
     return route.id === "agent-guidance" && route.pathPrefixes.some(
       (prefix) => file.startsWith(prefix),
     );
   }
-  return route.pathPrefixes.some((prefix) => file.startsWith(prefix));
+  return route.files?.has(file) || route.pathPrefixes.some((prefix) => file.startsWith(prefix));
+}
+
+export function focusedChecksFor(routes, changedFiles) {
+  const checks = routes.flatMap((route) => route.focusedChecks);
+  if (changedFiles.some((file) => cliSurfaceFiles.has(file))) {
+    checks.push("bash scripts/check-docs-cli-surface.sh");
+  }
+  return orderedUnique(checks);
+}
+
+function matchesTask(route, task) {
+  return route.id === task || route.tasks.includes(task);
 }
 
 export function selectRoutes({ task = null, changedFiles = [] } = {}) {
@@ -353,7 +424,7 @@ export function selectRoutes({ task = null, changedFiles = [] } = {}) {
     changedFiles.map((file) => file.trim()).filter(Boolean),
   );
   return ROUTES.filter((route) =>
-    (normalizedTask && route.tasks.includes(normalizedTask)) ||
+    (normalizedTask && matchesTask(route, normalizedTask)) ||
     normalizedFiles.some((file) => routeMatchesFile(route, file)),
   );
 }
@@ -361,6 +432,6 @@ export function selectRoutes({ task = null, changedFiles = [] } = {}) {
 export function isKnownTask(task) {
   const normalizedTask = task?.trim().toLowerCase() || null;
   return normalizedTask === null || ROUTES.some(
-    (route) => route.tasks.includes(normalizedTask),
+    (route) => matchesTask(route, normalizedTask),
   );
 }

@@ -78,8 +78,10 @@ Produces `app.js` (must be ≤ 247,000 B raw / 62,500 B gzip), `app.js.map`,
 and `console-build-meta.json`. The console polls that sidecar and reloads
 when the bundle hash changes. Reload is gated on `--console-assets-dir`.
 
-The top bar chip shows server build SHA and reconnect state. Use it to
-confirm `restart-console.sh` actually delivered a new JAR.
+Open **History → Settings** to check the server build hash and reconnect
+state after restarting the console. For Point layout changes, follow the
+[manual checklist](docs/guides/manual-test-checklist.md) and compare the
+[console tour](docs/guides/feedback-console-tour.md) with the running app.
 
 ### Documentation consistency
 
@@ -105,18 +107,30 @@ bash scripts/check-docs-cli-surface.sh
 
 ### Repository Agent Kit
 
-Read-only routing. Does not modify personal or project Codex config.
+List task IDs and aliases, then request a route by task or changed paths.
+The router prints recommended checks without running them. Use any returned
+route ID as a `--task` value. Use `--base origin/main` for a comparison
+against main, or omit it to use the upstream.
 
 ```bash
+npm run agent:route -- --help
 npm run agent:route -- --task console --json
 npm run agent:route -- --changed --base origin/main
+```
+
+After editing root or nested `AGENTS.md`, `.agents/skills`,
+`.codex-plugin/skills`, or `scripts/agent-*`, run the following checks.
+
+```bash
 npm run agent:route:test
 npm run docs:agent-guidance:test
 npm run plugin:contract:test
 ```
 
-After editing `AGENTS.md`, nested `AGENTS.md`, `.agents/skills`,
-`.codex-plugin/skills`, or `scripts/agent-*`, run those three test commands.
+The `sample` route builds both APKs on the host. For device execution, see
+[connected tests](docs/contributing/connected-tests.md). The `android-toolchain`
+route checks catalog and compatibility documentation. Use `release` for
+release readiness and publication work.
 
 ## Required Local Checks
 

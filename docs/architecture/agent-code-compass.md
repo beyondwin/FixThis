@@ -1,11 +1,10 @@
 # Agent Code Compass
 
-Task routes for coding agents: first files, must-not-depend rules, and
-focused checks.
-
-This is not a second architecture. For the human module map and glossary,
-start with the [overview](overview.md) and [project map](../guides/project-map.md).
-Contracts, ADRs, and current source still win.
+Run `npm run agent:route -- --changed --json` to list the relevant source
+files and focused checks. For a new task, use `--task <id>` and list valid
+IDs with `npm run agent:route -- --help`. The [overview](overview.md)
+explains the modules and the [project map](../guides/project-map.md)
+lists their entry points.
 
 ## Source-Of-Truth Order
 

@@ -4,9 +4,11 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import {
   CONNECTED_PROOF_COMMAND,
+  ROUTES,
   SAFE_FALLBACK_COMMAND,
+  focusedChecksFor,
   isKnownTask,
-  orderedUnique,
+  routeMatchesFile,
   selectRoutes,
 } from "./agent-route-registry.mjs";
 
@@ -86,17 +88,13 @@ export function buildAgentRouteReport({
   if (!isKnownTask(task)) {
     throw new Error(
       `Unknown task "${task}". Run npm run agent:route -- --task <known-task> --json; ` +
-      "task names are defined in scripts/agent-route-registry.mjs.",
+      "list tasks with npm run agent:route -- --help.",
     );
   }
   const routes = selectRoutes({ task, changedFiles });
-  const focusedChecks = orderedUnique(
-    routes.flatMap((route) => route.focusedChecks),
-  );
+  const focusedChecks = focusedChecksFor(routes, changedFiles);
   const unmatched = changedFiles.filter((file) =>
-    !routes.some((route) =>
-      route.pathPrefixes.some((prefix) => file.startsWith(prefix)),
-    ),
+    !routes.some((route) => routeMatchesFile(route, file)),
   );
   const connectedRoutes = routes.filter((route) => route.connectedProof);
   const broadGate = preflightWarnings.length > 0
@@ -177,6 +175,22 @@ export function renderAgentRouteMarkdown(report) {
 
 export function main(argv = process.argv.slice(2), cwd = process.cwd()) {
   try {
+    if (argv.length === 1 && ["--help", "-h"].includes(argv[0])) {
+      const tasks = ROUTES.map(({ id, tasks }) => {
+        const aliases = tasks.filter((name) => name !== id);
+        return aliases.length ? `  ${id} (${aliases.join(", ")})` : `  ${id}`;
+      });
+      process.stdout.write([
+        "Usage: npm run agent:route -- [--task <name>] [--changed [--base <ref>]] [--json]",
+        "Combine --task and --changed to include both sets of routes.",
+        "The router recommends checks without executing them.",
+        "",
+        "Tasks (aliases in parentheses)",
+        ...tasks,
+        "",
+      ].join("\n"));
+      return 0;
+    }
     const options = parseArgs(argv);
     const snapshot = collectRepositoryState({ cwd });
     const changes = options.changed
