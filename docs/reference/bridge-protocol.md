@@ -28,6 +28,12 @@ checklist for changing the protocol.
   storage via `adb shell run-as <package> cat files/fixthis/session.json`.
   Mismatched / missing tokens are rejected by the bridge.
 
+A debug app built with `includeScreenshots=false` omits the optional
+image in `captureScreenSnapshot` and subsequent reads of that snapshot.
+The source-index asset limit is 4 MiB of UTF-8. Missing, invalid and
+oversized assets report `sourceIndexAvailable=false`. The existing
+`sourceIndexError` distinguishes parse and size failures.
+
 ## Wire format
 
 The bridge speaks a length-prefixed JSON-frame protocol implemented in

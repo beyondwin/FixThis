@@ -11,6 +11,16 @@ compile/runtime classpath. Unrelated sibling modules in the same Gradle build
 are not indexed, which keeps candidate ranking focused on code that can render
 the installed APK.
 
+The generator checks the final UTF-8 asset against the sidekick limit of
+4 MiB (4,194,304 bytes). Larger indexes fail generation without truncation.
+Reduce indexed sources or disable generation with
+`fixthis.generateSourceIndex.set(false)`. Run `fixthis doctor` after reinstalling.
+
+The desktop reuses an index only for the same package and known positive
+install timestamp. A missing timestamp or status failure forces a fresh
+read. Saving from a frozen preview checks the installation again. Existing
+saved evidence retains its original candidates.
+
 ## Source Index Schema
 
 Current source-index `schemaVersion` is `1.3`. The Gradle plugin's
@@ -124,6 +134,12 @@ real screen through the MCP/session path, resolve a semantics target, and
 validate observed `sourceCandidates` plus `targetReliability`. They complement
 source-index fixtures; they do not replace the fast build-time source-index
 checks and they are not a CI or release requirement.
+
+For fixed coordinates use `runtimeTarget.visualArea`. When a debug fixture
+moves with display density, `runtimeTarget.visualAreaOfTestTag` takes the
+bounds of one uniquely tagged merged node on the current frame. The runner
+submits only the rectangle for area feedback. Missing or ambiguous anchors
+fail the case. The service still has to identify the host independently.
 
 ## Untyped Fallback Evidence
 

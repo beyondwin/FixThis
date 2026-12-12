@@ -22,7 +22,9 @@ Session files under `.fixthis/feedback-sessions/` include screenshots, source
 hints, comments, target evidence, batches and an event log for recovery.
 New sessions default to **Auto** diagnostics. Older sessions without a policy
 use **Manual**. Change **Settings → Runtime diagnostics policy** for the
-current session. **Copy Prompt** never starts collection.
+current session. Auto skips collection when a batch spans screens so
+current diagnostics cannot be attached to unrelated screens.
+**Copy Prompt** and **Review** never start collection.
 
 Keep console URLs private. The local server embeds a per-server token in
 the page. Mutating `/api/*` requests require `X-FixThis-Console-Token` and
@@ -67,6 +69,13 @@ rules can remain in local artifacts, so every logcat attachment carries
 `sensitive_logs_possible` and should be reviewed before sharing.
 
 ## Screenshot Limitations
+
+Set `fixthis.includeScreenshots.set(false)` and rebuild and reinstall the
+debug app with a sidekick that supports the opt-out marker. Older
+sidekicks ignore the setting and may still capture images. New snapshots retain semantics and omit
+the image. Existing artifacts remain on disk. The `redactEditableText`
+setting records build metadata only. Even when false, the sidekick keeps
+editable values and passwords redacted.
 
 Screenshots are captured from the app window. They may include names, email addresses, account data, messages, payment details, or other sensitive information visible on screen.
 

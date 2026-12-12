@@ -115,6 +115,11 @@ fixthis {
 }
 ```
 
+With `includeScreenshots.set(false)` the plugin packages a debug-only
+opt-out marker even if both generation options are disabled. The sidekick
+also honors older build metadata with screenshots disabled.
+`redactEditableText` is metadata only. Runtime redaction stays enabled.
+
 ### `:fixthis-cli`
 
 `status`, `run`, `doctor`, `init`, `install-agent`, `setup`, `mcp`,

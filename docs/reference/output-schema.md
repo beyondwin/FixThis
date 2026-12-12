@@ -155,7 +155,7 @@ Old JSON: `verificationReceipts: []`,
 ### `runtimeEvidence`
 
 Copy Prompt never starts collection. Save to MCP collects `baseline` only
-when policy is `auto_on_handoff`.
+for a single screen when policy is `auto_on_handoff`.
 
 - `evidenceId`, `type` (`logcat_window`, `frame_summary`,
   `memory_summary`, `trace_artifact`)
@@ -184,7 +184,7 @@ fingerprint drift is partial evidence with warnings.
 Capture result (`fixthis_collect_runtime_evidence` / Save to MCP
 `runtimeEvidence`): `attempted`, `captureId`, `status`, `attachmentIds`,
 `linkedItemIds`, `artifactDirectory`, `warnings`, `failureReason`,
-`skippedReason` (`manual`/`off`).
+`skippedReason` (`manual`/`off`/`multiple_screens`).
 
 Handoff Markdown `runtimeEvidenceAttempt` includes attempted, status, mapped
 reason, ≤8 warnings. No ids, paths, commands, or raw bodies.
@@ -224,7 +224,9 @@ Additive MCP/session field. Inspection hints, not a replacement for
 
 Annotate freezes. Selection creates a pending item. Copy Prompt / Save to
 MCP persists written comments onto one `screenId`. Pin-only leftovers stay
-browser-local for Copy Prompt and are dropped for Save to MCP.
+browser-local for Copy Prompt and are dropped after a successful Save to MCP.
+A batch of saved notes can span multiple screens. The batch preserves
+the selected item order and each note retains its original screen.
 
 Save to MCP applies runtime-evidence policy while items are still draft,
 then writes `delivery: "sent"`, `handoffBatchId`, `sentAtEpochMillis`, and

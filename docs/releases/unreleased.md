@@ -6,6 +6,16 @@ the [v1.5.0 notes](v1.5.0.md) for the published version.
 
 ## Highlights
 
+- **Studio handoff.** Review shows the selected notes and screens before
+  copying or sending. Retries preserve note order. Draft conflicts keep
+  local edits until you choose how to proceed. Auto skips diagnostics
+  across screens and sends the selected feedback together.
+- **Verification.** Repeated controls and unverifiable area assertions
+  require manual review. Candidate matching reuses nearby evidence.
+- **Debug builds.** Reinstalling refreshes source hints. Generation rejects
+  indexes above 4 MiB and doctor reports index availability. Turning off
+  screenshots prevents image capture while keeping semantics redacted.
+
 - **Point in Studio.** The device preview sits between History and
   Annotations. Each numbered pin opens its note. When several pins overlap,
   the selected pin stays visible and the rest open as a group. Narrow

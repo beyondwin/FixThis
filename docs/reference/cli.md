@@ -73,6 +73,10 @@ JSON shape: `schemaVersion`, `ok`, `packageName`, `readiness`, `nextAction`,
 `checks[]` (`name`, `label`, `status`, optional `message` / `fix` /
 `readiness`).
 
+The optional `sourceIndex` field distinguishes `available`, `missing`,
+`invalid`, `oversized` and `unavailable` (failed read). Older bridges may
+omit index status. A missing optional index does not block the bridge check.
+
 ## `fixthis init`
 
 Use `init` to register an app that already applies the Gradle plugin. It

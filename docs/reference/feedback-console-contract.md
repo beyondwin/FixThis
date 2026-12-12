@@ -98,8 +98,25 @@ for session updates.
   the field decode as Manual. Policy updates are serialized per session and
   late results from another/replaced/closed session do not change the active
   control.
-- Auto makes `Save to MCP` collect the allowlisted `baseline` preset before the
-  batch becomes sent. Manual skips automatic collection but keeps **Capture
+- **Review** shows the written notes, screen count, excluded pins, policy,
+  full IDs and available confidence and screenshot references. Unsaved
+  evidence is marked unknown. Opening or closing Review has no delivery
+  effects. Screen captions use the name, capture time and a short ID on
+  collisions.
+- Both actions match the ordered request keys against `clientWorkspaceId`
+  and `clientDraftItemId`. Missing or duplicate matches stop delivery.
+  A transport failure keeps the workspace for a retry. Changed text or
+  already-sent keys stop that retry. Studio sends `X-FixThis-Draft-Only: true`
+  for ordinary sends. The server rechecks eligibility when committing the
+  batch. If another send already included any of its notes, HTTP 409 leaves
+  the remaining drafts untouched. Only explicit Re-save allows a sent,
+  ready item. Save and switch also checks the saved text before leaving.
+  Closing a session in another tab preserves the local recovery copy.
+  Missing selections also stop preview and copy marking with HTTP 409. A successful copy
+  keeps empty pins. A successful send clears that workspace's pins.
+- For one screen, Auto collects the allowlisted `baseline` before sending.
+  Across screens, Auto skips collection (`multiple_screens`) and delivers
+  all selected notes in one batch after validating their ownership. Manual skips automatic collection but keeps **Capture
   diagnostics** available. Off skips automatic collection and disables the
   console manual action. A typed terminal evidence result still lets valid
   feedback become sent and is surfaced in the success status and handoff.
@@ -584,9 +601,19 @@ capture has semantics but no image. HTTP 200 with
 
 ### Draft save conflict (`/api/items/batch`)
 
-Optimistic ETag: success is `200` plus `ETag: "<rev>"`. Later saves need
-`If-Match`. Mismatch is `412` with `state: STALE_PREVIEW`. `If-Match: *`
-overwrites. No three-way merge.
+Session reads and opens return `X-FixThis-Draft-Revision` (quoted) and
+`X-FixThis-Draft-Instance` with the session snapshot. The session cache ETag
+is separate. Studio freezes these headers with the workspace. A draft
+save returns `200` and `ETag: "<rev>"`. Send that quoted value as `If-Match`
+and echo the instance on the next save. Only revision zero allows an
+omitted precondition. The server serializes checks and commits per session.
+
+A changed revision or server instance returns `412` with
+`state: STALE_PREVIEW`, server draft and current headers. Recovery with
+an unknown base also requires a choice. Cancel keeps local edits. Use
+server replaces them and adopts its base. Explicit overwrite retries with
+`If-Match: *`. A screen fingerprint mismatch returns `409` separately.
+Rejected saves leave the revision unchanged.
 
 ### Session-mismatch ignore
 

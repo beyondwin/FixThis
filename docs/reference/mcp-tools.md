@@ -114,6 +114,12 @@ activity, high/medium target correspondence, at least one assertion, and no
 failed/warning checks. Incomplete proof is `warn`. `SOURCE_INSTALL_STALE`,
 `SCREEN_CONTEXT_MISMATCH`, `TARGET_NOT_FOUND`, `ASSERTION_FAILED` are `fail`.
 
+A unique stable tag can follow a moved or renamed control. Generic hints,
+position, or the ordinal of a repeated label alone cannot establish identity.
+Ties, ambiguous duplicates and insufficient context require manual review.
+Area targets have no observed node, so each assertion warns, including
+`text_absent`. An explicitly absent node still fails.
+
 `fixthis_open_feedback_console` — local console URL with capability in the
 fragment. Treat the URL as a secret. Arguments: `packageName?`, `sessionId?`,
 `newSession?`.
@@ -151,8 +157,10 @@ receipt-free resolution (`unverified`). Prefixes:
 Host-side, local-only. New sessions: `runtimeEvidencePolicy: "auto_on_handoff"`.
 Legacy decode: `manual`.
 
-- `auto_on_handoff` (**Auto**): Save to MCP runs `baseline` before the batch
-  becomes sent. Typed evidence failure is recorded; valid feedback still sends.
+- `auto_on_handoff` (**Auto**): Save to MCP collects `baseline` once for a
+  single screen. A selection spanning screens sends one validated batch
+  with `attempted: false` and `skippedReason: "multiple_screens"`. A typed
+  evidence failure is recorded and valid feedback still sends.
 - `manual` (**Manual**): no automatic collection. Use **Capture diagnostics**
   or `fixthis_collect_runtime_evidence`.
 - `off` (**Off**): Studio skips collection. Explicit MCP calls still run.
