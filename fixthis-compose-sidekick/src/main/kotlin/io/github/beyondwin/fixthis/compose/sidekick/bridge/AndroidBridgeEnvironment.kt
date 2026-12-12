@@ -22,9 +22,11 @@ internal class AndroidBridgeEnvironment(
     private val sidekickVersion: String,
     private val lifecycleCallbacks: FixThisActivityLifecycleCallbacks,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
-    private val inspector: SemanticsInspector = SemanticsInspector(),
+    private val openAsset: (String) -> java.io.InputStream = { context.assets.open(it) },
     private val screenshotCapturer: ScreenshotCapturer = ScreenshotCapturer(ScreenshotStore(context)),
 ) : BridgeEnvironment {
+    private val inspector = SemanticsInspector()
+    private val screenshotsEnabled by lazy { screenshotsEnabled(openAsset) }
     private var lastScreenSnapshot: BridgeScreenSnapshot? = null
     private val buildInfoProvider: SidekickBuildInfoProvider = AndroidResourceSidekickBuildInfoProvider(context)
 
@@ -89,6 +91,7 @@ internal class AndroidBridgeEnvironment(
     override suspend fun captureScreenSnapshot(
         currentFocusOutput: String?,
     ): BridgeScreenSnapshot = readSourceIndex().let { sourceIndexResult ->
+        val includeImage = withContext(Dispatchers.IO) { screenshotsEnabled }
         withContext(mainDispatcher) {
             val sourceIndexAvailable = sourceIndexResult.sourceIndexAvailable
             val activity = lifecycleCallbacks.lastResumedActivity()
@@ -105,11 +108,11 @@ internal class AndroidBridgeEnvironment(
             }
 
             val inspection = inspectCurrentScreen()
-            val screenshot = screenshotCapturer.capture(
-                activity = activity,
-                annotationId = "screen-${UUID.randomUUID()}",
-                selectedBounds = null,
-            )
+            val screenshot = if (includeImage) {
+                screenshotCapturer.capture(activity, "screen-${UUID.randomUUID()}")
+            } else {
+                null
+            }
             val displayMetrics: DisplayMetrics = activity.resources.displayMetrics
             val systemUiKind = SystemUiDetector.detect(activity, currentFocusOutput = currentFocusOutput)
             val snapshot = BridgeScreenSnapshot(

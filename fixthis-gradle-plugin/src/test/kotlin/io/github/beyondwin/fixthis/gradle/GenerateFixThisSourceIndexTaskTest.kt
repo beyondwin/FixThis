@@ -1,6 +1,7 @@
 package io.github.beyondwin.fixthis.gradle
 
 import io.github.beyondwin.fixthis.gradle.task.GenerateFixThisSourceIndexTask
+import io.github.beyondwin.fixthis.gradle.task.writeSourceIndex
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -20,6 +21,51 @@ import java.io.File
 class GenerateFixThisSourceIndexTaskTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun utf8LimitIsInclusiveAndReportsOversizedAssets() {
+        val limit = 4 * 1024 * 1024
+        val base = """{"entries":[],"sourceRoot":{"projectDir":"한글"}}"""
+        val file = temporaryFolder.newFile()
+        for (size in listOf(limit - 1, limit)) {
+            writeSourceIndex(file, base + " ".repeat(size - base.toByteArray().size))
+            assertEquals(size.toLong(), file.length())
+        }
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            writeSourceIndex(file, base + " ".repeat(limit + 1 - base.toByteArray().size))
+        }
+        assertTrue(error.message.orEmpty().contains("4194305"))
+        assertTrue(error.message.orEmpty().contains("generateSourceIndex"))
+        assertEquals(limit.toLong(), file.length())
+    }
+
+    @Test
+    fun screenshotOptOutSurvivesMetadataAndIndexOptOut() {
+        val project = temporaryFolder.newFolder("policy")
+        val output = project.resolve("build/assets")
+        val info = output.resolve("fixthis/fixthis-build-info.json")
+        val disabled = output.resolve("fixthis/screenshots-disabled")
+        for (screenshots in listOf(false, true)) {
+            for (redact in listOf(false, true)) {
+                runTask(project, kotlinSources = emptyList(), resourceXmlFiles = emptyList(), outputDir = output, screenshots = screenshots, redact = redact)
+                val metadata = Json.parseToJsonElement(info.readText()).jsonObject
+                assertEquals(screenshots.toString(), metadata.getValue("includeScreenshots").jsonPrimitive.content)
+                assertEquals(redact.toString(), metadata.getValue("redactEditableText").jsonPrimitive.content)
+                assertEquals(!screenshots, disabled.exists())
+            }
+            runTask(
+                project,
+                kotlinSources = emptyList(),
+                resourceXmlFiles = emptyList(),
+                outputDir = output,
+                generateSourceIndex = false,
+                generateProjectMetadata = false,
+                screenshots = screenshots,
+            )
+            assertFalse(info.exists())
+            assertEquals(!screenshots, disabled.exists())
+        }
+    }
 
     @Test
     fun `scans kotlin source for compose source hints`() {
@@ -609,6 +655,8 @@ class GenerateFixThisSourceIndexTaskTest {
         outputDir: File,
         generateSourceIndex: Boolean = true,
         generateProjectMetadata: Boolean = true,
+        screenshots: Boolean = true,
+        redact: Boolean = true,
         testTagConventionPatterns: List<String> = emptyList(),
     ) {
         val project = ProjectBuilder.builder()
@@ -626,8 +674,8 @@ class GenerateFixThisSourceIndexTaskTest {
         task.projectPath.set(projectPath)
         task.variantName.set("debug")
         task.runtimeVersion.set("0.1.0-test")
-        task.includeScreenshots.set(true)
-        task.redactEditableText.set(true)
+        task.includeScreenshots.set(screenshots)
+        task.redactEditableText.set(redact)
         task.generateSourceIndex.set(generateSourceIndex)
         task.generateProjectMetadata.set(generateProjectMetadata)
         task.testTagConventionPatterns.set(testTagConventionPatterns)

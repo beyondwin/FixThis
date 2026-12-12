@@ -4,13 +4,18 @@ import io.github.beyondwin.fixthis.cli.Adb
 import io.github.beyondwin.fixthis.cli.AdbDevice
 import io.github.beyondwin.fixthis.cli.BridgeClient
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 
 internal interface DoctorEnvironment {
     fun requireAndroidProject(root: File)
     fun resolvePackageName(root: File, packageName: String?): String
     fun listDevices(root: File): List<AdbDevice>
-    fun requestStatus(root: File, packageName: String)
+    fun readSourceIndex(root: File, packageName: String): JsonObject = JsonObject(emptyMap())
+    fun requestStatus(root: File, packageName: String): JsonObject
 }
 
 internal class RealDoctorEnvironment : DoctorEnvironment {
@@ -24,10 +29,14 @@ internal class RealDoctorEnvironment : DoctorEnvironment {
 
     override fun listDevices(root: File): List<AdbDevice> = Adb.forProject(root).devices()
 
-    override fun requestStatus(root: File, packageName: String) {
+    override fun readSourceIndex(root: File, packageName: String): JsonObject = runBlocking {
+        BridgeClient(adb = Adb.forProject(root), projectRoot = root).readSourceIndex(packageName)
+    }
+
+    override fun requestStatus(root: File, packageName: String): JsonObject {
         val adb = Adb.forProject(root)
         val client = BridgeClient(adb = adb, projectRoot = root)
-        runBlocking {
+        return runBlocking {
             client.request(packageName, "status")
         }
     }
@@ -38,6 +47,7 @@ internal class DoctorService(
 ) {
     fun run(packageName: String?, projectRoot: File): DoctorReport {
         val root = projectRoot.canonicalFile
+        var sourceIndex: String? = null
         var resolvedPackage: String? = null
         val checks = mutableListOf<DoctorCheckResult>()
 
@@ -95,9 +105,25 @@ internal class DoctorService(
             fix = "Build and run the debug app with FixThis sidekick installed.",
         ) {
             val pkg = resolvedPackage ?: environment.resolvePackageName(root, packageName)
-            environment.requestStatus(root, pkg)
+            val status = environment.requestStatus(root, pkg)
+            sourceIndex = when (status["sourceIndexAvailable"]?.jsonPrimitive?.booleanOrNull) {
+                true -> "available"
+                false -> diagnoseIndex(root, pkg)
+                null -> null
+            }
         }
 
-        return DoctorReport(packageName = resolvedPackage, checks = checks)
+        return DoctorReport(packageName = resolvedPackage, checks = checks, sourceIndex = sourceIndex)
     }
+
+    private fun diagnoseIndex(root: File, pkg: String): String = runCatching {
+        val result = environment.readSourceIndex(root, pkg)
+        val error = result["sourceIndexError"]?.jsonPrimitive?.contentOrNull
+        when {
+            result["sourceIndexAvailable"]?.jsonPrimitive?.booleanOrNull == true -> "available"
+            error == null -> "missing"
+            error.startsWith("Source index asset exceeds ") -> "oversized"
+            else -> "invalid"
+        }
+    }.getOrDefault("unavailable")
 }

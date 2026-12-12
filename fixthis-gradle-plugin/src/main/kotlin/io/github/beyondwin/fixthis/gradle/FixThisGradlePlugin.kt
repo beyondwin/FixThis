@@ -39,7 +39,7 @@ class FixThisGradlePlugin : Plugin<Project> {
 
             registerSetupTask(project, variant)
 
-            if (!extension.generateSourceIndex.get() && !extension.generateProjectMetadata.get()) {
+            if (!extension.generateSourceIndex.get() && !extension.generateProjectMetadata.get() && extension.includeScreenshots.get()) {
                 return@onVariants
             }
 

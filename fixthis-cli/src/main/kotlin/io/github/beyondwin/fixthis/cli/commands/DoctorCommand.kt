@@ -36,6 +36,7 @@ class DoctorCommand : CoreCliktCommand(name = "doctor") {
         if (jsonOutput) {
             echo(renderDoctorJsonReport(report))
         } else {
+            report.sourceIndex?.let { echo("Source index: $it") }
             report.checks.forEach { check ->
                 if (check.ok) {
                     echo("OK   ${check.label}")
@@ -55,6 +56,7 @@ class DoctorCommand : CoreCliktCommand(name = "doctor") {
 internal data class DoctorReport(
     val packageName: String?,
     val checks: List<DoctorCheckResult>,
+    val sourceIndex: String? = null,
 ) {
     val ok: Boolean = checks.all { it.ok }
     val readiness: FirstRunReadiness
@@ -134,6 +136,7 @@ internal fun renderDoctorJsonReport(report: DoctorReport): String = fixThisJson.
     buildJsonObject {
         put("schemaVersion", "1.0")
         put("ok", report.ok)
+        report.sourceIndex?.let { put("sourceIndex", it) }
         report.packageName?.let { put("packageName", it) }
         put(
             "readiness",

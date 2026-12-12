@@ -3,6 +3,7 @@ package io.github.beyondwin.fixthis.compose.sidekick.bridge
 import android.content.Context
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndex
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 
 private fun Context.hasAsset(path: String): Boolean = runCatching {
     assets.open(path).use { true }
@@ -11,19 +12,21 @@ private fun Context.hasAsset(path: String): Boolean = runCatching {
 internal fun Context.readSourceIndexResult(path: String): BridgeSourceIndexResult = if (!hasAsset(path)) {
     BridgeSourceIndexResult(sourceIndexAvailable = false)
 } else {
-    readSourceIndexAsset(path).fold(
-        onSuccess = ::decodeSourceIndex,
-        onFailure = ::sourceIndexUnavailable,
-    )
+    readSourceIndexAsset { assets.open(path) }
 }
+
+internal fun readSourceIndexAsset(open: () -> InputStream): BridgeSourceIndexResult = readBoundedIndex(open).fold(
+    onSuccess = ::decodeSourceIndex,
+    onFailure = ::sourceIndexUnavailable,
+)
 
 private fun decodeSourceIndex(json: String): BridgeSourceIndexResult = runCatching {
     BridgeSourceIndexResult(
         sourceIndexAvailable = true,
         sourceIndex = BridgeProtocol.json.decodeFromString(SourceIndex.serializer(), json),
     )
-}.getOrElse { error ->
-    sourceIndexUnavailable(error)
+}.getOrElse {
+    BridgeSourceIndexResult(sourceIndexAvailable = false, sourceIndexError = "Invalid source index JSON")
 }
 
 private fun sourceIndexUnavailable(error: Throwable): BridgeSourceIndexResult = BridgeSourceIndexResult(
@@ -31,8 +34,8 @@ private fun sourceIndexUnavailable(error: Throwable): BridgeSourceIndexResult = 
     sourceIndexError = error.message ?: error::class.java.simpleName,
 )
 
-private fun Context.readSourceIndexAsset(path: String): Result<String> = runCatching {
-    assets.open(path).use { input ->
+private fun readBoundedIndex(open: () -> InputStream): Result<String> = runCatching {
+    open().use { input ->
         val output = ByteArrayOutputStream()
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var total = 0

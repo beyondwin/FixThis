@@ -15,13 +15,31 @@ import org.junit.Test
 
 class DoctorCommandTest {
     @Test
+    fun optionalSourceIndexDiagnosesMissingInvalidAndOversizedWithoutLeakingParserOutput() {
+        for ((error, state) in listOf(null to "missing", "invalid raw input" to "invalid", "Source index asset exceeds 4194304 bytes" to "oversized")) {
+            val environment = object : DoctorEnvironment {
+                override fun requireAndroidProject(root: java.io.File) = Unit
+                override fun resolvePackageName(root: java.io.File, packageName: String?) = "sample"
+                override fun listDevices(root: java.io.File) = listOf(AdbDevice("emulator-5554", "device"))
+                override fun requestStatus(root: java.io.File, packageName: String) = Json.parseToJsonElement("""{"sourceIndexAvailable":false}""").jsonObject
+                override fun readSourceIndex(root: java.io.File, packageName: String) = Json.parseToJsonElement(if (error == null) "{}" else """{"sourceIndexError":"$error"}""").jsonObject
+            }
+            val report = DoctorService(environment).run("sample", java.io.File("."))
+            val json = renderDoctorJsonReport(report)
+            assertTrue(report.ok)
+            assertEquals(state, Json.parseToJsonElement(json).jsonObject["sourceIndex"]?.jsonPrimitive?.content)
+            assertFalse(json.contains("raw input"))
+        }
+    }
+
+    @Test
     fun doctorServiceReturnsSameReportShapeAsDoctorJsonRenderer() {
         val service = DoctorService(
             environment = object : DoctorEnvironment {
                 override fun requireAndroidProject(root: java.io.File) = Unit
                 override fun resolvePackageName(root: java.io.File, packageName: String?) = "com.example.agent"
                 override fun listDevices(root: java.io.File) = listOf(AdbDevice("emulator-5554", "device"))
-                override fun requestStatus(root: java.io.File, packageName: String) = Unit
+                override fun requestStatus(root: java.io.File, packageName: String) = Json.parseToJsonElement("{}").jsonObject
             },
         )
 

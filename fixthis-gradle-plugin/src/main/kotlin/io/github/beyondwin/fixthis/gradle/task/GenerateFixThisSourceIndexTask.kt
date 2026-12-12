@@ -74,6 +74,7 @@ abstract class GenerateFixThisSourceIndexTask : DefaultTask() {
         }
         val assetRoot = outputRoot.resolve("fixthis")
         assetRoot.mkdirs()
+        if (!includeScreenshots.get()) assetRoot.resolve("screenshots-disabled").writeText("off")
 
         if (generateSourceIndex.get()) {
             val requestedConventions = testTagConventionPatterns.get()
@@ -96,9 +97,7 @@ abstract class GenerateFixThisSourceIndexTask : DefaultTask() {
                 kotlinFiles = kotlinSourceFiles.files.flatMap { it.kotlinFiles() },
                 xmlFiles = resourceXmlFiles.files.flatMap { it.xmlFiles() },
             )
-            assetRoot.resolve("fixthis-source-index.json").writeText(
-                json.encodeToString(entries),
-            )
+            writeSourceIndex(assetRoot.resolve("fixthis-source-index.json"), json.encodeToString(entries))
         }
 
         if (generateProjectMetadata.get()) {

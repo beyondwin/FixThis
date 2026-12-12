@@ -23,9 +23,11 @@ abstract class FixThisExtension @Inject constructor(
     val generateProjectMetadata: Property<Boolean> =
         objects.property(Boolean::class.java).convention(true)
 
+    /** Disables debug sidekick screenshot capture when false, even without project metadata. */
     val includeScreenshots: Property<Boolean> =
         objects.property(Boolean::class.java).convention(true)
 
+    /** Build metadata only. The sidekick always redacts editable text. */
     val redactEditableText: Property<Boolean> =
         objects.property(Boolean::class.java).convention(true)
 
