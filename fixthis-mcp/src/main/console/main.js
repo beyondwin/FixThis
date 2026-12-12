@@ -1,4 +1,4 @@
-// @requires state.js, connection.js, devices.js, preview.js, annotations.js, history.js, prompt.js, rendering.js, sessions-polling.js, events.js, shortcuts.js, draftUseCases.js, draftCommandQueue.js, editorBackButton.js, inspectorFooterActions.js, pendingRecoveryUi.js, serverBuildChip.js, application/consoleStore.js, application/consoleEffects.js, adapters/browserPorts.js, adapters/browserRenderer.js
+// @requires state.js, connection.js, devices.js, preview.js, annotations.js, history.js, prompt.js, rendering.js, sessions-polling.js, events.js, shortcuts.js, draftUseCases.js, draftCommandQueue.js, editorBackButton.js, inspectorFooterActions.js, pendingRecoveryUi.js, serverBuildChip.js, application/consoleStore.js, application/consoleEffects.js, adapters/browserPorts.js, adapters/browserRenderer.js, presentation/studioPanels.js
             let pendingRecovery = null;
             const canonicalPorts = createBrowserConsolePorts({
               requestJson,
@@ -101,7 +101,9 @@
               event.preventDefault();
               const editorState = deriveEditorState(currentDraftWorkspace(), draftSelection(), selectedSavedAnnotation());
               if (editorState === 'saved') {
+                const selected = selectedSavedAnnotation();
                 closeSelectedSavedAnnotationDetail();
+                if (selected) draftItems.querySelector('[data-focus-saved="' + CSS.escape(selected.itemId) + '"]')?.focus();
                 return;
               }
               handleEditorBackClick({ state: editorState }, {
@@ -118,27 +120,6 @@
               handlePendingRecoveryBoundaryAction(action);
             });
             comment.addEventListener('input', updateSelectedAnnotationComment);
-
-            function friendlyErrorMessage(message) {
-              const raw = String(message || '');
-              const lower = raw.toLowerCase();
-              if (
-                raw.includes('Bridge closed before sending a response') ||
-                (lower.includes('bridge') && lower.includes('timed out')) ||
-                raw.includes('Could not connect to FixThis bridge')
-              ) {
-                return 'Connection paused. Your work is saved.';
-              }
-              if (raw.includes('DEVICE_NOT_AVAILABLE')) return 'Check your phone, then try again.';
-              return raw;
-            }
-
-            function showError(cause) {
-              showStatus(
-                friendlyErrorMessage(cause && cause.message ? cause.message : cause),
-                { variant: 'error', assertive: true },
-              );
-            }
 
             function applyDraftHistoryChange(direction) {
               const workspace = currentDraftWorkspace();
@@ -441,6 +422,8 @@
               for (const slot of __fixthisDisposers) slot?.dispose?.();
             };
 
+            const studioPanels = initStudioPanels();
+            __fixthisDisposers.push(studioPanels);
             initializePreviewIntervalSelect();
             applyPreviewZoom();
             mountServerBuildChip();

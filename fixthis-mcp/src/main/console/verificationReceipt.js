@@ -109,7 +109,7 @@ function verificationAfterScreenshotUrl(session, receipt) {
 function verificationScreenshotsHtml(session, receipt) {
   const baselineUrl = verificationBaselineScreenshotUrl(session, receipt);
   const afterUrl = verificationAfterScreenshotUrl(session, receipt);
-  if (!baselineUrl && !afterUrl) return '';
+  if (!baselineUrl && !afterUrl) return '<p>Before unavailable · After unavailable</p>';
   const figure = (url, caption, alt, ariaLabel) => '<figure class="verification-screenshot">' +
     '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener" aria-label="' + escapeHtml(ariaLabel) + '">' +
       '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt) + '" loading="lazy" decoding="async">' +
@@ -122,13 +122,13 @@ function verificationScreenshotsHtml(session, receipt) {
       'Before',
       'Baseline screenshot captured before the change',
       'Open baseline screenshot',
-    ) : '') +
+    ) : '<span>Before unavailable</span>') +
     (afterUrl ? figure(
       afterUrl,
       'After',
       'Screenshot captured for this verification receipt',
       'Open verification screenshot',
-    ) : '') +
+    ) : '<span>After unavailable</span>') +
   '</div>';
 }
 

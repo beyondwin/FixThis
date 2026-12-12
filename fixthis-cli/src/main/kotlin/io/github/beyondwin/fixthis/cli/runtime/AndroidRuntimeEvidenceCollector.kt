@@ -123,7 +123,7 @@ class AndroidRuntimeEvidenceCollector(
         val exitResult = execute(plan.exitInfo)
         val results = listOf(app.result, crashResult, exitResult)
         results.flatMapTo(warnings) { RuntimeEvidenceParsers.warnings(it) }
-        val failures = listOf(app.failure, RuntimeEvidenceParsers.failure(crashResult), RuntimeEvidenceParsers.failure(exitResult))
+        val failures = listOf(app.failure, RuntimeEvidenceParsers.failure(crashResult.logcatDiagnostics()), RuntimeEvidenceParsers.failure(exitResult))
         return CliRuntimeEvidenceResult(
             kind = CliRuntimeEvidenceKind.LOGCAT_WINDOW,
             status = RuntimeEvidenceResultSupport.aggregateStatus(failures, warnings),
@@ -152,11 +152,12 @@ class AndroidRuntimeEvidenceCollector(
                 logcatSince = timestamp.takeIf { useTimestamp },
             )
             val result = execute(command)
-            val failure = RuntimeEvidenceParsers.failure(result)
+            val diagnostics = result.logcatDiagnostics()
+            val failure = RuntimeEvidenceParsers.failure(diagnostics)
             if (failure != RuntimeEvidenceFailure.UNSUPPORTED) {
                 return AppLogCollection(command.arguments, result, failure)
             }
-            val changed = when (RuntimeEvidenceParsers.unsupportedLogcatOption(result)) {
+            val changed = when (RuntimeEvidenceParsers.unsupportedLogcatOption(diagnostics)) {
                 UnsupportedLogcatOption.PID -> usePid.disable(warnings, "pid_filter_unsupported") { usePid = false }
                 UnsupportedLogcatOption.TIMESTAMP -> useTimestamp.disable(warnings, "timestamp_filter_unsupported") { useTimestamp = false }
                 UnsupportedLogcatOption.BOTH -> {
@@ -241,3 +242,11 @@ class AndroidRuntimeEvidenceCollector(
         }
     }
 }
+
+// Both logcat commands use -v epoch. Message text is evidence, including
+// messages about unsupported features. Only diagnostics may trigger fallback.
+private val epochRecord = Regex("""^\s*\d+\.\d+\s+\d+\s+\d+\s+[A-Z]\s""")
+
+private fun AdbExecutionResult.logcatDiagnostics(): AdbExecutionResult = copy(
+    stdout = stdout.lineSequence().filterNot(epochRecord::containsMatchIn).joinToString("\n"),
+)

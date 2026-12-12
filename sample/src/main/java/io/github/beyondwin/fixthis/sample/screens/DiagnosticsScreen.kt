@@ -1,13 +1,12 @@
 package io.github.beyondwin.fixthis.sample.screens
 
-import android.graphics.Color
 import android.widget.TextView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -27,10 +27,8 @@ import io.github.beyondwin.fixthis.sample.components.SparklineSurface
 import io.github.beyondwin.fixthis.sample.components.StateChip
 import io.github.beyondwin.fixthis.sample.components.StudioHeader
 import io.github.beyondwin.fixthis.sample.model.FixThisDemoData
+import io.github.beyondwin.fixthis.sample.screenInsets
 
-private const val ANDROID_VIEW_BACKGROUND_RED = 49
-private const val ANDROID_VIEW_BACKGROUND_GREEN = 79
-private const val ANDROID_VIEW_BACKGROUND_BLUE = 124
 private const val ANDROID_VIEW_HORIZONTAL_PADDING = 24
 private const val ANDROID_VIEW_VERTICAL_PADDING = 18
 private const val ANDROID_VIEW_HEIGHT_DP = 72
@@ -43,7 +41,7 @@ fun DiagnosticsScreen(padding: PaddingValues) {
             .fillMaxSize()
             .padding(padding)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(screenInsets()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         StudioHeader(
@@ -55,6 +53,7 @@ fun DiagnosticsScreen(padding: PaddingValues) {
         SparklineSurface()
         Text("Semantic signal timeline", style = MaterialTheme.typography.titleSmall)
         SparklineSurface(
+            bars = true,
             modifier = Modifier.semantics {
                 contentDescription = "Semantic signal timeline"
             },
@@ -72,7 +71,6 @@ fun DiagnosticsScreen(padding: PaddingValues) {
         PreviewPanel(
             title = "Weak semantic preview",
             subtitle = "Area selection should remain useful on this visual block.",
-            height = 96.dp,
         )
         InfoRow(
             title = "Very long diagnostic row label that should wrap without breaking Smart Select behavior",
@@ -90,23 +88,17 @@ fun DiagnosticsScreen(padding: PaddingValues) {
 @Composable
 private fun androidViewInteropFixture() {
     Text("AndroidView interop preview", style = MaterialTheme.typography.titleSmall)
+    val surface = MaterialTheme.colorScheme.surfaceVariant.toArgb()
+    val ink = MaterialTheme.colorScheme.onSurface.toArgb()
     AndroidView(
         modifier = Modifier
             .testTag("comp:NativeChartHost:chart")
             .fillMaxWidth()
-            .height(ANDROID_VIEW_HEIGHT_DP.dp),
+            .heightIn(min = ANDROID_VIEW_HEIGHT_DP.dp),
         factory = { context ->
             TextView(context).apply {
                 text = "Native AndroidView target"
                 contentDescription = "Native AndroidView target"
-                setTextColor(Color.WHITE)
-                setBackgroundColor(
-                    Color.rgb(
-                        ANDROID_VIEW_BACKGROUND_RED,
-                        ANDROID_VIEW_BACKGROUND_GREEN,
-                        ANDROID_VIEW_BACKGROUND_BLUE,
-                    ),
-                )
                 setPadding(
                     ANDROID_VIEW_HORIZONTAL_PADDING,
                     ANDROID_VIEW_VERTICAL_PADDING,
@@ -114,6 +106,10 @@ private fun androidViewInteropFixture() {
                     ANDROID_VIEW_VERTICAL_PADDING,
                 )
             }
+        },
+        update = {
+            it.setTextColor(ink)
+            it.setBackgroundColor(surface)
         },
     )
 }

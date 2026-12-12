@@ -144,6 +144,23 @@ internal class ConsoleConnectionService(
         return try {
             bridge.heartbeat(session.packageName)
             val availability = readAvailabilitySignals(session.packageName)
+            // A package-replaced receiver can start the bridge before any Activity exists.
+            if (availability?.needsActivityLaunch() == true) {
+                return ConsoleConnectionStatus(
+                    state = ConsoleConnectionState.OPEN_APP,
+                    headline = "Open the app",
+                    message = "Open the debug app to capture its first screen.",
+                    primaryAction = ConsoleConnectionAction.OPEN_APP,
+                    selectedDevice = selectedDevice.toConnectionDevice(selectedSerial),
+                    devices = connectionDevices,
+                    packageName = session.packageName,
+                    availability = availability,
+                    readiness = FirstRunReadinessCatalog.needsAppLaunch(
+                        cause = "The bridge is connected but no activity is open.",
+                    ),
+                    details = ConsoleConnectionDetails(deviceState = "device", bridgeState = "connected"),
+                )
+            }
             ConsoleConnectionStatus(
                 state = ConsoleConnectionState.READY,
                 headline = "Ready",
@@ -240,4 +257,9 @@ internal class ConsoleConnectionService(
     private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
+}
+
+private fun ConsoleAvailabilitySignals.needsActivityLaunch(): Boolean {
+    if (screenInteractive == false || keyguardLocked == true || pictureInPicture == true) return false
+    return appForeground == false && activity == null && rootsCount == 0
 }

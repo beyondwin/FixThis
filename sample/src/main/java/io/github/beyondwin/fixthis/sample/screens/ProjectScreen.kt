@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,13 +26,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.github.beyondwin.fixthis.sample.codeFont
 import io.github.beyondwin.fixthis.sample.components.InfoRow
 import io.github.beyondwin.fixthis.sample.components.PreviewPanel
 import io.github.beyondwin.fixthis.sample.components.SectionHeader
 import io.github.beyondwin.fixthis.sample.components.SeverityChip
 import io.github.beyondwin.fixthis.sample.components.StateChip
-import io.github.beyondwin.fixthis.sample.components.StudioHeader
 import io.github.beyondwin.fixthis.sample.model.FixThisDemoData
+import io.github.beyondwin.fixthis.sample.screenInsets
 
 @Composable
 fun ProjectScreen(padding: PaddingValues) {
@@ -44,16 +46,13 @@ fun ProjectScreen(padding: PaddingValues) {
             .fillMaxSize()
             .padding(padding)
             .testTag("screen:Project:list"),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = screenInsets(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                StudioHeader(
-                    title = item.id,
-                    subtitle = item.title,
-                    status = item.state.label,
-                )
+                Text(item.id, fontFamily = codeFont, color = MaterialTheme.colorScheme.primary)
+                Text(item.title, style = MaterialTheme.typography.headlineMedium)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -66,6 +65,7 @@ fun ProjectScreen(padding: PaddingValues) {
         item {
             PreviewPanel(
                 title = "Affected preview",
+                payment = true,
                 subtitle = "${item.screenName} - ${item.captureLabel}",
             )
         }

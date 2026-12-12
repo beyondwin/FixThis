@@ -1,4 +1,4 @@
-// @requires annotations.js, runtimeEvidence.js, verificationReceipt.js, viewmodel/reliabilityPresentation.js, domain/targetReliabilityViewModel.js, presentation/selectionOverlayView.js
+// @requires presentation/editorSelection.js, annotations.js, runtimeEvidence.js, verificationReceipt.js, viewmodel/reliabilityPresentation.js, domain/targetReliabilityViewModel.js, presentation/selectionOverlayView.js
             function itemBounds(item) {
               return boundsForTarget(item?.target) || item?.bounds || item?.target?.bounds || null;
             }
@@ -139,7 +139,8 @@
             function detailMetaHtml(item, index) {
               const time = item?.updatedAtEpochMillis || item?.createdAtEpochMillis || null;
               return '<div class="detail-meta">' +
-                '<span>#' + escapeHtml(String(annotationDisplayNumber(item, index))) + '</span>' +
+                '<span>' + escapeHtml(String(item.draftItemId ? index + 1 : annotationDisplayNumber(item, index))) + '</span>' +
+                '<strong>' + escapeHtml(item.draftItemId ? annotationTitle(item, index) : targetLabel(item)) + '</strong>' +
                 '<span>' + escapeHtml(statusLabel(item)) + '</span>' +
                 '<span>' + escapeHtml(time ? formatTime(time) : '-') + '</span>' +
               '</div>';
@@ -205,9 +206,17 @@
             function renderAnnotationDetail(item, index) {
               const severity = annotationSeverity(item);
               const status = annotationStatus(item);
-              pendingItems.innerHTML =
+              pendingItems.querySelector('[data-draft-editor]').innerHTML =
                 '<div class="annotation-detail">' +
                   '<button type="button" class="annotation-back" data-back-annotations>← All annotations</button>' +
+                  detailMetaHtml(item, index) +
+                  '<section class="annotation-section">' +
+                    '<h3>Request</h3>' +
+                    '<div class="annotation-field">' +
+                      '<label for="annotationCommentInput">Comment</label>' +
+                      '<textarea id="annotationCommentInput" class="annotation-textarea" rows="4">' + escapeHtmlValue(item.comment) + '</textarea>' +
+                    '</div>' +
+                  '</section>' +
                   '<section class="annotation-section">' +
                     '<h3>Target</h3>' +
                     '<div class="annotation-field">' +
@@ -217,13 +226,6 @@
                     evidenceGridHtml([['Bounds', item.bounds ? formatBounds(item.bounds) : '-']]) +
                   '</section>' +
                   '<section class="annotation-section">' +
-                    '<h3>Request</h3>' +
-                    '<div class="annotation-field">' +
-                      '<label for="annotationCommentInput">Comment</label>' +
-                      '<textarea id="annotationCommentInput" class="annotation-textarea">' + escapeHtmlValue(item.comment) + '</textarea>' +
-                    '</div>' +
-                  '</section>' +
-                  '<section class="annotation-section">' +
                     '<h3>Status</h3>' +
                     '<div class="annotation-field">' +
                       '<label>Severity</label>' +
@@ -231,7 +233,7 @@
                         ['high', 'med', 'low'].map(value =>
                           '<button type="button" class="' + (severity === value ? 'active' : '') + '" data-set-severity="' + value + '"' +
                             ' aria-pressed="' + (severity === value ? 'true' : 'false') + '"' +
-                            (severity === value ? ' style="background:' + severityColor(value) + '; color: var(--bg-0);"' : '') + '>' +
+                            '>' +
                             escapeHtml(value === 'med' ? 'Med' : value) +
                           '</button>'
                         ).join('') +
@@ -255,6 +257,7 @@
                 '</div>';
               const labelInput = document.getElementById('annotationLabelInput');
               const commentInput = document.getElementById('annotationCommentInput');
+              identifyInputs([labelInput, commentInput], item.draftItemId, draftWorkspace.workspaceId);
               labelInput.addEventListener('input', event => {
                 updatePendingDraftItem(item.draftItemId, { label: event.target.value }, { recordHistory: false });
                 updateComposerState();
@@ -285,6 +288,7 @@
                   renderPreviewOnly();
                   renderInspectorRegion();
                   renderCurrentSessionList();
+                  pendingItems.querySelector('[data-focus-pending="' + index + '"]')?.focus();
                 });
               });
               pendingItems.querySelector('[data-delete-current]').addEventListener('click', () => {
@@ -316,54 +320,12 @@
               return savedEvidenceItems().find(item => item.itemId === focused) || null;
             }
 
-            function renderSavedEvidenceOverlay(overlay, image, items) {
-              const allSavedItems = savedEvidenceItems();
-              const focused = toolMode.getState().focusedSavedItemId;
-              items.forEach((item, index) => {
-                const savedIndex = Math.max(0, allSavedItems.findIndex(savedItem => savedItem.itemId === item.itemId));
-                const displayNumber = annotationDisplayNumber(item, savedIndex);
-                renderOverlayBox(
-                  overlay,
-                  image,
-                  boundsForTarget(item.target),
-                  String(displayNumber),
-                  false,
-                  item.itemId === focused,
-                  savedIndex,
-                  '',
-                  severityColor(annotationSeverity(item)),
-                  () => focusSavedEvidenceItem(item.itemId)
-                );
-              });
-            }
-
-            function savedScreenOrdinalLookup() {
-              const screens = state.session?.screens || [];
-              const ordered = [...screens].sort((left, right) =>
-                (left.capturedAtEpochMillis || 0) - (right.capturedAtEpochMillis || 0) ||
-                String(left.screenId || '').localeCompare(String(right.screenId || ''))
-              );
-              const ordinalByScreenId = new Map();
-              ordered.forEach((screen, index) => ordinalByScreenId.set(screen.screenId, index + 1));
-              return ordinalByScreenId;
-            }
-
-            function savedScreenHeaderHtml(item, ordinalByScreenId, isFirst) {
-              const screen = (state.session?.screens || []).find(s => s.screenId === item.screenId);
-              const ordinal = ordinalByScreenId.get(item.screenId) || ordinalByScreenId.size + 1;
-              const time = screen?.capturedAtEpochMillis ? formatTime(screen.capturedAtEpochMillis) : '-';
-              return '<div class="ann-screen-header' + (isFirst ? ' first' : '') + '">' +
-                escapeHtml('Screen ' + ordinal + ' · ' + time) +
-              '</div>';
-            }
-
             function renderSavedEvidenceGroups() {
               const items = savedEvidenceItems();
               const selected = selectedSavedAnnotation();
-              if (selected) {
-                renderSavedAnnotationDetail(selected, items.findIndex(item => item.itemId === selected.itemId));
-                return;
-              }
+              if (selected && editingItem(draftItems, selected.itemId, state.session.sessionId) &&
+                  draftItems.querySelector('.annotation-detail')?.dataset.phase === lifecyclePhase(selected)) return;
+              const restoreSelection = rememberEditorSelection(draftItems);
               if (items.length) {
                 const ordinalByScreenId = savedScreenOrdinalLookup();
                 let prevScreenId = null;
@@ -371,16 +333,17 @@
                   const commentText = firstLine(item.comment || 'No comment');
                   const hasComment = Boolean(String(item.comment || '').trim());
                   const phase = lifecyclePhase(item);
-                  const color = severityColor(annotationSeverity(item));
+
                   const displayNumber = annotationDisplayNumber(item, index);
                   let header = '';
                   if (item.screenId !== prevScreenId) {
                     header = savedScreenHeaderHtml(item, ordinalByScreenId, prevScreenId === null);
                     prevScreenId = item.screenId;
                   }
+                  if (item === selected) return header + '<div data-saved-editor></div>';
                   return header +
-                    '<button type="button" class="ann-row saved-item-row ' + (item.itemId === toolMode.getState().focusedSavedItemId ? 'active' : '') + '" style="--annotation-color:' + color + '" data-phase="' + escapeHtml(phase) + '" data-item-id="' + escapeHtml(item.itemId) + '" data-focus-saved="' + escapeHtml(item.itemId) + '">' +
-                      '<span class="ann-row-num" style="background:' + color + '">' + escapeHtml(String(displayNumber)) + '</span>' +
+                    '<button type="button" class="ann-row saved-item-row ' + (item.itemId === toolMode.getState().focusedSavedItemId ? 'active' : '') + '" data-phase="' + escapeHtml(phase) + '" data-item-id="' + escapeHtml(item.itemId) + '" data-focus-saved="' + escapeHtml(item.itemId) + '">' +
+                      '<span class="ann-row-num">' + escapeHtml(String(displayNumber)) + '</span>' +
                       '<span class="ann-row-body">' +
                         '<span class="ann-row-title">' + escapeHtml(targetLabel(item)) + '</span>' +
                         '<span class="ann-row-comment ' + (hasComment ? '' : 'empty-comment') + '">' + escapeHtml(commentText) + '</span>' +
@@ -394,8 +357,19 @@
               } else {
                 draftItems.innerHTML = '<div class="empty-state"><div class="empty-title">No saved annotations yet.</div><div class="empty-body">Use <b>Annotate</b> to freeze the preview and add comments.</div>' + startAnnotatingButtonHtml() + '</div>';
               }
+              if (selected) renderSavedAnnotationDetail(selected, items.indexOf(selected));
+              restoreSelection();
               draftItems.querySelectorAll('[data-focus-saved]').forEach(button => {
-                button.addEventListener('click', () => focusSavedEvidenceItem(button.dataset.focusSaved));
+                button.addEventListener('click', async () => {
+                  const owner = state.session.sessionId;
+                  const id = button.dataset.focusSaved;
+                  try {
+                    if (draftFlow() && await resolvePendingBeforeBoundary('open-session', owner) !== 'continue') return;
+                    if (state.session?.sessionId === owner) focusSavedEvidenceItem(id);
+                  } catch (cause) {
+                    showError(cause);
+                  }
+                });
               });
               bindStartAnnotatingButtons(draftItems);
             }
@@ -452,7 +426,7 @@
                 }
                 return '';
               })();
-              draftItems.innerHTML =
+              draftItems.querySelector('[data-saved-editor]').innerHTML =
                 '<div class="annotation-detail" data-phase="' + escapeHtml(phase) + '">' +
                   banner +
                   '<section class="annotation-section request-section">' +
@@ -460,7 +434,7 @@
                     detailMetaHtml(item, index) +
                     '<div class="annotation-field">' +
                       '<label for="annotationCommentInput">Comment</label>' +
-                      '<textarea id="annotationCommentInput" class="annotation-textarea"' + dis + '>' + escapeHtmlValue(item.comment) + '</textarea>' +
+                      '<textarea id="annotationCommentInput" class="annotation-textarea" rows="4"' + dis + '>' + escapeHtmlValue(item.comment) + '</textarea>' +
                     '</div>' +
                     '<div class="annotation-field">' +
                       '<label>Severity</label>' +
@@ -468,7 +442,7 @@
                         ['high', 'med', 'low'].map(value =>
                           '<button type="button" class="' + (severity === value ? 'active' : '') + '" data-set-severity="' + value + '"' +
                             ' aria-pressed="' + (severity === value ? 'true' : 'false') + '"' +
-                            (severity === value ? ' style="background:' + severityColor(value) + '; color: var(--bg-0);"' : '') + dis + '>' +
+                            dis + '>' +
                             escapeHtml(value === 'med' ? 'Med' : value) +
                           '</button>'
                         ).join('') +
@@ -497,11 +471,12 @@
                   '<section class="annotation-section evidence-section">' +
                     evidenceDetailsHtml(item) +
                   '</section>' +
-                  verificationReceiptSectionHtml(state.session, item) +
                   runtimeEvidenceSectionHtml(item) +
+                  verificationReceiptSectionHtml(state.session, item) +
                 '</div>';
               const labelInput = draftItems.querySelector('#annotationLabelInput');
               const commentInput = draftItems.querySelector('#annotationCommentInput');
+              identifyInputs([labelInput, commentInput], item.itemId, editSessionId);
               labelInput.addEventListener('input', event => {
                 if (!editable) return;
                 item.label = event.target.value;
@@ -518,10 +493,6 @@
                 updateComposerState();
               });
               commentInput.addEventListener('change', () => {
-                if (!editable) return;
-                persistSavedEvidenceItem(item, editSessionId).catch(showError);
-              });
-              commentInput.addEventListener('blur', () => {
                 if (!editable) return;
                 persistSavedEvidenceItem(item, editSessionId).catch(showError);
               });
@@ -548,18 +519,25 @@
               });
               draftItems.querySelectorAll('[data-resave-current]').forEach(button => {
                 button.addEventListener('click', async () => {
+                  if (button.disabled || editSessionId !== state.session?.sessionId) return;
+                  button.disabled = true;
                   try {
+                    await runtimeEvidenceController().awaitPolicySettled(editSessionId);
+                    if (editSessionId !== state.session?.sessionId) return;
                     const result = await requestJson('/api/agent-handoffs', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ itemIds: [item.itemId] }),
+                      body: JSON.stringify({ sessionId: editSessionId, itemIds: [item.itemId] }),
                     });
+                    if (editSessionId !== state.session?.sessionId) return;
                     setConsoleSession(result.session);
                     renderInspectorRegion();
                     renderPreviewOnly();
                     showSuccess('Re-saved to MCP ✓', 2000);
                   } catch (error) {
                     showError(error);
+                  } finally {
+                    button.disabled = false;
                   }
                 });
               });

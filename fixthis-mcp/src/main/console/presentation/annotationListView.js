@@ -11,10 +11,9 @@
             }
 
             function renderPendingItems() {
-              if (draftFocusIndex() != null && selectedAnnotation()) {
-                renderAnnotationDetail(selectedAnnotation(), draftFocusIndex());
-                return;
-              }
+              const focused = selectedAnnotation();
+              if (focused && editingItem(pendingItems, focused.draftItemId, draftWorkspace.workspaceId)) return;
+              const restoreSelection = rememberEditorSelection(pendingItems);
               // SIF-6: inline activity-drift warning + restart button. Visible
               // only while an draftFlow() is active and the most recent
               // checkActivityDrift() result reported drift=true.
@@ -32,10 +31,10 @@
                   const commentText = firstLine(item.comment || 'No comment');
                   const hasComment = Boolean(String(item.comment || '').trim());
                   const phase = lifecyclePhase(item);
-                  const color = severityColor(annotationSeverity(item));
+                  if (index === draftFocusIndex()) return '<div class="pending-item-row" data-draft-editor></div>';
                   const pendingItemIdAttr = item.itemId ? ' data-item-id="' + escapeHtml(item.itemId) + '"' : '';
-                  return '<button type="button" class="ann-row pending-item-row ' + (index === draftFocusIndex() ? 'active' : '') + '" style="--annotation-color:' + color + '" data-phase="' + escapeHtml(phase) + '"' + pendingItemIdAttr + ' data-focus-pending="' + index + '">' +
-                    '<span class="ann-row-num" style="background:' + severityColor(annotationSeverity(item)) + '">' + (index + 1) + '</span>' +
+                  return '<button type="button" class="ann-row pending-item-row ' + (index === draftFocusIndex() ? 'active' : '') + '" data-phase="' + escapeHtml(phase) + '"' + pendingItemIdAttr + ' data-focus-pending="' + index + '">' +
+                    '<span class="ann-row-num">' + (index + 1) + '</span>' +
                     '<span class="ann-row-body">' +
                       '<span class="ann-row-title">' + escapeHtml(annotationTitle(item, index)) + '</span>' +
                       '<span class="ann-row-comment ' + (hasComment ? '' : 'empty-comment') + '">' + escapeHtml(commentText) + '</span>' +
@@ -48,6 +47,8 @@
               pendingItems.querySelectorAll('[data-focus-pending]').forEach(button => {
                 button.addEventListener('click', () => focusPendingFeedbackItem(Number(button.dataset.focusPending)));
               });
+              if (focused) renderAnnotationDetail(focused, draftFocusIndex());
+              restoreSelection();
               const driftRestartButton = pendingItems.querySelector('[data-activity-drift-restart]');
               if (driftRestartButton) {
                 driftRestartButton.addEventListener('click', () => {
@@ -63,4 +64,24 @@
               container.querySelectorAll('[data-start-annotating]').forEach(button => {
                 button.addEventListener('click', () => enterAnnotateMode().catch(showError));
               });
+            }
+
+            function savedScreenOrdinalLookup() {
+              const screens = state.session?.screens || [];
+              const ordered = [...screens].sort((left, right) =>
+                (left.capturedAtEpochMillis || 0) - (right.capturedAtEpochMillis || 0) ||
+                String(left.screenId || '').localeCompare(String(right.screenId || ''))
+              );
+              const ordinalByScreenId = new Map();
+              ordered.forEach((screen, index) => ordinalByScreenId.set(screen.screenId, index + 1));
+              return ordinalByScreenId;
+            }
+
+            function savedScreenHeaderHtml(item, ordinalByScreenId, isFirst) {
+              const screen = (state.session?.screens || []).find(s => s.screenId === item.screenId);
+              const ordinal = ordinalByScreenId.get(item.screenId) || ordinalByScreenId.size + 1;
+              const time = screen?.capturedAtEpochMillis ? formatTime(screen.capturedAtEpochMillis) : '-';
+              return '<div class="ann-screen-header' + (isFirst ? ' first' : '') + '">' +
+                escapeHtml('Screen ' + ordinal + ' · ' + time) +
+              '</div>';
             }

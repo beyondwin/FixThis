@@ -121,27 +121,27 @@ class BridgeServer(
             } catch (_: Throwable) {
                 break
             }
-            scope.launch {
-                try {
-                    handleClient(client)
-                } finally {
-                    runCatching { client.close() }
-                }
-            }
+            scope.launch { handleClient(client) }
         }
     }
 
-    private suspend fun handleClient(client: LocalSocket) {
-        val input = client.inputStream
-        val output = client.outputStream
-        while (scope.isActive) {
-            val request = try {
-                BridgeProtocol.readFrame(input) ?: return
-            } catch (_: Throwable) {
-                return
+    internal suspend fun handleClient(client: LocalSocket) {
+        try {
+            val input = client.inputStream
+            val output = client.outputStream
+            while (scope.isActive) {
+                val request = try {
+                    BridgeProtocol.readFrame(input) ?: break
+                } catch (_: IllegalArgumentException) {
+                    return // Invalid frame length.
+                }
+                BridgeProtocol.writeFrame(output, handleRequest(request))
             }
-            val response = handleRequest(request)
-            BridgeProtocol.writeFrame(output, response)
+        } catch (_: IOException) {
+            // The desktop client can time out and close its socket during capture.
+            return
+        } finally {
+            runCatching { client.close() }
         }
     }
 

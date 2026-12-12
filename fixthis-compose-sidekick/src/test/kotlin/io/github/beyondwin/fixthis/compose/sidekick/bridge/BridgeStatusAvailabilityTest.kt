@@ -98,6 +98,30 @@ class BridgeStatusAvailabilityTest {
     }
 
     @Test
+    fun `late bridge observes the first resume and tracks replacement and destruction`() = runBlocking {
+        val lifecycle = FixThisActivityLifecycleCallbacks()
+        val first = Robolectric.buildActivity(Activity::class.java).setup().get()
+        lifecycle.onActivityResumed(first)
+        val environment = AndroidBridgeEnvironment(
+            context = ApplicationProvider.getApplicationContext(),
+            sidekickVersion = "test",
+            lifecycleCallbacks = lifecycle,
+        )
+
+        assertEquals(first.javaClass.name, environment.status().activity)
+        lifecycle.onActivityPaused(first)
+        val next = Robolectric.buildActivity(Activity::class.java).setup().get()
+        lifecycle.onActivityResumed(next)
+        lifecycle.onActivityDestroyed(first)
+        assertEquals(next, lifecycle.lastResumedActivity())
+        assertEquals(next.javaClass.name, environment.inspectCurrentScreen().activity)
+        lifecycle.onActivityPaused(next)
+        lifecycle.onActivityDestroyed(next)
+        assertNull(lifecycle.lastResumedActivity())
+        assertNull(environment.status().activity)
+    }
+
+    @Test
     fun `runtime status reports availability from collaborators`() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val powerManager = app.getSystemService(Context.POWER_SERVICE) as PowerManager

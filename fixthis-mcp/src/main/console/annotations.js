@@ -49,22 +49,6 @@
               return item.label || pendingTargetLabel(item) + ' #' + (index + 1);
             }
 
-            function severityColor(severity) {
-              if (severity === 'high') return '#f26d6d';
-              if (severity === 'low') return '#5bb4e8';
-              return '#e6b45a';
-            }
-
-            function colorWithAlpha(color, alpha) {
-              const match = String(color || '').match(/^#([0-9a-f]{6})$/i);
-              if (!match) return color;
-              const hex = match[1];
-              const red = parseInt(hex.slice(0, 2), 16);
-              const green = parseInt(hex.slice(2, 4), 16);
-              const blue = parseInt(hex.slice(4, 6), 16);
-              return 'rgba(' + red + ', ' + green + ', ' + blue + ', ' + alpha + ')';
-            }
-
             function naturalPointFromEvent(event, image) {
               const rect = image.getBoundingClientRect();
               if (!image.naturalWidth || !image.naturalHeight || !rect.width || !rect.height) {
@@ -132,7 +116,7 @@
             function updateComposerState() {
               const hasPromptAnnotations = currentPromptAnnotations().length > 0;
               const promptDecision = decideCurrentStudioWorkflow(StudioWorkflowAction.SAVE_TO_MCP_CLICKED);
-              const promptDisabled = !hasPromptAnnotations ||
+              const promptDisabled = !hasPromptAnnotations || document.getElementById('reloadNotice')?.hidden === false ||
                 pollingUseCases.getState().promptActionInFlight ||
                 promptDecision.type === StudioWorkflowDecisionType.BLOCK;
               const selectedSaved = selectedSavedAnnotation();
@@ -390,6 +374,11 @@
                   }
                   return;
                 }
+                if (!hasRenderablePreviewImage(state.preview.screen)) {
+                  renderPreviewOnly();
+                  showWarning('No screenshot for this preview. Retry capture before annotating.');
+                  return;
+                }
                 const ports = createBrowserDraftPorts();
                 const nextWorkspace = await startDraftFreeze(draftWorkspace, {
                   sessionId: state.session?.sessionId || null,
@@ -451,6 +440,7 @@
               renderPreviewOnly();
               renderInspectorRegion();
               renderCurrentSessionList();
+              studioPanels.inspect(true);
               return createdItem;
             }
 
@@ -482,6 +472,7 @@
               comment.value = draftItemList()[index]?.comment || '';
               renderPreviewOnly();
               renderInspectorRegion();
+              studioPanels.inspect(false);
             }
 
             function focusSavedEvidenceItem(itemId) {
@@ -493,6 +484,7 @@
               comment.value = '';
               renderPreviewOnly();
               renderInspectorRegion();
+              studioPanels.inspect(false);
             }
 
             function normalizedPersistedStatus(status) {
@@ -557,24 +549,6 @@
               updateComposerState();
             }
 
-            function saveResidualPinOnlyDraft(items, options = {}) {
-              if (!draftWorkspace?.workspaceId || !items.length) return;
-              const ports = createBrowserDraftPorts();
-              const workspace = {
-                ...draftWorkspace,
-                workspaceId: ports.ids.nextWorkspaceId(),
-                revision: 1,
-                items,
-                history: { undoStack: [], redoStack: [] },
-              };
-              ports.storage.saveWorkspace(draftWorkspaceRecoveryEnvelope(workspace));
-              if (options.keepActive) {
-                replaceDraftWorkspace(workspace);
-                persistCurrentPendingState();
-              }
-              return workspace;
-            }
-
             async function persistPendingFeedbackItems(options = {}) {
               if (!draftWorkspace?.workspaceId) return;
               if (!draftWorkspaceItems(draftWorkspace).length) throw new Error('Add at least one pending feedback item.');
@@ -583,7 +557,8 @@
               const allowBlankComments = Boolean(options.allowBlankComments);
               const forceMismatchOverride = Boolean(options.forceMismatchOverride);
               const keepResidualDraftActive = options.keepResidualDraftActive !== false;
-              const items = draftWorkspaceItems(draftWorkspace);
+              const source = currentDraftWorkspace();
+              const items = draftWorkspaceItems(source);
               const residualPinOnlyItems = onlyWrittenComments ? pinOnlyDraftItems(items) : [];
               if (!allowFallbackComments && !onlyWrittenComments && !allowBlankComments && items.some(item => !String(item.comment || '').trim())) throw new Error('Add a comment to every annotation before saving.');
               if (onlyWrittenComments && !commentedDraftItems(items).length) throw new Error('Add a comment to at least one annotation before sending.');
@@ -596,13 +571,17 @@
                 const saveWorkspace = onlyWrittenComments
                   ? { ...workspace, items: draftWorkspaceItems(workspace).filter(hasWrittenAnnotationComment) }
                   : workspace;
-                return await persistDraftWorkspace(saveWorkspace, createBrowserDraftPorts(), {
+                const saved = await persistDraftWorkspace(saveWorkspace, createBrowserDraftPorts(), {
                   allowBlankComments,
                   onlyWrittenComments,
                   allowFallbackComments,
                   forceMismatchOverride,
                 });
+                // A rejected subset never owns the full local list.
+                if (saved.conflict) saved.workspace = { ...saved.workspace, items: workspace.items };
+                return saved;
               });
+              if (!result.applied || source.context.sessionId !== state.session?.sessionId) return null;
               if (result?.result?.conflict?.error === 'screen_fingerprint_mismatch') {
                 const conflict = result.result.conflict;
                 const choice = await promptScreenFingerprintMismatch(conflict.frozenFingerprint, conflict.currentFingerprint);
@@ -612,15 +591,34 @@
                 if (choice === 'recapture') {
                   replaceDraftWorkspace(createEmptyDraftWorkspace());
                   setConsolePreview(null);
+                  toolMode.enterSelect();
+                  render();
                   startLivePreviewPolling();
+                  await refreshPreview();
                   return null;
                 }
                 return null;
               }
+              const conflict = result.result?.conflict;
+              if (conflict?.action === 'useServer') {
+                const server = conflict.staleDraft?.serverDraft;
+                if (server?.sessionId !== source.context.sessionId || !Array.isArray(server.items)) {
+                  showWarning('The saved draft is unavailable. Your local edits are still here.');
+                  return null;
+                }
+                resetComposer();
+                setConsoleSession(server);
+                render();
+              }
+              if (conflict) return null;
               if (result?.result?.session) {
                 setConsoleSession(result.result.session);
                 setConsolePreview(null);
-                if (onlyWrittenComments && keepResidualDraftActive) saveResidualPinOnlyDraft(residualPinOnlyItems, { keepActive: true });
+                // SAVE_SUCCEEDED has already emptied the command queue's workspace.
+                const residual = saveResidualPinOnlyDraft(source, residualPinOnlyItems, { keepActive: keepResidualDraftActive });
+                if (!draftFlow()) toolMode.enterSelect();
+                if (residual) options.onResidual?.(residual);
+                render();
                 return state.session;
               }
               await refreshSessionsWhenEventsDisconnected();

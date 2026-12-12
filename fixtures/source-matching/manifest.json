@@ -118,7 +118,7 @@
         {
           "id": "fixthis-sample-shared-header-medium-cap",
           "mode": "runtime-trust",
-          "trustPurpose": "reused component definition (StudioHeader, 4 call sites) stays capped below HIGH even with call-site ranking",
+          "trustPurpose": "reused component definition (StudioHeader, 3 call sites) stays capped below HIGH even with call-site ranking",
           "runtimeTarget": { "testTag": "comp:StudioHeader:root" },
           "expectedTop3PathContains": "sample/src/main/java/io/github/beyondwin/fixthis/sample/components/StudioHeader.kt",
           "expectedConfidence": "low-or-medium",
@@ -141,7 +141,7 @@
           "mode": "runtime-trust",
           "trustPurpose": "visual-only Diagnostics sparkline area remains caveated and never promotes nearby source context to high confidence",
           "navigateBefore": { "contentDescription": "Diagnostics tab" },
-          "runtimeTarget": { "visualArea": { "left": 24, "top": 160, "right": 360, "bottom": 260 } },
+          "runtimeTarget": { "visualArea": { "left": 72, "top": 680, "right": 360, "bottom": 780 } },
           "expectedConfidence": "low-or-medium",
           "mustWarn": ["VISUAL_AREA_ONLY"],
           "mustNotHighConfidence": true
@@ -151,7 +151,7 @@
           "mode": "runtime-trust",
           "trustPurpose": "AndroidView interop target stays caveated as possible View ownership rather than exact Compose source ownership",
           "navigateBefore": { "contentDescription": "Diagnostics tab" },
-          "runtimeTarget": { "visualArea": { "left": 48, "top": 1020, "right": 1030, "bottom": 1168 } },
+          "runtimeTarget": { "visualArea": { "left": 72, "top": 1560, "right": 1008, "bottom": 1696 } },
           "expectedConfidence": "low-or-medium",
           "expectedBoundaryContextKinds": ["host"],
           "mustWarn": ["VISUAL_AREA_ONLY", "POSSIBLE_VIEW_INTEROP"],
@@ -161,13 +161,13 @@
           "id": "fixthis-sample-shared-component",
           "mode": "source-index",
           "expectedEntryPathContains": "sample/src/main/java/io/github/beyondwin/fixthis/sample/components/StudioHeader.kt",
-          "expectedSignal": { "kind": "SHARED_COMPONENT", "value": "4" }
+          "expectedSignal": { "kind": "SHARED_COMPONENT", "value": "3" }
         },
         {
           "id": "fixthis-sample-shared-header-diagnostics-call-site",
           "mode": "source-index",
           "expectedEntryPathContains": "sample/src/main/java/io/github/beyondwin/fixthis/sample/components/StudioHeader.kt",
-          "expectedSignal": { "kind": "SHARED_COMPONENT_CALL_SITE", "value": "sample/src/main/java/io/github/beyondwin/fixthis/sample/screens/DiagnosticsScreen.kt:49\tDiagnosticsScreen\tDiagnostics|Inspect selection quality and semantic coverage.|Live" }
+          "expectedSignal": { "kind": "SHARED_COMPONENT_CALL_SITE", "value": "src/main/java/io/github/beyondwin/fixthis/sample/screens/DiagnosticsScreen.kt:47\tDiagnosticsScreen\tDiagnostics|Inspect selection quality and semantic coverage.|Live" }
         },
         {
           "id": "fixthis-sample-screen-convention-strict-tag",

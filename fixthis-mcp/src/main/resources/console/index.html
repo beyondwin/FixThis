@@ -15,77 +15,16 @@
           </div>
           <div class="studio-shell">
             <header class="studio-topbar">
-              <div class="studio-brand">
-                <div class="studio-mark" aria-hidden="true"></div>
+              <div class="studio-brand" aria-label="FixThis Studio" role="img">
+                <svg class="studio-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><path fill="#ff5227" d="M3 3h31L27 10H10v17l-7 7zM14 14h16l-7 7h-2v2l-7 7z"/></svg>
                 <div>
                   <h1>FixThis</h1>
                   <div class="brand-caption">Studio</div>
                 </div>
               </div>
-              <div class="studio-context">
-                <div id="deviceControl" class="device-control" data-connection-state="none">
-                  <span class="device-state-dot" aria-hidden="true"></span>
-                  <span class="device-copy">
-                    <span id="deviceName" class="device-name">No device</span>
-                    <span id="deviceConnectionState" class="device-connection-state">No device</span>
-                  </span>
-                  <span class="device-chevron" aria-hidden="true">▾</span>
-                  <select id="devicePicker" aria-label="Android device"></select>
-                  <button id="forgetDeviceButton" class="device-forget-button icon-button" type="button" title="Forget device" aria-label="Forget device">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14" stroke="currentColor"/>
-                    </svg>
-                    <span class="sr-only">Forget device</span>
-                  </button>
-                </div>
-                <select id="previewIntervalSelect" aria-label="Preview interval">
-                  <option value="manual">Manual</option>
-                  <option value="1000" selected>1s</option>
-                  <option value="2000">2s</option>
-                  <option value="5000">5s</option>
-                </select>
-                <label class="sr-only" for="runtimeEvidencePolicy">Runtime diagnostics policy</label>
-                <select id="runtimeEvidencePolicy" aria-label="Runtime diagnostics policy" disabled>
-                  <option value="auto_on_handoff">Auto</option>
-                  <option value="manual" selected>Manual</option>
-                  <option value="off">Off</option>
-                </select>
-                <button id="refreshDevicesButton" class="icon-button" type="button" title="Refresh devices" aria-label="Refresh devices">↻</button>
-                <span id="deviceStatus" class="status-pill" hidden>No device</span>
-                <button id="historyToggleButton" class="history-toggle-button" type="button" aria-controls="historyPanel" aria-expanded="false">History</button>
-              </div>
-              <div class="studio-actions">
-                <span id="promptReadiness" class="prompt-readiness" aria-live="polite" data-testid="prompt-readiness">No annotations ready</span>
-                <button id="copyPromptButton" class="with-icon" type="button" disabled data-testid="copy-prompt-button">
-                  <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
-                  <span>Copy Prompt</span>
-                </button>
-                <button id="sendAgentButton" class="primary with-icon" type="button" disabled data-testid="save-to-mcp-button">
-                  <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span>
-                  <span>Save to MCP</span>
-                </button>
-            </div>
-          </header>
-          <section id="connectionCard" class="connection-card" data-connection-state="welcome" data-reconnect-visible="false" data-testid="connection-card" aria-live="polite">
-            <div class="connection-main">
-              <span class="connection-dot" aria-hidden="true"></span>
-              <div class="connection-copy">
-                <h2 id="connectionHeadline">Connect to your app</h2>
-                <p id="connectionMessage">We'll find your phone and open the app for you.</p>
-                <p id="connectionReadiness" class="connection-readiness" data-testid="connection-readiness" aria-live="polite" hidden></p>
-              </div>
-            </div>
-            <div class="connection-actions">
-              <button id="connectionPrimaryAction" class="primary-action" type="button" aria-label="Start FixThis connection">Start</button>
-          <details id="connectionDetails" class="connection-details">
-            <summary>Details</summary>
-            <pre id="connectionDetailsBody">Waiting for connection check.</pre>
-          </details>
-        </div>
-      </section>
-      <p id="error" class="global-status" role="status" aria-live="polite" data-testid="global-status" hidden></p>
-      <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
-      <nav id="workflowProgress" class="workflow-progress" aria-label="FixThis feedback workflow">
+              <button id="historyToggleButton" class="history-toggle-button" type="button" aria-controls="historyPanel" aria-expanded="false">History</button>
+              <button id="notesToggle" aria-controls="notesPanel" aria-expanded="false">Annotations <span id="notesCount"></span></button>
+              <nav id="workflowProgress" class="workflow-progress" aria-label="FixThis feedback workflow">
         <ol>
           <li data-workflow-step="connect" data-state="active">
             <span class="workflow-index">1</span>
@@ -117,36 +56,110 @@
           </li>
         </ol>
       </nav>
-      <button id="historyDrawerScrim" class="history-drawer-scrim" type="button" aria-label="Close history"></button>
+              <div class="studio-actions">
+                <span id="promptReadiness" class="prompt-readiness" aria-live="polite" data-testid="prompt-readiness">No annotations ready</span>
+                <button id="copyPromptButton" class="with-icon" type="button" disabled data-testid="copy-prompt-button">
+                  <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
+                  <span>Copy Prompt</span>
+                </button>
+                <button id="sendAgentButton" class="primary with-icon" type="button" disabled data-testid="save-to-mcp-button">
+                  <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span>
+                  <span>Save to MCP</span>
+                </button>
+            </div>
+          </header>
+          <div id="connectionSlot"><section id="connectionCard" class="connection-card" data-connection-state="welcome" data-reconnect-visible="false" data-testid="connection-card" aria-live="polite">
+            <div class="connection-main">
+              <span class="connection-dot" aria-hidden="true"></span>
+              <div class="connection-copy">
+                <h2 id="connectionHeadline">Connect to your app</h2>
+                <p id="connectionMessage">We'll find your phone and open the app for you.</p>
+                <p id="connectionReadiness" class="connection-readiness" data-testid="connection-readiness" aria-live="polite" hidden></p>
+              </div>
+            </div>
+            <div class="connection-actions">
+          <button id="chooseDevice" aria-controls="historyPanel">Devices</button>
+              <button id="connectionPrimaryAction" class="primary-action" type="button" aria-label="Start FixThis connection">Start</button>
+          <details id="connectionDetails" class="connection-details">
+            <summary>Details</summary>
+            <pre id="connectionDetailsBody">Waiting for connection check.</pre>
+          </details>
+        </div>
+      </section></div>
+      <div id="reloadNotice" class="global-status status-error" role="alert" hidden>
+        <strong>Reload required</strong>
+        <span>Your console session is no longer valid. Your local draft is kept in this browser.</span>
+        <button type="button">Reload console</button>
+      </div>
+      <p id="error" class="global-status" role="status" aria-live="polite" data-testid="global-status" hidden></p>
+      <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+      <button id="historyDrawerScrim" class="history-drawer-scrim" tabindex="-1" aria-hidden="true" type="button" aria-label="Close history"></button>
       <main class="studio-body">
-            <aside id="historyPanel" class="studio-history" tabindex="-1">
+            <aside id="historyPanel" aria-label="History" class="studio-history" tabindex="-1">
                 <div class="panel-head">
                   <div class="panel-title">History</div>
                   <div id="sessionCount" class="panel-count">0</div>
+                  <button id="historyClose" class="icon-button" aria-label="Close history">×</button>
                 </div>
                 <div id="sessions" class="history-list"></div>
+                <div class="device-area">
+                  <div class="devices"><div id="deviceControl" class="device-control" data-connection-state="none">
+                  <span class="device-state-dot" aria-hidden="true"></span>
+                  <span class="device-copy">
+                    <span id="deviceName" class="device-name">No device</span>
+                    <span id="deviceConnectionState" class="device-connection-state">No device</span>
+                  </span>
+                  <span class="device-chevron" aria-hidden="true">▾</span>
+                  <select id="devicePicker" aria-label="Android device"></select>
+                  <button id="forgetDeviceButton" class="device-forget-button icon-button" type="button" title="Forget device" aria-label="Forget device">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14" stroke="currentColor"/>
+                    </svg>
+                    <span class="sr-only">Forget device</span>
+                  </button>
+                </div>
+                <button id="refreshDevicesButton" class="icon-button" type="button" title="Refresh devices" aria-label="Refresh devices">↻</button>
+                <span id="deviceStatus" class="status-pill" hidden>No device</span>
+                </div>
+                  <div id="connectedDetails"></div>
+                  <details><summary>Session actions</summary>
+                    <div class="session-actions">
+                      <button id="closeCurrent">Close session</button>
+                      <button id="clearLocal">Clear local draft</button>
+                      <button id="clearServer">Delete server drafts</button>
+                    </div>
+                  </details>
+                  <details class="settings"><summary>Settings</summary>
+                    <div class="studio-context">
+                      <label for="previewIntervalSelect">Preview interval</label>
+                      <select id="previewIntervalSelect" aria-label="Preview interval">
+                  <option value="manual">Manual</option>
+                  <option value="1000" selected>1s</option>
+                  <option value="2000">2s</option>
+                  <option value="5000">5s</option>
+                </select>
+                <label for="runtimeEvidencePolicy">Runtime diagnostics policy</label>
+                <select id="runtimeEvidencePolicy" aria-label="Runtime diagnostics policy" disabled>
+                  <option value="auto_on_handoff">Auto</option>
+                  <option value="manual" selected>Manual</option>
+                  <option value="off">Off</option>
+                </select>
+
+                    </div>
+                  </details>
+                </div>
               </aside>
               <section class="studio-canvas">
                 <div id="canvasToolbar" class="canvas-toolbar">
-                  <div class="tool-group" role="group" aria-label="Canvas tool">
-                    <button id="selectToolButton" class="tool-button with-icon" type="button" aria-pressed="true">
-                      <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3l7.5 18 2.3-7.2L21 11.5 4 3z"/></svg></span>
-                      <span>Select</span>
-                    </button>
-                    <button id="annotateToolButton" class="tool-button with-icon" type="button" aria-pressed="false">
-                      <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2" stroke-dasharray="3 3"/></svg></span>
-                      <span>Annotate</span>
-                    </button>
+                  <span id="previewFrameStatus" class="preview-frame-status" role="status" data-state="unavailable">No screenshot</span>
+                    <div class="zoom-control" aria-label="Zoom controls">
+                      <button id="zoomOutButton" class="zoom-button" type="button" aria-label="Zoom out">−</button>
+                      <span id="zoomPercent">100%</span>
+                      <button id="zoomInButton" class="zoom-button" type="button" aria-label="Zoom in">+</button>
+                    </div>
                   </div>
-                  <div id="toolStatus" class="tool-status">Select mode</div>
-	                  <div class="zoom-control" aria-label="Zoom controls">
-	                    <button id="zoomOutButton" class="zoom-button" type="button" aria-label="Zoom out">−</button>
-	                    <span id="zoomPercent">100%</span>
-	                    <button id="zoomInButton" class="zoom-button" type="button" aria-label="Zoom in">+</button>
-	                  </div>
-	                </div>
-	                <div id="draftLockBar" class="draft-lock-bar" role="status" aria-live="polite" hidden></div>
-	                <span id="previewStaleBadge" class="preview-stale-badge" hidden>Connection paused - showing last preview</span>
+                  <div id="draftLockBar" class="draft-lock-bar" role="status" aria-live="polite" hidden></div>
+                  <span id="previewStaleBadge" class="preview-stale-badge" hidden>Connection paused - showing last preview</span>
                 <div id="snapshot" class="snapshot-stage">
                   <div class="empty-stage">Connect a device to get started.</div>
                 </div>
@@ -163,20 +176,19 @@
                   </div>
                   <button type="button" data-use-latest>Use latest frame</button>
                 </div>
-	                <div id="sessionBoundarySheet" class="session-boundary-sheet" hidden>
-	                  <div class="session-boundary-dialog" role="dialog" aria-modal="true" aria-labelledby="sessionBoundaryTitle">
-	                    <h2 id="sessionBoundaryTitle" data-boundary-title>Switch sessions?</h2>
-	                    <p data-boundary-summary></p>
-	                    <div class="session-boundary-actions">
-	                      <button type="button" class="annotation-done" data-boundary-action></button>
-	                      <button type="button" class="annotation-done" data-boundary-action></button>
-	                      <button type="button" class="annotation-danger" data-boundary-action></button>
-	                      <button type="button" data-boundary-action></button>
-	                    </div>
-	                  </div>
-	                </div>
-	              </section>
-              <aside class="studio-inspector">
+                  <div class="canvas-dock"><div class="tool-group" role="group" aria-label="Canvas tool">
+                    <button id="selectToolButton" class="tool-button with-icon" type="button" aria-pressed="true">
+                      <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3l7.5 18 2.3-7.2L21 11.5 4 3z"/></svg></span>
+                      <span>Select</span>
+                    </button>
+                    <button id="annotateToolButton" class="tool-button with-icon" type="button" aria-pressed="false">
+                      <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2" stroke-dasharray="3 3"/></svg></span>
+                      <span>Annotate</span>
+                    </button>
+                  </div>
+                  <div id="toolStatus" class="tool-status">Select mode</div></div>
+              </section>
+              <aside id="notesPanel" class="studio-inspector" tabindex="-1" aria-label="Annotations">
                 <button id="editorBack" class="editor-back-button" type="button" hidden>
                   <span aria-hidden="true">&larr;</span>
                   <span>All annotations</span>
@@ -184,6 +196,7 @@
                 <div class="panel-head">
                   <div id="inspectorTitle" class="panel-title">Annotations</div>
                   <div id="inspectorCount" class="panel-count">0</div>
+                  <button id="notesClose" class="icon-button" aria-label="Close annotations">×</button>
                 </div>
                 <div id="inspectorBody" class="inspector-body">
                   <div id="selectionSummary" class="selection-summary">No selection.</div>
@@ -196,6 +209,28 @@
               </aside>
             </main>
           </div>
+          <div id="sessionBoundarySheet" class="session-boundary-sheet" hidden>
+                    <div class="session-boundary-dialog" role="dialog" aria-modal="true" aria-labelledby="sessionBoundaryTitle">
+                      <h2 id="sessionBoundaryTitle" data-boundary-title>Switch sessions?</h2>
+                      <p data-boundary-summary></p>
+                      <div class="session-boundary-actions">
+                        <button type="button" class="annotation-done" data-boundary-action></button>
+                        <button type="button" class="annotation-done" data-boundary-action></button>
+                        <button type="button" class="annotation-danger" data-boundary-action></button>
+                        <button type="button" data-boundary-action></button>
+                      </div>
+                    </div>
+                  </div>
+          <dialog id="pinGroup" aria-labelledby="pinGroupTitle">
+            <h2 id="pinGroupTitle">Annotations</h2>
+            <section></section><form method="dialog"><button>Cancel</button></form>
+          </dialog>
+          <dialog id="manualCopy" aria-labelledby="copyTitle">
+            <h2 id="copyTitle">Copy failed</h2>
+            <label for="copyBody">Select the prompt and copy it manually.</label>
+            <textarea id="copyBody" readonly rows="12"></textarea>
+            <form method="dialog"><button>Close prompt</button></form>
+          </dialog>
           <!-- FIXTHIS_SCRIPT -->
         </body>
         </html>

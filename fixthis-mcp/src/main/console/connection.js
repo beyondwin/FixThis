@@ -309,6 +309,9 @@
             function renderConnection(status) {
               const connectionState = connectionUseCases.getState();
               const viewState = userConnectionState(status);
+              const slot = document.getElementById(viewState === 'ready' && !connectionState.sessionsPollingPaused
+                ? 'connectedDetails' : 'connectionSlot');
+              if (slot && connectionCard.parentNode !== slot) slot.appendChild(connectionCard);
               connectionCard.dataset.connectionState = viewState;
               connectionCard.dataset.reconnectVisible = viewState === 'reconnect' || connectionState.sessionsPollingPaused ? 'true' : 'false';
               connectionHeadline.textContent = viewState === 'reconnect'
@@ -400,6 +403,7 @@
                 return;
               }
               if (action === 'CHOOSE_DEVICE') {
+                if (matchMedia('(max-width: 1060px)').matches) openHistoryDrawer();
                 devicePicker.focus();
                 return;
               }

@@ -2,8 +2,10 @@ package io.github.beyondwin.fixthis.sample.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -11,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -20,14 +23,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.beyondwin.fixthis.sample.FixThisColors
 
+@Suppress("FunctionNaming")
 @Composable
 fun PreviewPanel(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    height: Dp = 132.dp,
     contentDescription: String? = null,
+    payment: Boolean = false,
 ) {
     val semanticsModifier = if (contentDescription == null) {
         Modifier
@@ -38,7 +43,7 @@ fun PreviewPanel(
         modifier = modifier
             .fillMaxWidth()
             .then(semanticsModifier)
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -48,24 +53,61 @@ fun PreviewPanel(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
-        SparklineSurface(height = height)
+        if (payment) {
+            Row(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small).padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Total", style = MaterialTheme.typography.bodySmall)
+                    Text("$84.00", style = MaterialTheme.typography.titleSmall)
+                }
+                Text(
+                    "Pay now",
+                    Modifier.weight(1f).border(1.dp, FixThisColors.Point, MaterialTheme.shapes.small).padding(12.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        } else {
+            SparklineSurface(height = 96.dp)
+        }
     }
 }
 
+private const val BAR_WIDTH_RATIO = 0.65f
+
+@Suppress("FunctionNaming")
 @Composable
 fun SparklineSurface(
     modifier: Modifier = Modifier,
-    height: Dp = 72.dp,
+    height: Dp = 112.dp,
+    bars: Boolean = false,
 ) {
-    val primary = MaterialTheme.colorScheme.primary
+    val primary = FixThisColors.Point
+    val ink = MaterialTheme.colorScheme.onSurface
     val track = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp)),
+            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)).padding(12.dp),
     ) {
         val points = listOf(0.72f, 0.45f, 0.58f, 0.32f, 0.5f, 0.25f, 0.38f)
+        if (bars) {
+            val step = size.width / SIGNAL_BAR_COUNT
+            repeat(SIGNAL_BAR_COUNT) { i ->
+                val x = (i + 0.5f) * step
+                drawLine(
+                    if (i == HIGHLIGHT_BAR) primary else ink,
+                    Offset(x, size.height),
+                    Offset(x, size.height * points[i % points.size]),
+                    step * BAR_WIDTH_RATIO,
+                    cap = StrokeCap.Round,
+                )
+            }
+            return@Canvas
+        }
         val step = size.width / points.lastIndex.coerceAtLeast(1)
         val path = Path()
         points.forEachIndexed { index, value ->
@@ -81,7 +123,10 @@ fun SparklineSurface(
         drawPath(
             path = path,
             color = primary,
-            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round),
+            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
         )
     }
 }
+
+private const val SIGNAL_BAR_COUNT = 36
+private const val HIGHLIGHT_BAR = 25

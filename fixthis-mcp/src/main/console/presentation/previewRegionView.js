@@ -59,6 +59,7 @@
               } else {
                 renderSavedAnnotationsInspector();
               }
+              document.getElementById('notesCount').textContent = inspectorCount.textContent;
               updateComposerState();
             }
 
@@ -68,7 +69,6 @@
               snapshot.innerHTML =
 	                '<div id="annotateHintSlot" class="annotate-hint-slot" aria-live="polite"></div>' +
 	                '<div id="snapshotFrame" class="snapshot-frame">' +
-                    '<span id="previewFrameStatus" class="preview-frame-status" data-state="unavailable">No screenshot</span>' +
 	                  '<img id="snapshotImage" alt="FixThis preview" aria-label="FixThis preview">' +
 	                  '<div id="selectionOverlay" class="selection-overlay"></div>' +
 	                '</div>';
@@ -92,7 +92,7 @@
 	              let badge = document.getElementById('previewFrameStatus');
 	              if (!badge) return;
 	              badge.dataset.state = status.state;
-	              badge.textContent = status.label;
+	              if (badge.textContent !== status.label) badge.textContent = status.label;
 	            }
 
 	            function renderDraftLockBar(canvasModel = null) {
@@ -149,6 +149,33 @@
               return Boolean(screen?.screenshot?.desktopFullPath);
             }
 
+            function showCaptureRetry(image) {
+              if (!state.session || state.connection?.interactionBlockedReason) return;
+              const retry = document.createElement('button');
+              retry.textContent = 'Retry capture';
+              retry.dataset.retryCapture = '';
+              retry.onclick = async () => {
+                if (retry.disabled) return;
+                retry.disabled = true;
+                try {
+                  if (image) {
+                    image.src = image.src;
+                    await image.decode();
+                    image.hidden = false;
+                    retry.remove();
+                    renderPreviewOnly();
+                  } else {
+                    await captureScreen();
+                  }
+                } catch (cause) {
+                  showError(cause);
+                } finally {
+                  retry.disabled = false;
+                }
+              };
+              (snapshot.querySelector('.empty-stage') || snapshot).append(retry);
+            }
+
             function renderPreviewRegion() {
               const screen = latestScreen();
               const hasScreenshot = hasRenderablePreviewImage(screen);
@@ -160,7 +187,8 @@
                   : (state.session
                     ? 'Waiting for first capture from device…'
                     : 'Connect a device to get started.');
-                snapshot.innerHTML = '<div class="empty-stage"><span id="previewFrameStatus" class="preview-frame-status empty" data-state="unavailable">No screenshot</span><span>' + emptyMessage + '</span></div>';
+                snapshot.innerHTML = '<div class="empty-stage"><span>' + emptyMessage + '</span></div>';
+                if (screen || state.connection?.current?.state === 'READY') showCaptureRetry();
                 renderPreviewFrameStatus(screen, hasScreenshot);
                 updateComposerState();
                 // Even with no screenshot, surface the blocked-reason overlay and
@@ -200,7 +228,6 @@
 
             function renderPreviewOnly() {
               renderPreviewRegion();
-              renderSelectionOverlay();
               updateComposerState();
               renderWorkflowProgress();
             }

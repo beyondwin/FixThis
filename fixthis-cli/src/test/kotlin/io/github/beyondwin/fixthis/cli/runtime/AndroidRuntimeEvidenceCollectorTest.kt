@@ -39,6 +39,42 @@ class AndroidRuntimeEvidenceCollectorTest {
     }
 
     @Test
+    fun epochLogMessagesAreEvidenceAndCannotDisableFilters() {
+        val appMessage = "1797076152.456   123   123 W App: not supported: --pid -T"
+        val crashMessage = "1797076152.457   234   235 E App: Permission denied"
+        val adb = evidenceAdb(pid = "123") { arguments ->
+            when {
+                arguments.first() != "logcat" -> result(stdout = "exit info")
+                "-b" in arguments -> result(stdout = crashMessage)
+                else -> result(stdout = appMessage)
+            }
+        }
+
+        val evidence = collector(adb).collect("io.example.app", CliRuntimeEvidenceKind.LOGCAT_WINDOW, 1_720_779_300_000L)
+
+        assertEquals(CliRuntimeEvidenceStatus.COMPLETE, evidence.status)
+        assertTrue(evidence.output.contains(appMessage))
+        assertTrue(evidence.output.contains(crashMessage))
+        assertEquals(2, adb.executions.count { it.first.first() == "logcat" })
+    }
+
+    @Test
+    fun logcatStillReportsCommandErrorsAlongsideEpochRecords() {
+        val adb = evidenceAdb(pid = "123") { arguments ->
+            when {
+                arguments.first() != "logcat" -> result(stdout = "exit info")
+                "-b" in arguments -> result(stdout = "Permission Denial: not allowed")
+                else -> result(stdout = "1797076152.456  123  123 I App: log", stderr = "Permission denied")
+            }
+        }
+
+        val evidence = collector(adb).collect("io.example.app", CliRuntimeEvidenceKind.LOGCAT_WINDOW, 0L)
+
+        assertEquals(CliRuntimeEvidenceStatus.PARTIAL, evidence.status)
+        assertEquals("permission_denied", evidence.failureCode)
+    }
+
+    @Test
     fun logcatFallsBackWhenTimestampFilteringIsUnsupportedAndMergesBoundedSources() {
         val adb = RecordingAdbFacade { arguments, _ ->
             when {

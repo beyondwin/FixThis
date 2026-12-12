@@ -76,6 +76,9 @@ const CONTRACT_SYMBOLS = [
   'DefaultLivePreviewIntervalMs',
   'PreviewIntervalStorageKey',
   // Polling FSM wiring (ConsoleFeedbackItemRoutesTest.pollingFsmIsWiredIntoMainBundle)
+  'isConsoleEventsConnected',
+  'refreshSessions',
+  'render',
   'pollingUseCases',
   'createBrowserPollingUseCases',
   'lastSessionsEtag',
@@ -192,7 +195,14 @@ async function buildOnce({ reproducible } = {}) {
     const path = resolve(sourceDir, name);
     return `//#region ${name}\n${readFileSync(path, 'utf8').trimEnd()}\n//#endregion ${name}\n`;
   });
-  const concatenated = entries.join('\n');
+  // Keep the browser contract at script scope. Private helpers inside the
+  // closure can then be shortened without mangling any DTO or DOM property.
+  const fields = new Set(['lastSessionsEtag', 'lastSessionEtag', 'pendingMutationCount', 'consecutiveFailures']);
+  const bindings = CONTRACT_SYMBOLS.filter(name => !fields.has(name)).join(', ');
+  const concatenated = `const { ${bindings} } = (() => {
+${entries.join('\n')}
+return { ${bindings} };
+})();`;
 
   const target = resolve(root, 'fixthis-mcp/src/main/resources/console/app.js');
   const mapPath = `${target}.map`;

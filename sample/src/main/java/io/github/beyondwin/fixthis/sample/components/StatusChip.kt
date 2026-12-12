@@ -23,8 +23,8 @@ fun StatusChip(
 ) {
     Box(
         modifier = modifier
-            .background(background, RoundedCornerShape(999.dp))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .background(background, RoundedCornerShape(6.dp))
+            .padding(horizontal = 7.dp, vertical = 2.dp),
     ) {
         Text(text = label, color = contentColor, style = MaterialTheme.typography.labelMedium)
     }
@@ -47,7 +47,7 @@ fun StateChip(state: FeedbackState, modifier: Modifier = Modifier) {
         FeedbackState.New -> FixThisColors.AccentSoft to FixThisColors.Accent
         FeedbackState.Triaged -> FixThisColors.WarningSoft to FixThisColors.Warning
         FeedbackState.InReview -> FixThisColors.AccentSoft to FixThisColors.Accent
-        FeedbackState.Blocked -> FixThisColors.NeutralSoft to FixThisColors.Neutral
+        FeedbackState.Blocked -> FixThisColors.CriticalSoft to FixThisColors.Critical
         FeedbackState.Resolved -> FixThisColors.SuccessSoft to FixThisColors.Success
     }
     StatusChip(state.label, stateColors.first, stateColors.second, modifier)

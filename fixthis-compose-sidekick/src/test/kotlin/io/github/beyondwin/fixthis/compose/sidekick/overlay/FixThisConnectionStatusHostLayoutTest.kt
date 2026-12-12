@@ -160,6 +160,8 @@ class FixThisConnectionStatusHostLayoutTest {
 
         assertEquals("FixThis console connected", textView.text.toString())
         assertEquals(false, host.statusIcon().hasTransientState())
+        val background = host.statusPill().background as GradientDrawable
+        assertEquals(Color.argb(170, 227, 245, 235), background.color?.defaultColor)
         assertSame(textView, host.statusTextView())
 
         host.forceStatusRefreshForTest()

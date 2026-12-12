@@ -51,7 +51,11 @@ function renderPendingRecoveryBanner() {
       '<strong>' + escapeHtml(summaryParts.join(' · ')) + '</strong>' +
       '<div>' + escapeHtml(detail) + '</div>' +
     '</div>';
-  renderBoundaryDialog('pendingRecovery', { canResume, canRecapture, itemCount: summary.total });
+  const review = document.createElement('button');
+  review.textContent = 'Review draft';
+  review.onclick = () => renderBoundaryDialog('pendingRecovery', { canResume, canRecapture, itemCount: summary.total });
+  banner.appendChild(review);
+  review.onclick();
 }
 
 function handlePendingRecoveryBoundaryAction(action) {

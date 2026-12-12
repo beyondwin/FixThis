@@ -2,7 +2,6 @@
 
 package io.github.beyondwin.fixthis.compose.sidekick.bridge
 
-import android.app.Activity
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -15,12 +14,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking // used only by stopForTest below
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.lang.ref.WeakReference
 
 internal object FixThisBridgeRuntime {
     private val mutex = Mutex()
     private var server: BridgeServer? = null
-    private var environment: AndroidBridgeEnvironment? = null
 
     @Volatile
     private var startInFlight: Job? = null
@@ -69,18 +66,9 @@ internal object FixThisBridgeRuntime {
                 session.copy(socketName = resolved, socketAddress = "localabstract:$resolved")
             }
             store.write(resolvedSession)
-            environment = bridgeEnvironment
             server = bridgeServer
             true
         }
-    }
-
-    fun onActivityResumed(activity: Activity) {
-        environment?.setCurrentActivity(WeakReference(activity))
-    }
-
-    fun onActivityDestroyed(activity: Activity) {
-        environment?.clearCurrentActivityIf(activity)
     }
 
     fun stopForTest() {
@@ -90,7 +78,6 @@ internal object FixThisBridgeRuntime {
             mutex.withLock {
                 server?.stop()
                 server = null
-                environment = null
                 startInFlight?.cancelAndJoin()
                 startInFlight = null
             }

@@ -87,7 +87,33 @@
               document.body.appendChild(fallback);
               fallback.focus();
               fallback.select();
-              const copied = document.execCommand('copy');
-              fallback.remove();
+              let copied;
+              try { copied = document.execCommand('copy'); }
+              finally { fallback.remove(); }
               if (!copied) throw new Error('Copy failed. Select the prompt and copy it manually.');
+            }
+
+            function friendlyErrorMessage(message) {
+              const raw = String(message || '');
+              const lower = raw.toLowerCase();
+              if (
+                raw.includes('Bridge closed before sending a response') ||
+                (lower.includes('bridge') && lower.includes('timed out')) ||
+                raw.includes('Could not connect to FixThis bridge')
+              ) {
+                return 'Connection paused. Your work is saved.';
+              }
+              if (raw.includes('DEVICE_NOT_AVAILABLE')) return 'Check your phone, then try again.';
+              return raw;
+            }
+
+            function showError(cause) {
+              if (cause?.status === 403 && cause?.action === 'reload_console') {
+                surfaceReloadConsoleNotice(new ConsoleRequestError(cause));
+                return;
+              }
+              showStatus(
+                friendlyErrorMessage(cause && cause.message ? cause.message : cause),
+                { variant: 'error', assertive: true },
+              );
             }

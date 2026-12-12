@@ -20,7 +20,6 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
 import java.io.File
-import java.lang.ref.WeakReference
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -82,7 +81,6 @@ class OrientationCaptureTest {
                 controller = Robolectric.buildActivity(Activity::class.java).setup().visible()
                 val activity = checkNotNull(controller).get()
                 lifecycle.onActivityResumed(activity)
-                environment.setCurrentActivity(WeakReference(activity))
             }
 
             // PixelCopy completes through a main-looper callback. Keep the real
@@ -106,8 +104,8 @@ class OrientationCaptureTest {
         } finally {
             instrumentation.runOnMainSync {
                 controller?.let {
-                    environment.clearCurrentActivityIf(it.get())
                     lifecycle.onActivityPaused(it.get())
+                    lifecycle.onActivityDestroyed(it.get())
                     it.pause().stop().destroy()
                 }
             }

@@ -144,8 +144,9 @@ test('staleDraftConflict dialog explains a local saved-draft conflict without se
   assert.deepEqual(visibleLabels(), ['Keep editing', 'Load saved draft', 'Overwrite saved draft']);
 });
 
-test('session boundary actions keep desktop buttons on one line', () => {
-  assert.match(styles, /\.session-boundary-actions\s*\{[\s\S]*?flex-wrap:\s*nowrap;/);
+test('session boundary buttons stay legible in the Point dialog and wrap as a group', () => {
+  assert.match(styles, /\.session-boundary-actions[^{]*\{[^}]*flex-wrap:\s*wrap;/);
   assert.match(styles, /\.session-boundary-actions \[data-boundary-action\]\s*\{[\s\S]*?white-space:\s*nowrap;/);
-  assert.match(styles, /\.session-boundary-dialog\s*\{[\s\S]*?width:\s*min\(560px, calc\(100vw - 32px\)\);/);
+  assert.match(styles, /\.session-boundary-dialog,dialog\s*\{\s*width:min\(100%,460px\);/);
+  assert.match(styles, /\.session-boundary-dialog,dialog\s*\{[^}]*max-height:calc\(100dvh - 32px\); overflow:auto;/);
 });

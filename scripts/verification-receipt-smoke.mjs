@@ -944,6 +944,15 @@ function checkKinds(receipt) {
   return (receipt?.checks || []).map((check) => check?.kind).filter(Boolean);
 }
 
+export function assertStaleInstallReceipt(receipt) {
+  const checks = receipt.checks || [];
+  const stale = checks.some(check => check.kind === "SOURCE_INSTALL_STALE" && check.outcome === "failed");
+  if (receipt.verdict !== "fail" || !stale) {
+    const outcomes = checks.map(check => `${check.kind}=${check.outcome}`).join(", ");
+    throw new Error(`Expected SOURCE_INSTALL_STALE failure, got ${receipt.verdict} (${outcomes})`);
+  }
+}
+
 function assertContainedAfterArtifact(projectDir, sessionId, receipt) {
   const configured = receipt?.afterScreenshot?.desktopFullPath;
   requireCondition(Boolean(configured), `Receipt ${receipt?.receiptId} is missing after screenshot path`);
@@ -1215,9 +1224,7 @@ async function executeConnectedProductPath({ options, environment, ownership, ru
         itemId,
         assertions: [{ kind: "target_present" }],
       }));
-      requireCondition(failedReceipt.verdict === "fail", `Stale install verdict was ${failedReceipt.verdict}`);
-      requireCondition(checkKinds(failedReceipt).includes("SOURCE_INSTALL_STALE"),
-        `Stale receipt omitted SOURCE_INSTALL_STALE: ${JSON.stringify(failedReceipt.checks)}`);
+      assertStaleInstallReceipt(failedReceipt);
       const artifact = assertContainedAfterArtifact(fixture.fixtureDirectory, sessionId, failedReceipt);
       return {
         evidence: `Receipt ${failedReceipt.receiptId} failed closed with SOURCE_INSTALL_STALE`,

@@ -3,6 +3,7 @@
 package io.github.beyondwin.fixthis.compose.sidekick.bridge
 
 import android.net.LocalServerSocket
+import android.net.LocalSocket
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -24,7 +25,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 import sun.misc.Unsafe
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.file.Files
@@ -50,6 +54,34 @@ class BridgeServerConcurrencyTest {
         } finally {
             server.stop()
         }
+    }
+
+    @Test
+    @Config(shadows = [JvmLoopbackClientSocketShadow::class])
+    fun disconnectedClientCannotCrashTheHostOrBlockTheNextResponse(): Unit = runBlocking {
+        val server = BridgeServer(fixedSession(), StubBridgeEnvironment())
+        val request = ByteArrayOutputStream().apply {
+            BridgeProtocol.writeFrame(this, statusRequestPayload(server.session.token))
+        }.toByteArray()
+
+        suspend fun serve(output: OutputStream) {
+            val client = LocalSocket()
+            val socket = object : Socket() {
+                override fun getInputStream() = request.inputStream()
+                override fun getOutputStream() = output
+            }
+            Shadow.extract<JvmLoopbackClientSocketShadow>(client).socket = socket
+            server.handleClient(client)
+            assertTrue(socket.isClosed)
+        }
+
+        serve(object : OutputStream() {
+            override fun write(value: Int): Unit = throw IOException("Broken pipe")
+        })
+        val response = ByteArrayOutputStream()
+        serve(response)
+        val payload = BridgeProtocol.readFrame(response.toByteArray().inputStream())
+        assertTrue(BridgeProtocol.json.decodeFromString<BridgeResponse>(checkNotNull(payload)).ok)
     }
 
     @Test(timeout = 15_000)

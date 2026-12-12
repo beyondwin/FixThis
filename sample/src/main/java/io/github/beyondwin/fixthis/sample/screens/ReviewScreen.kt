@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -35,6 +37,7 @@ import io.github.beyondwin.fixthis.sample.R
 import io.github.beyondwin.fixthis.sample.components.PreviewPanel
 import io.github.beyondwin.fixthis.sample.components.SectionHeader
 import io.github.beyondwin.fixthis.sample.components.StudioHeader
+import io.github.beyondwin.fixthis.sample.screenInsets
 
 @Composable
 fun ReviewScreen(padding: PaddingValues) {
@@ -50,8 +53,9 @@ fun ReviewScreen(padding: PaddingValues) {
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
+            .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(screenInsets()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         StudioHeader(
@@ -61,6 +65,7 @@ fun ReviewScreen(padding: PaddingValues) {
         )
         PreviewPanel(
             title = "Request context",
+            payment = true,
             subtitle = "$target - $severity severity",
         )
         SectionHeader("Request details")
@@ -68,6 +73,7 @@ fun ReviewScreen(padding: PaddingValues) {
             modifier = Modifier.fillMaxWidth(),
             value = title,
             onValueChange = { title = it },
+            shape = MaterialTheme.shapes.small,
             label = { Text("Request title") },
             singleLine = true,
         )
@@ -75,6 +81,7 @@ fun ReviewScreen(padding: PaddingValues) {
             modifier = Modifier.fillMaxWidth(),
             value = target,
             onValueChange = { target = it },
+            shape = MaterialTheme.shapes.small,
             label = { Text("Target screen") },
             singleLine = true,
         )
@@ -82,10 +89,11 @@ fun ReviewScreen(padding: PaddingValues) {
             modifier = Modifier.fillMaxWidth(),
             value = token,
             onValueChange = { token = it },
+            shape = MaterialTheme.shapes.small,
             label = { Text("Agent token") },
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
-            supportingText = { Text("Token is masked but remains editable for handoff checks.") },
+            supportingText = { Text("Sample only. Use a dummy token.") },
         )
         Box {
             OutlinedButton(onClick = { severityOpen = true }) {
@@ -143,17 +151,22 @@ fun ReviewScreen(padding: PaddingValues) {
                 onCheckedChange = { sendToAgent = it },
             )
         }
-        Button(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = {},
-        ) {
-            Text(stringResource(R.string.submit_request))
-        }
         OutlinedButton(
             modifier = Modifier.fillMaxWidth(),
             onClick = { title = "" },
         ) {
             Text("Clear draft")
+        }
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {},
+            shape = MaterialTheme.shapes.small,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = MaterialTheme.colorScheme.surface,
+            ),
+        ) {
+            Text(stringResource(R.string.submit_request))
         }
     }
 }

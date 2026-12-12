@@ -17,11 +17,27 @@
 | Runtime diagnostics policy | `runtimeEvidencePolicy` | `Auto` / `Manual` / `Off` |
 | Saved annotation runtime evidence action | `collectRuntimeEvidenceButton` | `Capture diagnostics` / `Capture again` |
 | Refresh devices | `refreshDevicesButton` | `Refresh devices` |
-| Clear FixThis device selection | `disconnectDeviceButton` | `x` icon |
+| Clear FixThis device selection | `forgetDeviceButton` | `Forget device` |
 | Workflow progress | `workflowProgress` | `FixThis feedback workflow` |
 | Prompt readiness | `promptReadiness` | `Prompt readiness` |
+| Compact annotation drawer | `notesToggle` | `Annotations` |
 | Compact history drawer | `historyToggleButton` | `History` |
 | Preview frame state | `previewFrameStatus` | `Live preview` / `Frozen for annotation` / `Saved screen` / `Stale frame` / `No screenshot` / `Interaction blocked` |
+
+## Point layout and input
+
+- The console follows the operating system color scheme. The embedded fonts
+  and all console assets are served locally.
+- At 1060 CSS pixels and below, History becomes a drawer. At 780 and below,
+  Annotations becomes a second drawer. Each panel has a single DOM instance.
+  Only one drawer can be open. Closing it restores access to the canvas.
+- The preview toolbar stays outside the scrollable screenshot. The pin rail
+  uses display coordinates derived from natural screenshot bounds. Overflow
+  opens a numbered list. The selected pin stays visible. Stored bounds and
+  feedback sequence numbers remain unchanged when zooming.
+- The session actions and settings live below History. The device selector,
+  refresh and forget controls remain available when the connection card
+  moves between the recovery area and the connected device panel.
 
 ## Mode Semantics
 
@@ -65,6 +81,9 @@
 - Clicking a Compose node or dragging a visual area while a draft is frozen creates a browser-side pending annotation and focuses its detail editor immediately.
 - `Add annotation` is reserved for the transient pending-target state where a target exists but has not yet been committed; it must not appear while editing an existing draft annotation.
 - `Copy Prompt` persists written pending annotations when needed, then copies compact agent-facing prompt text.
+- If automatic copy fails, the `manualCopy` dialog provides the generated
+  Markdown in a selectable field and clears it on close. No handoff timestamp
+  is written on this path.
 - `Copy Prompt` marks copied items with `lastHandedOffAtEpochMillis` so the
   browser can show prompt-handoff history, but it does not require or imply
   `delivery: sent`.
@@ -257,8 +276,8 @@ The packaged JAR never emits this event. The browser handler reloads only when
 
 ## Device Semantics
 
-- The device-chip `x` clears only FixThis's active device selection and owned bridge resources.
-- The device-chip `x` must not run `adb disconnect`, detach USB, or affect Wi-Fi ADB outside FixThis-owned resources.
+- The `Forget device` button clears only FixThis's active device selection and owned bridge resources.
+- The `Forget device` button must not run `adb disconnect`, detach USB, or affect Wi-Fi ADB outside FixThis-owned resources.
 
 ## Studio workflow exception policy
 

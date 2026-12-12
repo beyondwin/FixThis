@@ -23,7 +23,8 @@
             function formatSessionSummary(session) {
               const screens = Number(session?.screensCount || 0);
               const screensLabel = screens > 0 ? countLabel(screens, 'screen', 'screens') + ' · ' : '';
-              return screensLabel + formatHistoryDate(session.updatedAtEpochMillis);
+              const activity = session.inProgressItemsCount ? ' · Agent working' : '';
+              return screensLabel + formatHistoryDate(session.updatedAtEpochMillis) + activity;
             }
 
             function pendingHistoryItemsForSession(session) {
@@ -211,6 +212,7 @@
                 }
                 scrollActiveHistoryItemIntoView();
                 await enterAnnotateMode();
+                closeHistoryDrawer();
                 scrollActiveHistoryItemIntoView();
               } finally {
                 toolMode.setNewHistoryAnnotateModeStarting(false);
@@ -221,30 +223,6 @@
             function scrollActiveHistoryItemIntoView() {
               const activeRow = sessions.querySelector('.session-row.is-active');
               activeRow?.scrollIntoView({ block: 'nearest' });
-            }
-
-            function syncHistoryDrawerState() {
-              if (!historyToggleButton || !historyDrawerScrim) return;
-              const open = toolMode.getState().historyDrawerOpen;
-              if (open) {
-                document.body.dataset.historyDrawerOpen = 'true';
-              } else {
-                delete document.body.dataset.historyDrawerOpen;
-              }
-              historyToggleButton.setAttribute('aria-expanded', String(open));
-            }
-
-            function openHistoryDrawer() {
-              toolMode.setHistoryDrawer(true);
-              syncHistoryDrawerState();
-              document.getElementById('historyPanel')?.focus({ preventScroll: true });
-            }
-
-            function closeHistoryDrawer(options = {}) {
-              const wasOpen = toolMode.getState().historyDrawerOpen;
-              toolMode.setHistoryDrawer(false);
-              syncHistoryDrawerState();
-              if (wasOpen && options.returnFocus !== false) historyToggleButton?.focus({ preventScroll: true });
             }
 
             // Wraps the history module's global listeners so the boot
@@ -270,7 +248,7 @@
               const scrimHandler = () => closeHistoryDrawer();
               on(historyDrawerScrim, 'click', scrimHandler);
               const keydownHandler = (event) => {
-                if (event.key === 'Escape' && toolMode.getState().historyDrawerOpen) {
+                if (!event.repeat && !event.isComposing && event.keyCode !== 229 && event.key === 'Escape' && toolMode.getState().historyDrawerOpen) {
                   event.preventDefault();
                   closeHistoryDrawer();
                 }
@@ -312,6 +290,7 @@
               const ordinalBySessionId = sessionOrdinalLookup(activeSummaries);
               const renderedActiveSummaries = stableHistorySessions(activeSummaries);
               sessionCount.textContent = String(activeSummaries.length);
+              const day = epoch => epoch ? new Date(epoch).toLocaleDateString() : '';
               const renderedSessions = renderedActiveSummaries.map((session, index) => {
                 const open = historyOpenCount(session);
                 const done = historyDoneCount(session);
@@ -322,7 +301,10 @@
                   done > 0 ? '<span class="hi-pip done">' + escapeHtml(countLabel(done, 'resolved', 'resolved')) + '</span>' : '',
                 ].join('');
                 const busy = navigationBusy && (session.sessionId === activeId || session.sessionId === pendingSessionNavigationId);
-                return historySessionRowHtml({
+                const date = day(session.updatedAtEpochMillis);
+                const heading = date && date !== day(renderedActiveSummaries[index - 1]?.updatedAtEpochMillis)
+                  ? '<h3 class="history-day">' + escapeHtml(date === day(Date.now()) ? 'Today' : date) + '</h3>' : '';
+                return heading + historySessionRowHtml({
                   session,
                   label,
                   pendingSummary,
@@ -359,6 +341,7 @@
                 const busy = navigationInFlight && (row.dataset.sessionId === activeId || row.dataset.sessionId === pendingSessionNavigationId);
                 row.classList.toggle('is-active', row.dataset.sessionId === activeId);
                 row.classList.toggle('is-busy', busy);
+                row.setAttribute('aria-current', String(row.dataset.sessionId === activeId));
                 row.setAttribute('aria-busy', busy ? 'true' : 'false');
                 row.setAttribute('aria-disabled', navigationInFlight ? 'true' : 'false');
                 row.querySelectorAll('[data-delete-session-id]').forEach(button => {

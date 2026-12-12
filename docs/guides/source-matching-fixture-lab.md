@@ -8,7 +8,8 @@ edit-surface confidence, shared-component call-site guidance, visual-area
 caveats, AndroidView/WebView boundary context, or release evidence that
 cites those behaviors.
 
-Not a CI gate, not branch protection, not part of the public install path.
+The lab runs outside CI, branch protection, and the public install path.
+It is not a release gate.
 Release-readiness docs can cite its commands as local evidence.
 
 ## What it uses
@@ -42,7 +43,7 @@ Visual-area cases use:
 ```json
 {
   "runtimeTarget": {
-    "visualArea": { "left": 24, "top": 160, "right": 360, "bottom": 260 }
+    "visualArea": { "left": 72, "top": 680, "right": 360, "bottom": 780 }
   },
   "mustWarn": ["VISUAL_AREA_ONLY"],
   "mustNotHighConfidence": true
@@ -85,7 +86,15 @@ Useful labels: `missing_top3`, `wrong_top1`, `overconfident`,
 `target_not_found`, `target_ambiguous`, `fixture_build_failed`,
 `source_index_missing`.
 
-Schema v2: source-index cases cannot contain runtime trust expectations.
+The sample rectangles use a 1080 × 2400 portrait capture at 480 dpi and
+default font scale. After a layout change, check the unlabelled sparkline
+and the bounds of Native AndroidView target before updating the rectangles.
+The interop case still requires the host boundary and both warnings.
+
+Source-index cases cannot contain runtime trust expectations.
+The legacy fallback label `trust_observation_not_configured` is not valid in manifest schema v2
+as a substitute for runtime evidence. A missing source confidence value
+produces `missing_source_confidence_observation` when the case requires one.
 Missing runtime observations fail. `--strict` turns environment downgrades
 into a non-zero gate.
 

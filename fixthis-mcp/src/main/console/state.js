@@ -446,6 +446,12 @@
               const center = d.notificationCenter || (typeof notificationCenter !== 'undefined' ? notificationCenter : null);
               if (!center) return false;
               const reload = d.reload || (() => { window.location.reload(); });
+              const notice = window.document?.getElementById('reloadNotice');
+              if (notice) {
+                notice.hidden = false;
+                notice.querySelector('button').onclick = reload;
+                copyPromptButton.disabled = sendAgentButton.disabled = true;
+              }
               center.notify({
                 severity: 'error',
                 surface: 'banner',

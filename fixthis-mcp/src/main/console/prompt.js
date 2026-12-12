@@ -15,6 +15,27 @@
               throw new Error(message);
             }
 
+            function saveResidualPinOnlyDraft(source, items, options) {
+              if (!source?.workspaceId || !items.length) return;
+              const ports = createBrowserDraftPorts();
+              const workspace = {
+                ...createFrozenDraftWorkspace({
+                  workspaceId: ports.ids.nextWorkspaceId(),
+                  context: source.context,
+                  screen: source.screen,
+                  screenshotUrl: source.screenshotUrl,
+                }),
+                focusedItemId: items[0].draftItemId,
+                items,
+              };
+              ports.storage.saveWorkspace(draftWorkspaceRecoveryEnvelope(workspace));
+              if (options.keepActive) {
+                replaceDraftWorkspace(workspace);
+                persistCurrentPendingState();
+              }
+              return workspace;
+            }
+
             async function persistAndCollectItemIds(options = {}) {
                 const before = (state.session && Array.isArray(state.session.items)) ? state.session.items : [];
                 const beforeIds = new Set(before.map(item => item.itemId));
@@ -24,10 +45,12 @@
                     if (writtenDraftItems.length === 0) {
                         throw new Error('Add a comment to at least one annotation before sending.');
                     }
-                    await persistPendingFeedbackItems({
+                    const persisted = await persistPendingFeedbackItems({
                         onlyWrittenComments: true,
                         keepResidualDraftActive: options.keepResidualDraftActive !== false,
+                        onResidual: options.onResidual,
                     });
+                    if (!persisted) return null;
                 }
                 const after = (state.session && Array.isArray(state.session.items)) ? state.session.items : [];
                 const newlyPersisted = after.filter(item => !beforeIds.has(item.itemId)).map(item => item.itemId);
@@ -50,8 +73,7 @@
                     body: JSON.stringify({ itemIds }),
                 });
                 if (!response.ok) {
-                    const text = await response.text();
-                    throw new Error(`Preview fetch failed (${response.status}): ${text}`);
+                    throw await readStructuredError(response);
                 }
                 return response.text();
             }
@@ -93,10 +115,13 @@
                     const originalLabel = labelSpan ? labelSpan.textContent : null;
                     let copied = false;
                     try {
-                        const itemIds = await persistAndCollectItemIds();
                         const sessionId = draftWorkspace?.context?.sessionId || state.session?.sessionId;
                         if (!sessionId) throw new Error('Feedback session context is missing. Re-capture and try again.');
+                        const context = { sessionId, generation: pollingUseCases.getState().mutationGeneration };
+                        const itemIds = await persistAndCollectItemIds();
+                        if (!itemIds || !handoffContextMatches(context)) return;
                         const markdown = await fetchHandoffPreview(sessionId, itemIds);
+                        if (!handoffContextMatches(context)) return;
                         // Spec S1.4.2: clipboard failure routes through
                         // NotificationCenter (warning banner) instead of the
                         // legacy showError path, then short-circuits so we do
@@ -104,6 +129,13 @@
                         try {
                             await copyTextToClipboard(markdown);
                         } catch {
+                            const dialog = document.getElementById('manualCopy');
+                            if (dialog && state.session?.sessionId === sessionId) {
+                                const body = dialog.querySelector('textarea');
+                                body.value = markdown;
+                                dialog.showModal();
+                                body.select();
+                            }
                             notificationCenter.notify({
                                 severity: 'warning',
                                 surface: 'banner',
@@ -116,6 +148,7 @@
                         copied = true;
                         try {
                             const updated = await markItemsHandedOff(sessionId, itemIds);
+                            if (state.session?.sessionId !== sessionId) return;
                             setConsoleSession(updated);
                             await refreshSessionsWhenEventsDisconnected();
                             renderInspectorRegion();
@@ -175,8 +208,12 @@
                         };
                         await runtimeEvidenceController().awaitPolicySettled(sessionId);
                         if (!handoffContextMatches(handoffContext)) return;
-                        const itemIds = await persistAndCollectItemIds({ keepResidualDraftActive: false });
-                        if (!handoffContextMatches(handoffContext)) return;
+                        let residual;
+                        const itemIds = await persistAndCollectItemIds({
+                            keepResidualDraftActive: false,
+                            onResidual: workspace => { residual = workspace; },
+                        });
+                        if (!itemIds || !handoffContextMatches(handoffContext)) return;
                         showStatus('Collecting diagnostics…', { variant: 'info' });
                         const result = await requestJson('/api/agent-handoffs', {
                             method: 'POST',
@@ -190,6 +227,7 @@
                             await refreshSessionsWhenEventsDisconnected();
                             return;
                         }
+                        if (residual) createBrowserDraftPorts().storage.deleteWorkspace(sessionId, residual.workspaceId);
                         setConsoleSession(result.session);
                         comment.value = '';
                         resetComposer();

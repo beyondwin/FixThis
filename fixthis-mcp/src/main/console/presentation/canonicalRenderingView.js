@@ -43,10 +43,27 @@
               sendAgentButton.disabled = !model.canSave;
             }
 
+            let imageObserver;
             function attachSnapshotHandlers() {
               const image = document.getElementById('snapshotImage');
               if (!image) return;
               image.draggable = false;
+              image.addEventListener('error', () => {
+                if (!image.isConnected || image.hidden) return;
+                image.hidden = true;
+                renderPreviewFrameStatus(latestScreen(), false);
+                showCaptureRetry(image);
+              });
+              image.addEventListener('load', () => {
+                image.hidden = false;
+                snapshot.querySelector('[data-retry-capture]')?.remove();
+                renderPreviewFrameStatus(latestScreen(), true);
+                image.style.setProperty('--ratio', image.naturalWidth / image.naturalHeight);
+                renderSelectionOverlay();
+              });
+              if (!imageObserver) imageObserver = new ResizeObserver(renderSelectionOverlay);
+              imageObserver.disconnect();
+              imageObserver.observe(image);
               image.addEventListener('dragstart', event => event.preventDefault());
               image.addEventListener('click', event => {
                 try {
@@ -68,6 +85,7 @@
                     return;
                   }
                   if (!draftFlow()) {
+                    if (previewFrameStatus(latestScreen(), true).state !== 'live' || !image.naturalWidth) return;
                     const point = naturalPointFromEvent(event, image);
                     navigate('tap', { x: point.x, y: point.y }).catch(showError);
                     return;
@@ -84,7 +102,7 @@
                   event.preventDefault();
                   return;
                 }
-                if (!draftFlow() || !toolMode.isAnnotateMode()) return;
+                if (!image.naturalWidth || isInteractionBlocked() || !draftFlow() || !toolMode.isAnnotateMode()) return;
                 try {
                   image.setPointerCapture?.(event.pointerId);
                   const point = naturalPointFromEvent(event, image);
@@ -96,7 +114,7 @@
                 }
               });
               image.addEventListener('pointermove', event => {
-                if (!draftFlow() || !toolMode.isAnnotateMode()) return;
+                if (!image.naturalWidth || isInteractionBlocked() || !draftFlow() || !toolMode.isAnnotateMode()) return;
                 try {
                   const dragState = toolMode.getState().drag;
                   if (!dragState) {
@@ -118,7 +136,10 @@
                   const bounds = normalizeBounds(dragState.start, end);
                   clearDragState();
                   releaseSnapshotPointerCapture(image, event);
-                  if ((bounds.right - bounds.left) >= 8 && (bounds.bottom - bounds.top) >= 8) {
+                  // Converting through a fractional CSS scale can turn exactly
+                  // eight natural pixels into 7.9999999999999. Keep subpixels.
+                  const minSide = 8 - 1e-9;
+                  if (bounds.right - bounds.left >= minSide && bounds.bottom - bounds.top >= minSide) {
                     toolMode.setSuppressNextClick(true);
                     finishAreaSelection(bounds);
 	                  } else {

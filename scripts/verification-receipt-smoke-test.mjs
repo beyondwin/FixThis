@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import test from "node:test";
 import {
+  assertStaleInstallReceipt,
   assertStrictReport,
   assertActivityStartOutput,
   buildReport,
@@ -56,6 +57,19 @@ test("strict result requires every product-path checkpoint", () => {
     assert.equal(report.steps.find((step) => step.name === name)?.status, "PASS");
   }
   assert.doesNotThrow(() => assertStrictReport(report));
+});
+
+test("stale proof requires an actual stale failure and reports only check codes on mismatch", () => {
+  const stale = { kind: "SOURCE_INSTALL_STALE", outcome: "failed" };
+  assert.doesNotThrow(() => assertStaleInstallReceipt({ verdict: "fail", checks: [stale] }));
+  assert.throws(() => assertStaleInstallReceipt({
+    verdict: "fail",
+    checks: [{ ...stale, outcome: "warning" }, { kind: "ASSERTION_FAILED", outcome: "failed" }],
+  }), /SOURCE_INSTALL_STALE=warning/);
+  assert.throws(() => assertStaleInstallReceipt({
+    verdict: "warn",
+    checks: [{ kind: "INSTALL_FRESHNESS_UNKNOWN", outcome: "warning", message: "private fixture details" }],
+  }), error => /warn.*INSTALL_FRESHNESS_UNKNOWN=warning/.test(error.message) && !error.message.includes("private"));
 });
 
 test("stale fixture mtime advances from the device install epoch without host clock skew", () => {

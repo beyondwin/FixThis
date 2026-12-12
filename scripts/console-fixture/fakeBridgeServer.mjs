@@ -23,8 +23,8 @@ const fakeScreenshotSvg = [
 ].join('');
 
 const pageHtml = indexHtml
-  .replace('<!-- FIXTHIS_STYLES -->', `<style>${stylesCss}</style>`)
-  .replace('<!-- FIXTHIS_SCRIPT -->', `<script>${appJs}</script>`);
+  .replace('<!-- FIXTHIS_STYLES -->', () => `<style>${stylesCss}</style>`)
+  .replace('<!-- FIXTHIS_SCRIPT -->', () => `<script>${appJs}</script>`);
 
 const SCENARIOS = {
   'happy-path': () => ({}),

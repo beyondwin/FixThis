@@ -10,6 +10,8 @@ const outputDir = resolve(root, 'output/playwright');
 mkdirSync(outputDir, { recursive: true });
 
 const viewports = [
+  ...[320, 385, 386, 640, 641, 780, 781, 930, 931, 1060, 1061, 1190, 1191]
+    .map(width => ({ name: 'point-' + width, width, height: 900 })),
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'mobile-390', width: 390, height: 844 },
   { name: 'tablet', width: 900, height: 900 },
@@ -125,12 +127,14 @@ async function injectStressState(page) {
         '<rect x="32" y="292" width="328" height="128" rx="12" fill="#ffffff"/>' +
         '<rect x="32" y="444" width="328" height="128" rx="12" fill="#ffffff"/>' +
       '</svg>';
+    const badge = document.getElementById('previewFrameStatus');
+    badge.dataset.state = 'frozen';
+    badge.textContent = 'Frozen for annotation';
     document.getElementById('snapshot').innerHTML =
       '<div id="annotateHintSlot" class="annotate-hint-slot" aria-live="polite">' +
         '<div id="annotateHint" class="annotate-hint">Annotate mode</div>' +
       '</div>' +
       '<div id="snapshotFrame" class="snapshot-frame" data-mode="frozen">' +
-        '<span id="previewFrameStatus" class="preview-frame-status" data-state="frozen">Frozen for annotation</span>' +
         '<img id="snapshotImage" alt="FixThis preview" aria-label="FixThis preview" src="data:image/svg+xml,' + encodeURIComponent(previewSvg) + '">' +
         '<div id="selectionOverlay" class="selection-overlay"></div>' +
       '</div>';
@@ -245,7 +249,7 @@ async function assertHistoryRowsAreStacked(page, viewportName) {
   assert.deepEqual(failures, [], `${viewportName} has compressed history rows`);
 
   const activeRowClipping = await page.evaluate(() => {
-    if (window.innerWidth > 900) return null;
+    if (window.innerWidth > 1060) return null;
     const activeRow = document.querySelector('.session-row.is-active');
     const history = document.querySelector('.studio-history');
     if (!activeRow || !history) return null;
@@ -288,10 +292,12 @@ async function assertPreviewFrameStatusBadge(page, viewportName) {
     const badge = document.getElementById('previewFrameStatus');
     if (!badge) return { missing: true };
     const box = badge.getBoundingClientRect();
-    const frame = document.getElementById('snapshotFrame')?.getBoundingClientRect();
+    const bar = document.getElementById('canvasToolbar').getBoundingClientRect();
+    const frame = document.getElementById('snapshotFrame').getBoundingClientRect();
     return {
       text: badge.textContent?.trim() || '',
-      outsideFrame: frame ? (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1) : true,
+      outsideToolbar: box.left < bar.left - 1 || box.right > bar.right + 1 || box.top < bar.top - 1 || box.bottom > bar.bottom + 1,
+      coversFrame: box.bottom > frame.top + 1,
       overflow: badge.scrollWidth - badge.clientWidth,
     };
   });
@@ -380,10 +386,13 @@ async function assertCanvasStaleNoticeIsCompact(page, viewportName) {
     if (!notice || !copy || !action || !frame || !toolbar) return { missing: true };
     const noticeBox = notice.getBoundingClientRect();
     const frameBox = frame.getBoundingClientRect();
+    const canvas = document.querySelector('.studio-canvas').getBoundingClientRect();
     const toolbarBox = toolbar.getBoundingClientRect();
     return {
       tooTall: noticeBox.height > 76,
-      outsideFrame: noticeBox.left < frameBox.left - 1 || noticeBox.right > frameBox.right + 1,
+      outsideCanvas: noticeBox.left < canvas.left - 1 || noticeBox.right > canvas.right + 1,
+      coversImage: noticeBox.top < Math.min(frameBox.bottom, document.getElementById('snapshot').getBoundingClientRect().bottom) - 1,
+      coversDock: noticeBox.bottom > document.querySelector('.canvas-dock').getBoundingClientRect().top + 1,
       overlapsToolbar: noticeBox.top < toolbarBox.bottom - 1,
       textOverflow: copy.scrollWidth - copy.clientWidth,
       actionsOverflow: action.scrollWidth - action.clientWidth,
@@ -405,7 +414,7 @@ async function assertCompactHistoryReachable(page, viewportName) {
     const toggle = document.getElementById('historyToggleButton');
     const history = document.querySelector('.studio-history');
     const scrim = document.getElementById('historyDrawerScrim');
-    const compact = window.innerWidth <= 900;
+    const compact = window.innerWidth <= 1060;
     if (!compact) {
       return { desktopToggleVisible: toggle ? getComputedStyle(toggle).display !== 'none' : false };
     }
@@ -476,7 +485,9 @@ async function run(baseUrl) {
       await assertPreviewFrameMatchesImage(page, viewport.name);
       await assertPreviewFrameStatusBadge(page, viewport.name);
       await assertAnnotateModeBadgeDoesNotWrap(page, viewport.name);
+      if (viewport.width <= 780) await page.click('#notesToggle');
       await assertPendingRecoveryBannerIsReadable(page, viewport.name);
+      if (viewport.width <= 780) await page.click('#notesClose');
       await assertCanvasStaleNoticeIsCompact(page, viewport.name);
       await assertCompactHistoryReachable(page, viewport.name);
       await page.close();

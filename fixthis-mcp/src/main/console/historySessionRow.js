@@ -2,7 +2,7 @@
 // historySessionRow.js - session row HTML helpers for the history drawer.
 
 function historySessionRowHtml({ session, label, pendingSummary, pips, activeId, busy, navigationBusy }) {
-  return '<div class="history-item session-row ' + (session.sessionId === activeId ? 'is-active ' : '') + (busy ? 'is-busy' : '') + '" role="button" tabindex="0" aria-busy="' + (busy ? 'true' : 'false') + '" aria-disabled="' + (navigationBusy ? 'true' : 'false') + '" data-session-id="' + escapeHtml(session.sessionId) + '">' +
+  return '<div class="history-item session-row ' + (session.sessionId === activeId ? 'is-active ' : '') + (busy ? 'is-busy' : '') + '" role="button" aria-current="' + (session.sessionId === activeId) + '" tabindex="0" aria-busy="' + (busy ? 'true' : 'false') + '" aria-disabled="' + (navigationBusy ? 'true' : 'false') + '" data-session-id="' + escapeHtml(session.sessionId) + '">' +
     '<span class="hi-head">' +
       '<span class="hi-title">' + escapeHtml(label) + '</span>' +
       historySessionDeleteButtonHtml(session, label, navigationBusy) +

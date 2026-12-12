@@ -179,11 +179,11 @@ test("manifest pins reused StudioHeader as a SHARED_COMPONENT source-index case"
   assert.equal(pinned.expectedEntryPathContains, definitionFile);
 
   // The value equals StudioHeader's current call-site count (ReviewScreen,
-  // HomeScreen, DiagnosticsScreen, ProjectScreen = 4). Update it if a call site
+  // HomeScreen, DiagnosticsScreen = 3). Update it if a call site
   // is added or removed. If fan-in detection regresses and stops flagging the
   // shared component, the SHARED_COMPONENT signal disappears and the live
   // evaluateSourceIndexCase fails this case with missing_source_signal.
-  assert.deepEqual(pinned.expectedSignal, { kind: "SHARED_COMPONENT", value: "4" });
+  assert.deepEqual(pinned.expectedSignal, { kind: "SHARED_COMPONENT", value: "3" });
 });
 
 test("manifest pins a shared-component call-site source-index contract", () => {
@@ -202,7 +202,7 @@ test("manifest pins a shared-component call-site source-index contract", () => {
   );
   assert.deepEqual(pinned.expectedSignal, {
     kind: "SHARED_COMPONENT_CALL_SITE",
-    value: "sample/src/main/java/io/github/beyondwin/fixthis/sample/screens/DiagnosticsScreen.kt:49\tDiagnosticsScreen\tDiagnostics|Inspect selection quality and semantic coverage.|Live",
+    value: "src/main/java/io/github/beyondwin/fixthis/sample/screens/DiagnosticsScreen.kt:47\tDiagnosticsScreen\tDiagnostics|Inspect selection quality and semantic coverage.|Live",
   });
 });
 

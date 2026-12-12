@@ -83,7 +83,8 @@ class ConsoleAssetRoutesTest {
         assertTrue(html.contains("<script>"))
         assertTrue(html.contains("</script>"))
         assertTrue(html.contains("class=\"studio-shell\""))
-        assertTrue(html.contains("function renderPreviewRegion"))
+        assertTrue(html.contains("renderPreviewRegion"))
+        assertTrue(ConsoleSourceFixtures.readAll().contains("function renderPreviewRegion"))
     }
 
     @Test
@@ -99,7 +100,8 @@ class ConsoleAssetRoutesTest {
 
     @Test
     fun stalenessModuleExposesCheckAndRender() {
-        val html = FeedbackConsoleAssets.indexHtml
+        assertTrue(FeedbackConsoleAssets.indexHtml.contains("checkServerStaleness"))
+        val html = ConsoleSourceFixtures.readAll()
         assertTrue(html.contains("const StaleThresholdMs"), "threshold const must exist")
         assertTrue(html.contains("async function checkServerStaleness"), "check function must exist")
         assertTrue(html.contains("function renderStalenessBanner"), "render function must exist")
@@ -107,7 +109,8 @@ class ConsoleAssetRoutesTest {
 
     @Test
     fun stalenessCheckHandlesMissingEndpoint() {
-        val html = FeedbackConsoleAssets.indexHtml
+        assertTrue(FeedbackConsoleAssets.indexHtml.contains("checkServerStaleness"))
+        val html = ConsoleSourceFixtures.readAll()
         val body = javascriptFunctionBody(html, "checkServerStaleness")
         // 404 = stale signal; 5xx and network errors = silent
         assertTrue(
@@ -179,7 +182,8 @@ class ConsoleAssetRoutesTest {
 
     @Test
     fun bootSequenceCallsCheckServerStaleness() {
-        val html = FeedbackConsoleAssets.indexHtml
+        assertTrue(FeedbackConsoleAssets.indexHtml.contains("checkServerStaleness"))
+        val html = ConsoleSourceFixtures.readAll()
         assertTrue(
             html.contains("checkServerStaleness().catch"),
             "boot must invoke checkServerStaleness with a catch",
@@ -188,7 +192,8 @@ class ConsoleAssetRoutesTest {
 
     @Test
     fun stalenessExposesMinimumProtocolVersion() {
-        val html = FeedbackConsoleAssets.indexHtml
+        assertTrue(FeedbackConsoleAssets.indexHtml.contains("MinimumSupportedProtocolVersion"))
+        val html = ConsoleSourceFixtures.readAll()
         assertTrue(
             html.contains("const MinimumSupportedProtocolVersion"),
             "must expose minimum supported protocol version constant",
@@ -201,7 +206,8 @@ class ConsoleAssetRoutesTest {
 
     @Test
     fun stalenessExposesProtocolVersionParser() {
-        val html = FeedbackConsoleAssets.indexHtml
+        assertTrue(FeedbackConsoleAssets.indexHtml.contains("parseProtocolVersion"))
+        val html = ConsoleSourceFixtures.readAll()
         assertTrue(
             html.contains("function parseProtocolVersion"),
             "must expose parseProtocolVersion helper",
@@ -214,7 +220,8 @@ class ConsoleAssetRoutesTest {
 
     @Test
     fun protocolCompatBannersBothDirections() {
-        val html = FeedbackConsoleAssets.indexHtml
+        assertTrue(FeedbackConsoleAssets.indexHtml.contains("checkProtocolCompat"))
+        val html = ConsoleSourceFixtures.readAll()
         val body = javascriptFunctionBody(html, "checkProtocolCompat")
         assertTrue(
             body.contains("protocol-sidekick-old-"),

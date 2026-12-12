@@ -63,7 +63,9 @@
               if (!promptReadiness) return;
               const readiness = promptReadinessState();
               promptReadiness.dataset.state = readiness.state;
-              promptReadiness.textContent = readiness.label;
+              const label = readiness.label + (draftFlow() && readiness.state === 'blocked' && readiness.label.includes('ready')
+                ? ' · Save to MCP removes empty pins' : '');
+              if (promptReadiness.textContent !== label) promptReadiness.textContent = label;
               promptReadiness.title = readiness.title;
               copyPromptButton.title = readiness.title;
               sendAgentButton.title = readiness.title;

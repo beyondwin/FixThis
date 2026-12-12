@@ -58,7 +58,7 @@ internal class FixThisConnectionStatusHostLayout(
         addStatusIcon()
 
         statusView.gravity = Gravity.CENTER
-        statusView.setTextColor(Color.rgb(18, 18, 18))
+        statusView.setTextColor(StatusInk)
         statusView.typeface = Typeface.DEFAULT_BOLD
         statusView.textSize = 14f
         statusView.maxLines = 1
@@ -103,12 +103,10 @@ internal class FixThisConnectionStatusHostLayout(
         statusView.text = if (connected) "FixThis console connected" else "FixThis console waiting"
         statusView.contentDescription = statusView.text
         pillView.background = pillBackground(
-            if (connected) translucentColor(196, 229, 104) else translucentColor(228, 228, 231),
+            if (connected) ConnectedMint else WaitingSurface,
         )
         statusIcon.setConnected(connected)
     }
-
-    private fun translucentColor(red: Int, green: Int, blue: Int): Int = Color.argb(PillBackgroundAlpha, red, green, blue)
 
     private fun pillBackground(color: Int): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
@@ -130,7 +128,9 @@ internal class FixThisConnectionStatusHostLayout(
         const val HOST_TAG = "io.github.beyondwin.fixthis.compose.overlay.HOST"
         private const val RefreshIntervalMillis = 1_000L
         private const val HorizontalMarginDp = 16
-        private const val PillBackgroundAlpha = 170
+        private const val StatusInk = 0xff161717.toInt()
+        private const val ConnectedMint = 0xaae3f5eb.toInt()
+        private const val WaitingSurface = 0xaaf6f7f8.toInt()
         private const val MaxPillWidthFraction = 0.55f
         private const val MinPillTextWidthDp = 96
 
@@ -225,36 +225,39 @@ private class StatusIndicatorView(context: Context) : View(context) {
         super.onDetachedFromWindow()
     }
 
+    @Suppress("MagicNumber") // Icon coordinates in a two-unit square.
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val radius = width.coerceAtMost(height) / 2f
         if (radius <= 0f) return
 
-        val centerX = width / 2f
-        val centerY = height / 2f
+        canvas.save()
+        canvas.scale(radius, radius)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 0.19f
+        paint.strokeCap = Paint.Cap.ROUND
         if (connected) {
-            paint.color = Color.argb(
-                (PulseMaxAlpha * (1f - pulseProgress)).toInt(),
-                82,
-                98,
-                46,
-            )
-            canvas.drawCircle(
-                centerX,
-                centerY,
-                radius * (0.72f + 0.28f * pulseProgress),
-                paint,
-            )
+            paint.color = Color.rgb(10, 79, 57)
+            canvas.rotate(-45f, 1f, 1f)
+            canvas.drawRoundRect(0.04f, 0.65f, 0.86f, 1.35f, 0.35f, 0.35f, paint)
+            canvas.drawRoundRect(1.14f, 0.65f, 1.96f, 1.35f, 0.35f, 0.35f, paint)
+            paint.alpha = 255 - (PulseMaxAlpha * pulseProgress).toInt()
+            canvas.drawLine(0.68f, 1f, 1.32f, 1f, paint)
+        } else {
+            paint.color = Color.rgb(48, 52, 58)
+            canvas.drawCircle(1f, 1f, 0.88f, paint)
+            canvas.drawLine(1f, 0.48f, 1f, 1f, paint)
+            canvas.drawLine(1f, 1f, 1.38f, 1.2f, paint)
         }
-        paint.color = if (connected) Color.rgb(82, 98, 46) else Color.rgb(113, 113, 122)
-        canvas.drawCircle(centerX, centerY, radius * 0.62f, paint)
+        canvas.restore()
     }
 
     @Suppress("unused")
     private fun isPulseRunningForTest(): Boolean = pulseAnimator.isRunning
 
     private fun updatePulseAnimator() {
-        if (connected && isAttachedToWindow) {
+        val motion = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()
+        if (connected && isAttachedToWindow && motion) {
             if (!pulseAnimator.isStarted) pulseAnimator.start()
         } else {
             pulseAnimator.cancel()

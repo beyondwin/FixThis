@@ -86,8 +86,9 @@ class ConsoleAssetContractTest {
         assertTrue(html.contains("id=\"inspectorBody\""))
         assertTrue(html.contains("id=\"inspectorFooter\""))
         assertTrue(html.contains("<div class=\"panel-title\">History</div>"))
-        assertTrue(html.contains("--bg-0: #0d0e10"))
-        assertTrue(html.contains("--accent: #b8d36a"))
+        listOf("--paper: #1d1f22", "--point: #ff5227", "--paper: #fff", "--accent: #bb370d", "--accent: #ff906d")
+            .forEach { token -> assertTrue(html.contains(token), "Missing Point token $token") }
+        assertTrue(html.contains("@media (prefers-color-scheme: dark)"))
         assertFalse(html.contains("class=\"queue-pane\""))
     }
 
@@ -137,17 +138,17 @@ class ConsoleAssetContractTest {
         assertTrue(html.contains("function renderSavedAnnotationsInspector"))
         assertTrue(html.contains("function renderAnnotationDetail"))
         assertTrue(html.contains("function renderSavedAnnotationDetail"))
-        assertTrue(html.contains("function colorWithAlpha(color, alpha)"))
-        assertTrue(html.contains("box.style.setProperty('--selection-color', color);"))
-        assertTrue(html.contains("label.style.setProperty('--selection-color', color);"))
+        assertTrue(html.contains("function layoutPins(pins, height, touch)"))
+        assertTrue(html.contains("'annotation-pin' + (active ? ' focused' : '')"))
+        assertTrue(html.contains("button.className = 'selection-label' + (active ? ' focused' : '')"))
         assertTrue(html.contains("inspectorTitle.textContent = item ? 'Annotation' : 'Annotations'"))
         assertTrue(html.contains("inspectorTitle.textContent = 'Annotations'"))
         assertFalse(html.contains("inspectorTitle.textContent = 'Draft'"))
         assertFalse(html.contains(".saved-evidence-frame .selection-overlay"))
         assertFalse(html.contains("function hydrateSavedEvidencePreviews()"))
-        assertTrue(html.contains("background: var(--selection-fill, rgba(184, 211, 106, .12));"))
-        assertTrue(html.contains("background: var(--selection-color, var(--accent));"))
-        assertTrue(html.contains("box-shadow: inset 3px 0 0 var(--annotation-color, var(--warning));"))
+        assertTrue(html.contains("outline:2px solid var(--point)"))
+        assertTrue(html.contains("background:var(--point); color:var(--pin-ink)"))
+        assertTrue(html.contains(".selection-label.focused:before,.detail-meta span:first-child"))
         assertTrue(html.contains("No annotations yet."))
         assertTrue(html.contains("No saved annotations yet."))
         assertTrue(html.contains("Use <b>Annotate</b>"))
@@ -164,11 +165,10 @@ class ConsoleAssetContractTest {
         assertTrue(Regex("\\.ann-row-body \\{\\s+min-width: 0;\\s+overflow: hidden;").containsMatchIn(html))
         assertTrue(Regex("\\.ann-row-title \\{\\s+display: block;\\s+max-width: 100%;").containsMatchIn(html))
         assertTrue(Regex("\\.ann-row-status \\{\\s+justify-self: end;").containsMatchIn(html))
-        assertTrue(pendingRenderer.contains("style=\"--annotation-color:"))
+        assertTrue(pendingRenderer.contains("index === draftFocusIndex()"))
         assertTrue(
             html.contains(
-                "renderOverlayBox(overlay, image, item.bounds, String(displayNumber), false, " +
-                    "index === draftFocusIndex(), index, '', severityColor(annotationSeverity(item)))",
+                "bounds: item.bounds, title: annotationTitle(item, index), number: index + 1, active: index === draftFocusIndex()",
             ),
         )
         assertTrue(html.contains("focusSavedEvidenceItem(item.itemId)"))
@@ -184,8 +184,8 @@ class ConsoleAssetContractTest {
         assertTrue(annotationActionCss.contains(".annotation-danger:focus-visible"))
         assertTrue(annotationActionCss.contains(".annotation-done:focus-visible"))
         assertTrue(annotationActionCss.contains("border: 1px solid transparent;"))
-        assertTrue(annotationActionCss.contains("background: rgba(255, 111, 111, .08);"))
-        assertTrue(annotationActionCss.contains("border-color: var(--line);"))
+        assertTrue(annotationActionCss.contains("background:var(--rose)"))
+        assertTrue(annotationActionCss.contains("border-color: var(--grid);"))
     }
 
     @Test
@@ -899,9 +899,9 @@ class ConsoleAssetContractTest {
         assertTrue(html.contains("zoomOutButton.addEventListener('click'"))
         assertTrue(html.contains("zoomInButton.addEventListener('click'"))
         assertFalse(html.contains(".snapshot-frame::before"))
-        assertTrue(html.contains("0 12px 24px -8px rgba(0, 0, 0, .4)"))
+        assertTrue(html.contains("0 32px 60px #19223415"))
         assertTrue(html.contains("renderNumberedFeedbackOverlay"))
-        assertTrue(html.contains("renderOverlayBox(overlay, image, item.bounds, String(displayNumber), false"))
+        assertTrue(html.contains("renderOverlayBox(overlay, image, pin.bounds, null"))
     }
 
     @Test

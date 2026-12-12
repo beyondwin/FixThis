@@ -1,6 +1,8 @@
 package io.github.beyondwin.fixthis.sample
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -9,12 +11,23 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
 class SampleAppSmokeTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun homeKeepsConnectionClearOfTheHeaderAndFeaturesTheFirstMetric() {
+        val header = rule.onNodeWithTag("comp:StudioHeader:root").fetchSemanticsNode()
+        val metrics = rule.onAllNodesWithTag("comp:MetricCard:summary").fetchSemanticsNodes()
+        val density = rule.activity.resources.displayMetrics.density
+        assertTrue(header.boundsInRoot.top >= 40 * density)
+        assertTrue(metrics.first().boundsInRoot.height >= 156 * density)
+        assertTrue(metrics[1].boundsInRoot.top >= metrics.first().boundsInRoot.bottom)
+    }
 
     @Test
     fun fixThisShowsProductScenesAndNavigatesTabs() {
@@ -27,6 +40,7 @@ class SampleAppSmokeTest {
         rule.onNodeWithContentDescription("Diagnostics tab").assertExists()
 
         rule.onNodeWithText("Queue").performClick()
+        rule.onNodeWithContentDescription("Queue tab").assertIsSelected()
         rule.onNodeWithText("Feedback queue").assertExists()
         rule.onNodeWithText("Search feedback").assertExists()
         rule.onNodeWithText("Needs screenshot").assertExists()
@@ -54,7 +68,7 @@ class SampleAppSmokeTest {
         rule.onNodeWithText(
             "Nested row target remains selectable while the disabled action communicates blocked state.",
         ).assertExists()
-        rule.onNodeWithText("Disabled action").assertExists()
+        rule.onNodeWithText("Disabled action").assertIsNotEnabled()
         rule.onNodeWithText("Weak semantic preview").assertExists()
         rule.onNodeWithText(
             "Very long diagnostic row label that should wrap without breaking Smart Select behavior",
@@ -69,7 +83,7 @@ class SampleAppSmokeTest {
         rule.onNodeWithText(
             "Very long diagnostic row label that should wrap without breaking Smart Select behavior",
         ).assertExists()
-        rule.onNodeWithText("Disabled action").assertExists()
+        rule.onNodeWithText("Disabled action").assertIsNotEnabled()
     }
 
     @Test

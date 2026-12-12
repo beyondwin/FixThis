@@ -17,7 +17,7 @@ class SemanticsInspectorSampleAppTest {
         rule.onNodeWithText("Review").performClick()
         rule.waitForIdle()
 
-        val result = SemanticsInspector().inspect(rule.activity.window.decorView)
+        val result = rule.runOnIdle { SemanticsInspector().inspect(rule.activity.window.decorView) }
         val nodes = result.mergedNodes + result.unmergedNodes
 
         assertTrue(result.errors.joinToString { it.message }, result.errors.isEmpty())

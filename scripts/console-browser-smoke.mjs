@@ -10,8 +10,8 @@ const indexHtml = readFileSync(resolve(root, 'fixthis-mcp/src/main/resources/con
 const stylesCss = readFileSync(resolve(root, 'fixthis-mcp/src/main/resources/console/styles.css'), 'utf8');
 const appJs = readFileSync(resolve(root, 'fixthis-mcp/src/main/resources/console/app.js'), 'utf8');
 const pageHtml = indexHtml
-  .replace('<!-- FIXTHIS_STYLES -->', `<style>${stylesCss}</style>`)
-  .replace('<!-- FIXTHIS_SCRIPT -->', `<script>${appJs}</script>`);
+  .replace('<!-- FIXTHIS_STYLES -->', () => `<style>${stylesCss}</style>`)
+  .replace('<!-- FIXTHIS_SCRIPT -->', () => `<script>${appJs}</script>`);
 
 const now = 1_779_000_000_000;
 const fake = {
@@ -695,8 +695,10 @@ async function runSmoke(baseUrl) {
     await page.locator('#sessions .session-row[data-session-id="session-1"]').click();
     await page.waitForFunction(() => document.querySelector('#sessions .session-row.is-active')?.dataset.sessionId === 'session-1');
 
-    const readyConnectionResponse = page.waitForResponse(response =>
-      response.url().includes('/api/connection') && response.request().method() === 'GET'
+    // A session switch may still be finishing its own connection refresh.
+    const readyConnectionResponse = page.waitForResponse(async response =>
+      response.url().includes('/api/connection') && response.request().method() === 'GET' &&
+      (await response.json()).selectedDevice?.serial === 'device-1'
     );
     await page.selectOption('#devicePicker', 'device-1');
     await waitForReady(page);
@@ -847,7 +849,8 @@ async function runSmoke(baseUrl) {
     fake.batchSaveDelayMs = 0;
     try {
       await page.waitForFunction(
-        comment => document.getElementById('pendingItems')?.textContent.includes(comment),
+        comment => document.querySelector('#pendingItems #annotationCommentInput')?.value === comment &&
+          window.FixThisConsoleDebug.getDraftWorkspace().items.some(item => item.comment === comment),
         newerLocalEdit,
         { timeout: 10_000 },
       );

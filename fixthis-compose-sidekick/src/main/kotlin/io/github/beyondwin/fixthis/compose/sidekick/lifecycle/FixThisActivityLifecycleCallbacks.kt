@@ -3,19 +3,22 @@ package io.github.beyondwin.fixthis.compose.sidekick.lifecycle
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
-import io.github.beyondwin.fixthis.compose.sidekick.bridge.FixThisBridgeRuntime
 import io.github.beyondwin.fixthis.compose.sidekick.overlay.FixThisConnectionStatusHostLayout
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicInteger
 
 class FixThisActivityLifecycleCallbacks : Application.ActivityLifecycleCallbacks {
     private val resumedCounter = AtomicInteger(0)
 
-    @Volatile private var lastResumed: WeakReference<Activity>? = null
+    // Bridge startup runs on IO and can finish after the first resume.
+    // Keep a single weak reference here so a late bridge observes that resume.
+    private val lastResumed = LastResumedActivity()
 
     fun isAppForeground(): Boolean = resumedCounter.get() > 0
 
-    fun lastResumedActivity(): Activity? = lastResumed?.get()
+    fun lastResumedActivity(): Activity? = lastResumed.get()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
 
@@ -23,9 +26,8 @@ class FixThisActivityLifecycleCallbacks : Application.ActivityLifecycleCallbacks
 
     override fun onActivityResumed(activity: Activity) {
         resumedCounter.incrementAndGet()
-        lastResumed = WeakReference(activity)
+        lastResumed.record(activity)
         FixThisConnectionStatusHostLayout.attachTo(activity)
-        FixThisBridgeRuntime.onActivityResumed(activity)
     }
 
     override fun onActivityPaused(activity: Activity) {
@@ -39,7 +41,7 @@ class FixThisActivityLifecycleCallbacks : Application.ActivityLifecycleCallbacks
 
     override fun onActivityDestroyed(activity: Activity) {
         FixThisConnectionStatusHostLayout.detachFrom(activity)
-        FixThisBridgeRuntime.onActivityDestroyed(activity)
+        lastResumed.clearIfDestroyed(activity)
     }
 
     private fun decrementResumedCounter() {
@@ -48,5 +50,19 @@ class FixThisActivityLifecycleCallbacks : Application.ActivityLifecycleCallbacks
             val next = if (current > 0) current - 1 else 0
             if (resumedCounter.compareAndSet(current, next)) return
         }
+    }
+}
+
+internal class LastResumedActivity {
+    private val reference = MutableStateFlow<WeakReference<Activity>?>(null)
+
+    fun get(): Activity? = reference.value?.get()
+
+    fun record(activity: Activity) {
+        reference.value = WeakReference(activity)
+    }
+
+    fun clearIfDestroyed(activity: Activity) {
+        reference.update { current -> if (current?.get() === activity) null else current }
     }
 }

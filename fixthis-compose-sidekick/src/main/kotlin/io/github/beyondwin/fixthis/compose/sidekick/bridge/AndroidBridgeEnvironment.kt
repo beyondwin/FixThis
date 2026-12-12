@@ -1,6 +1,5 @@
 package io.github.beyondwin.fixthis.compose.sidekick.bridge
 
-import android.app.Activity
 import android.app.Application
 import android.app.KeyguardManager
 import android.content.Context
@@ -14,13 +13,8 @@ import io.github.beyondwin.fixthis.compose.sidekick.screenshot.ScreenshotCapture
 import io.github.beyondwin.fixthis.compose.sidekick.screenshot.ScreenshotStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.lang.ref.WeakReference
 import java.util.UUID
 
 internal class AndroidBridgeEnvironment(
@@ -31,26 +25,13 @@ internal class AndroidBridgeEnvironment(
     private val inspector: SemanticsInspector = SemanticsInspector(),
     private val screenshotCapturer: ScreenshotCapturer = ScreenshotCapturer(ScreenshotStore(context)),
 ) : BridgeEnvironment {
-    private val _currentActivity = MutableStateFlow<WeakReference<Activity>?>(null)
-    val currentActivity: StateFlow<WeakReference<Activity>?> = _currentActivity.asStateFlow()
-
-    fun setCurrentActivity(ref: WeakReference<Activity>?) {
-        _currentActivity.value = ref
-    }
-
-    fun clearCurrentActivityIf(activity: Activity) {
-        _currentActivity.update { current ->
-            if (current?.get() === activity) null else current
-        }
-    }
-
     private var lastScreenSnapshot: BridgeScreenSnapshot? = null
     private val buildInfoProvider: SidekickBuildInfoProvider = AndroidResourceSidekickBuildInfoProvider(context)
 
     @Volatile
     private var cachedSourceIndexResult: BridgeSourceIndexResult? = null
     private val navigationPerformer = AndroidNavigationPerformer(
-        activityProvider = { _currentActivity.value?.get() },
+        activityProvider = lifecycleCallbacks::lastResumedActivity,
         mainDispatcher = mainDispatcher,
     )
 
@@ -81,7 +62,7 @@ internal class AndroidBridgeEnvironment(
     }.getOrNull()
 
     override suspend fun inspectCurrentScreen(): BridgeScreenInspection = withContext(mainDispatcher) {
-        val activity = _currentActivity.value?.get()
+        val activity = lifecycleCallbacks.lastResumedActivity()
             ?: return@withContext BridgeScreenInspection(
                 errors = listOf(FixThisError("NO_ACTIVITY", "No resumed Activity is available")),
             )
@@ -110,7 +91,7 @@ internal class AndroidBridgeEnvironment(
     ): BridgeScreenSnapshot = readSourceIndex().let { sourceIndexResult ->
         withContext(mainDispatcher) {
             val sourceIndexAvailable = sourceIndexResult.sourceIndexAvailable
-            val activity = _currentActivity.value?.get()
+            val activity = lifecycleCallbacks.lastResumedActivity()
             if (activity == null) {
                 val inspection = BridgeScreenInspection(
                     errors = listOf(FixThisError("NO_ACTIVITY", "No resumed Activity is available")),

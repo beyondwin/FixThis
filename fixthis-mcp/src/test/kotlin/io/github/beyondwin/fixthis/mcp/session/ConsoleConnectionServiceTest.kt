@@ -8,6 +8,8 @@ import io.github.beyondwin.fixthis.mcp.session.connection.ConsoleConnectionServi
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionException
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -70,6 +72,36 @@ class ConsoleConnectionServiceTest {
         assertEquals(ConsoleConnectionState.UNSUPPORTED_BUILD, status.state)
         assertEquals(FirstRunReadinessState.UNSUPPORTED_BUILD, status.readiness?.state)
         assertEquals("Install a debuggable build with FixThis enabled.", status.readiness?.nextAction)
+    }
+
+    @Test
+    fun backgroundReceiverNeedsExplicitLaunchBeforeFirstActivity() = runBlocking {
+        var foreground = false
+        var locked = true
+        val bridge = FakeFixThisBridge(
+            devicesOverride = listOf(AdbDevice("device-1", "device")),
+            statusProvider = {
+                buildJsonObject {
+                    put("screenInteractive", true)
+                    put("keyguardLocked", locked)
+                    put("appForeground", foreground)
+                    put("rootsCount", if (foreground) 1 else 0)
+                }
+            },
+        )
+        bridge.selectDevice("device-1")
+        val service = ConsoleConnectionService(bridge)
+        service.launchAppForSession(session())
+        assertTrue(bridge.launchedPackages.isEmpty())
+        locked = false
+        val status = service.connectionStatus(session())
+        assertEquals(ConsoleConnectionState.OPEN_APP, status.state)
+        assertEquals(ConsoleConnectionAction.OPEN_APP, status.primaryAction)
+        assertTrue(bridge.launchedPackages.isEmpty())
+        service.launchAppForSession(session())
+        foreground = true
+        assertEquals(ConsoleConnectionAction.CAPTURE, service.launchAppForSession(session()).primaryAction)
+        assertEquals(listOf("io.github.beyondwin.fixthis.sample"), bridge.launchedPackages)
     }
 
     @Test

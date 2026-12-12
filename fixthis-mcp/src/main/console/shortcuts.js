@@ -7,6 +7,7 @@
 
             function handleGlobalShortcut(event) {
               if (event.repeat) return;
+              if (event.isComposing || event.keyCode === 229 || event.defaultPrevented) return;
               if (isTextInputFocused(event.target)) return;
               if (event.key === 'Escape') {
                 event.preventDefault();
@@ -14,7 +15,7 @@
                 const verdict = resolveTrigger(Trigger.ESCAPE_KEY, { state: editorState }, {
                   silentDiscard: clearSelection,
                   showToast: (text) => showStatus(text, { variant: 'info' }),
-                  openBoundaryDialog: cancelAddItemsFlow,
+                  openBoundaryDialog: () => clearLocalDraft().catch(showError),
                 });
                 if (verdict === 'pass') clearSelection();
                 return;
