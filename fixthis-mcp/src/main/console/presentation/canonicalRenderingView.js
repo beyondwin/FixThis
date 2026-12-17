@@ -9,40 +9,6 @@
               updateComposerState();
             }
 
-            function renderCanonicalHistoryModel(model) {
-              if (model) renderCurrentSessionList();
-            }
-
-            function renderCanonicalCanvasModel(model) {
-              if (model) renderPreviewOnly();
-            }
-
-            function renderCanonicalInspectorModel(model) {
-              if (model) renderInspectorRegion();
-            }
-
-            function renderCanonicalPromptModel(model) {
-              if (model) renderPromptReadiness();
-            }
-
-            function renderCanonicalBoundaryModel(model) {
-              renderBoundaryFromModel(model);
-            }
-
-            function renderCanonicalDraftLockModel(model) {
-              renderDraftLockBar(model?.visible ? {
-                mode: 'frozenDraft',
-                screen: draftFlow()?.screen,
-              } : { mode: 'livePreview' });
-            }
-
-            function renderCanonicalToolbarModel(model) {
-              if (!model) return;
-              annotateToolButton.disabled = !model.canAnnotate || toolMode.getState().draftFlowStarting;
-              copyPromptButton.disabled = !model.canCopy;
-              sendAgentButton.disabled = !model.canSave;
-            }
-
             let imageObserver;
             function attachSnapshotHandlers() {
               const image = document.getElementById('snapshotImage');

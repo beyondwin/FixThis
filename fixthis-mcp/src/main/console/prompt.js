@@ -110,7 +110,6 @@
             }
 
             async function copyPrompt() {
-                store.dispatch({ type: 'COPY_PROMPT_CLICKED' });
                 if (pollingUseCases.getState().promptActionInFlight) return;
                 const decision = decideCurrentStudioWorkflow(StudioWorkflowAction.COPY_PROMPT_CLICKED);
                 if (surfaceStudioWorkflowDecision(decision)) return;
@@ -222,7 +221,6 @@
             }
 
             async function sendAgentPrompt() {
-                store.dispatch({ type: 'SAVE_TO_MCP_CLICKED' });
                 if (pollingUseCases.getState().promptActionInFlight) return;
                 const decision = decideCurrentStudioWorkflow(StudioWorkflowAction.SAVE_TO_MCP_CLICKED);
                 if (surfaceStudioWorkflowDecision(decision)) return;

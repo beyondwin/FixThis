@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { selectConsoleTests } from './run-console-tests.mjs';
@@ -40,13 +40,11 @@ test('canonical group includes runtime contract test', () => {
   assert.ok(groups.canonical.includes('scripts/consoleCanonicalRuntimeContract-test.mjs'));
 });
 
-test('main bootstrap creates canonical store, ports, renderer, and effect runner', () => {
-  const main = source('fixthis-mcp/src/main/console/main.js');
-  assert.match(main, /createBrowserConsolePorts\(/);
-  assert.match(main, /createBrowserRenderer\(/);
-  assert.match(main, /createConsoleStore\(/);
-  assert.match(main, /runConsoleEffect\(/);
-  assert.match(main, /store\.dispatch\(/);
+test('the page state has one owner and no second store', () => {
+  for (const file of readdirSync(resolve(root, 'fixthis-mcp/src/main/console'), { recursive: true })) {
+    if (!file.endsWith('.js') || /^(domain|application|adapters)\//.test(file)) continue;
+    assert.doesNotMatch(source('fixthis-mcp/src/main/console/' + file), /createConsoleStore|store\.dispatch|renderCanonical/, file);
+  }
 });
 
 test('console store checks invariants before rendering', () => {
@@ -84,19 +82,6 @@ test('migrated console modules do not read FSM projection slots directly', () =>
   for (const file of migratedFiles) {
     const text = source(file);
     assert.doesNotMatch(text, /state\.(connection|previewFsm|pollingFsm)/, file);
-  }
-});
-
-test('rendering bridge functions accept models and do not read legacy globals', () => {
-  const rendering = source('fixthis-mcp/src/main/console/presentation/canonicalRenderingView.js');
-  for (const fn of [
-    'renderCanonicalHistoryModel',
-    'renderCanonicalCanvasModel',
-    'renderCanonicalInspectorModel',
-    'renderCanonicalPromptModel',
-    'renderCanonicalBoundaryModel',
-  ]) {
-    assert.match(rendering, new RegExp('function ' + fn + '\\(model'));
   }
 });
 

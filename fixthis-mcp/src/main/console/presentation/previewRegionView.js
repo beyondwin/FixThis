@@ -95,50 +95,21 @@
 	              if (badge.textContent !== status.label) badge.textContent = status.label;
 	            }
 
-	            function renderDraftLockBar(canvasModel = null) {
+	            function renderDraftLockBar() {
 	              const root = document.getElementById('draftLockBar');
 	              if (!root) return;
-	              const isDraft = canvasModel ? canvasModel.mode === 'frozenDraft' : Boolean(draftFlow());
-	              if (!isDraft) {
+	              const draft = draftFlow();
+	              if (!draft) {
 	                root.textContent = '';
 	                statusSurfaceRegistry.hide('draftLockBar');
 	                return;
 	              }
-	              const screen = canvasModel?.screen || draftFlow()?.screen;
-                  const label = 'Locked · ' + screenCaption(screen);
+	              const label = 'Locked · ' + screenCaption(draft.screen);
                   statusSurfaceRegistry.show('draftLockBar', {
 	                surfaceClass: 'inline',
 	                priority: 3,
 	                element: root,
 	                content: label,
-	              });
-	            }
-
-	            function renderBoundaryFromModel(boundary) {
-	              const root = document.getElementById('sessionBoundarySheet');
-	              if (!root) return;
-	              if (!boundary) {
-	                statusSurfaceRegistry.hide('sessionBoundarySheet');
-	                return;
-	              }
-	              root.querySelector('[data-boundary-title]').textContent = boundary.title;
-	              root.querySelector('[data-boundary-summary]').textContent =
-	                boundary.draftSummary.itemCount + ' draft annotations · ' + boundary.draftSummary.missingCommentCount + ' missing comments';
-	              root.querySelectorAll('[data-boundary-action]').forEach((button, index) => {
-	                const action = boundary.actions[index];
-	                button.onclick = null;
-	                button.hidden = !action;
-	                if (action) {
-	                  button.textContent = action.label;
-	                  button.onclick = () => {
-	                    if (typeof consoleStore !== 'undefined') consoleStore.dispatch({ type: action.type });
-	                  };
-	                }
-	              });
-	              statusSurfaceRegistry.show('sessionBoundarySheet', {
-	                surfaceClass: 'modal',
-	                priority: 1,
-	                element: root,
 	              });
 	            }
 

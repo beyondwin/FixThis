@@ -21,7 +21,6 @@
     "scripts/consoleEventsFactory-test.mjs",
     "scripts/silentReturnFeedback-test.mjs",
     "scripts/backgroundErrorVisibility-test.mjs",
-    "scripts/boundaryRenderModelIsolation-test.mjs",
     "scripts/startDraftContextMismatchToast-test.mjs",
     "scripts/v04LegacyPurgeContract-test.mjs",
     "scripts/annotationDetailActions-test.mjs",

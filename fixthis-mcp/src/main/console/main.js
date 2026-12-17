@@ -1,31 +1,10 @@
-// @requires state.js, connection.js, devices.js, preview.js, annotations.js, history.js, prompt.js, rendering.js, sessions-polling.js, events.js, shortcuts.js, draftUseCases.js, draftCommandQueue.js, editorBackButton.js, inspectorFooterActions.js, pendingRecoveryUi.js, serverBuildChip.js, application/consoleStore.js, application/consoleEffects.js, adapters/browserPorts.js, adapters/browserRenderer.js, presentation/studioPanels.js
+// @requires state.js, connection.js, devices.js, preview.js, annotations.js, history.js, prompt.js, rendering.js, sessions-polling.js, events.js, shortcuts.js, draftUseCases.js, draftCommandQueue.js, editorBackButton.js, inspectorFooterActions.js, pendingRecoveryUi.js, serverBuildChip.js, presentation/studioPanels.js
             let pendingRecovery = null;
-            const canonicalPorts = createBrowserConsolePorts({
-              requestJson,
-              localStorage,
-              navigator,
-            });
-            const canonicalRenderer = createBrowserRenderer({
-              renderHistory: renderCanonicalHistoryModel,
-              renderCanvas: renderCanonicalCanvasModel,
-              renderInspector: renderCanonicalInspectorModel,
-              renderPrompt: renderCanonicalPromptModel,
-              renderBoundary: renderCanonicalBoundaryModel,
-              renderDraftLock: renderCanonicalDraftLockModel,
-              renderToolbar: renderCanonicalToolbarModel,
-            });
-            let store;
-            let consoleStore;
-            store = createConsoleStore({
-              render: canonicalRenderer.render,
-              onEffects: (effects) => {
-                for (const effect of effects) {
-                  runConsoleEffect(effect, { ports: canonicalPorts, dispatch: store.dispatch }).catch(showError);
-                }
-              },
-            });
-            consoleStore = store;
-            store.dispatch({ type: 'CONSOLE_BOOTSTRAPPED' });
+            renderCurrentSessionList();
+            renderPreviewOnly();
+            renderInspectorRegion();
+            // Locked until refresh() renders the first session.
+            annotateToolButton.disabled = true;
 
             selectToolButton.addEventListener('click', enterSelectMode);
             annotateToolButton.addEventListener('click', () => enterAnnotateMode().catch(showError));
