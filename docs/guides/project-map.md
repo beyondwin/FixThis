@@ -1,27 +1,24 @@
 # FixThis Project Map
 
 Start with the [architecture overview](../architecture/overview.md) for
-the runtime flow or [agent code compass](../architecture/agent-code-compass.md)
-for task-specific checks. The [maintainer guide](fullstack-tooling-handover.md)
+the runtime flow or [work routes](#work-routes) for task-specific files and
+checks. The [maintainer guide](fullstack-tooling-handover.md)
 covers local setup and [reference docs](../index.md#reference-contracts)
 describe the CLI, bridge and stored data.
 
 ## Source Of Truth
 
-When sources disagree:
+When sources disagree, use this order:
 
-1. Current Kotlin, JavaScript, Gradle, shell, and Markdown implementation.
-2. `docs/reference/*` for CLI, MCP, bridge, output schema, privacy,
-   compatibility, and console contracts.
-3. `CONTRIBUTING.md`, `docs/contributing/*`, and release docs for required
-   checks and release state.
-4. `docs/guides/*`, `docs/architecture/*`, and `docs/product/*` for explanations.
-5. `docs/specs/*` and `docs/plans/*` for historical planning only. Their
-   READMEs mark them as historical. Removed planning files remain in Git
-   history. Tagged `docs/releases/vX.Y.Z.md` notes are frozen.
+1. Current code and its tests.
+2. `docs/reference/*` contracts.
+3. [ADRs](../architecture/adr/README.md).
+4. Guides, the architecture overview, and product pages.
+5. `docs/specs/*`, `docs/plans/*`, and Git history. They explain past work and
+   are not contracts. Tagged `docs/releases/vX.Y.Z.md` notes are frozen.
 
-Historical files explain why work happened. They are not current contracts
-unless a maintained page or source file points to them.
+Code that breaks a public contract may be a defect. Decide that before you
+change the contract.
 
 ## Runtime Flow
 
@@ -66,26 +63,42 @@ local HTTP console, MCP tools, session store, and `.fixthis/feedback-sessions/`.
 
 ## Work Routes
 
-Run `npm run agent:route -- --help` to list current tasks and aliases.
-For example, `npm run agent:route -- --task sample --json` selects the app in
-`sample/` (Gradle project `:app`). Use `npm run agent:route -- --changed --json`
-to include uncommitted work. The [registry](../../scripts/agent-route-registry.mjs)
-defines the commands. Run them separately.
+`npm run agent:route -- --changed --json` lists the routes for your changes,
+including uncommitted work. `--help` lists tasks and aliases, and
+`--task sample` selects one. Run the returned commands separately.
 
-| Work | First docs | First source | Verification |
-| --- | --- | --- | --- |
-| Sample app | `docs/getting-started/try-the-sample.md`, `docs/contributing/connected-tests.md` | `sample/src/main/java/io/github/beyondwin/fixthis/sample/FixThisStudioApp.kt`, `sample/src/androidTest/java/io/github/beyondwin/fixthis/sample/SampleAppSmokeTest.kt` | `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon` builds both APKs on the host |
-| Android toolchain | `docs/reference/compatibility.md` | `gradle/libs.versions.toml`, `settings.gradle.kts`, `.github/workflows/nightly-compat.yml` | `npm run release:compat:test` |
-| External app setup | `docs/getting-started/add-to-your-app.md`, `docs/reference/cli.md`, `docs/reference/agent-setup-schema.md` | `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/commands/SetupCommand.kt`, `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/commands/DoctorCommand.kt` | `bash scripts/check-docs-cli-surface.sh`, `./gradlew :fixthis-cli:test --no-daemon` |
-| Agent and MCP | `docs/getting-started/connect-your-agent.md`, `docs/guides/agents.md`, `docs/reference/mcp-tools.md` | `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/tools/FixThisTools.kt`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/tools/McpToolRegistry.kt` | `./gradlew :fixthis-mcp:test --no-daemon` |
-| Compact handoff | `docs/reference/output-schema.md`, `docs/reference/feedback-console-contract.md`, `docs/design/handoff-prompt-rationale.md` | `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/CompactHandoffRenderer.kt`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/FeedbackQueueFormatter.kt` | `npm run handoff:eval:test`, `./gradlew :fixthis-mcp:test --no-daemon` |
-| Source matching | `docs/reference/source-matching.md`, `docs/reference/output-schema.md` | `fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/source/SourceMatcher.kt`, `fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/target/TargetReliabilityCalculator.kt` | `npm run source-matching:fixtures:test`, `./gradlew :fixthis-compose-core:test --no-daemon` |
-| Bridge / Android runtime | `docs/reference/bridge-protocol.md`, `docs/architecture/overview.md` | `fixthis-compose-sidekick/src/main/kotlin/io/github/beyondwin/fixthis/compose/sidekick/bridge/BridgeServer.kt`, `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/BridgeClient.kt` | `./gradlew :fixthis-compose-sidekick:testDebugUnitTest :fixthis-cli:test --no-daemon` |
-| Console UI | `docs/reference/feedback-console-contract.md`, `docs/architecture/console-state-sync-design.md` | `fixthis-mcp/src/main/console/consoleApp.js`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/FeedbackSessionService.kt` | `npm run console:test:fast`, `./gradlew :fixthis-mcp:test --no-daemon` |
-| Runtime evidence | `docs/reference/mcp-tools.md`, `docs/reference/output-schema.md`, `docs/reference/privacy.md` | `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/runtime/AndroidRuntimeEvidenceCollector.kt`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/runtime/RuntimeEvidenceCaptureCoordinator.kt`, `fixthis-mcp/src/main/console/runtimeEvidence.js` | `npm run runtime-evidence:smoke:test`, `npm run runtime-evidence:smoke -- --strict`, `npm run android:proof -- --strict` |
-| Agent routing | `AGENTS.md`, `docs/architecture/agent-code-compass.md` | `scripts/agent-route-registry.mjs`, `scripts/agent-task-router.mjs`, `scripts/agent-guidance-contract-test.mjs` | `npm run agent:route:test`, `npm run docs:agent-guidance:test`, `npm run plugin:contract:test` |
-| Release | `docs/contributing/release-readiness.md`, `docs/contributing/release-process.md`, `CONTRIBUTING.md` | `scripts/check-release-readiness.mjs`, `scripts/evidence-runner.mjs`, `scripts/release-gate.mjs`, `package.json` | `npm run release:check` |
-| Architecture | `docs/architecture/overview.md`, `docs/architecture/agent-code-compass.md`, `docs/architecture/adr/README.md`, `docs/architecture/adr/0008-session-package-decomposition.md` | `fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/ModuleBoundaryTest.kt`, `fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/SessionPackageBoundaryTest.kt`, `fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/ArchitectureHotspotBudgetTest.kt` | `./gradlew :fixthis-mcp:test --tests '*architecture*' --no-daemon`, `git diff --check` |
+The [registry](../../scripts/agent-route-registry.mjs) is the source of this
+table. After editing it, run `npm run docs:routes`.
+
+<!-- routes:start -->
+| Work | Read first | Start in | Boundary | Focused checks |
+| --- | --- | --- | --- | --- |
+| Source matching and target reliability<br>`--task core-source` | `docs/reference/source-matching.md`, `docs/reference/output-schema.md` | `fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/source/SourceMatcher.kt`, `fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/target/TargetReliabilityCalculator.kt` | Keep scoring pure. Do not move MCP DTOs or `.fixthis/` storage into `compose-core`. | `./gradlew :fixthis-compose-core:apiCheck :fixthis-compose-core:test --no-daemon`, `npm run source-matching:fixtures:test` |
+| MCP tools, sessions, persistence, and queue<br>`--task mcp-session` | `docs/reference/output-schema.md`, `docs/reference/mcp-tools.md`, `docs/architecture/adr/0008-session-package-decomposition.md` | `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/FeedbackSessionService.kt`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/lifecycle/store/FeedbackSessionStore.kt`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/tools/McpToolRegistry.kt` | Keep persisted JSON names and the ADR-0008 package direction. A new `session` dependency needs a rule and an ADR update. | `./gradlew :fixthis-compose-core:test --tests '*TargetEvidenceModelTest' --tests '*SourceCandidateSerializationTest' --no-daemon`, `./gradlew :fixthis-mcp:test --tests '*FeedbackSessionStoreTest' --tests '*FeedbackSessionService*' --no-daemon`, `./gradlew :fixthis-mcp:test --tests '*architecture*' --no-daemon` |
+| Copy Prompt and agent handoff output<br>`--task handoff` | `docs/reference/feedback-console-contract.md`, `docs/design/handoff-prompt-rationale.md`, `docs/reference/output-schema.md` | `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/CompactHandoffRenderer.kt`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/FeedbackQueueFormatter.kt` | Keep JSON complete and Markdown compact. Copy Prompt and Save to MCP share one format. | `npm run handoff:eval:test`, `./gradlew :fixthis-mcp:test --tests '*Handoff*' --no-daemon` |
+| Studio console and state sync<br>`--task console` | `docs/reference/feedback-console-contract.md`, `docs/architecture/console-state-sync-design.md` | `fixthis-mcp/src/main/console/consoleApp.js`, `fixthis-mcp/src/main/console/events.js`, `fixthis-mcp/src/main/console/state.js`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/console/FeedbackConsoleServer.kt` | Keep `/api/events` primary and polling as the fallback. Change browser DTOs together with route tests and the contract. | `npm run console:test:fast`, `node scripts/build-console-assets.mjs --check`, `./gradlew :fixthis-mcp:test --tests '*console*' --no-daemon` |
+| CLI setup and external app installation<br>`--task cli-setup` | `docs/reference/cli.md`, `docs/reference/agent-setup-schema.md`, `docs/getting-started/add-to-your-app.md` | `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/commands/SetupCommand.kt`, `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/commands/DoctorCommand.kt` | Keep CLI help, docs, and the install-agent JSON schema aligned. Setup reports must show required user action. | `./gradlew :fixthis-cli:test --no-daemon`, `bash scripts/check-docs-cli-surface.sh`, `npm run docs:agent-bootstrap:test` |
+| Runtime evidence and diagnostics policy<br>`--task runtime-evidence` | `docs/reference/mcp-tools.md`, `docs/reference/output-schema.md`, `docs/reference/privacy.md` | `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/runtime/AndroidRuntimeEvidenceCollector.kt`, `fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/runtime/RuntimeEvidenceCaptureCoordinator.kt`, `fixthis-mcp/src/main/console/runtimeEvidence.js` | Keep collection bounded and local. Never report deferred evidence as a pass. | `npm run runtime-evidence:smoke:test`, `npm run runtime-evidence:smoke -- --strict`; on a device, `npm run android:proof -- --strict` |
+| Sample app<br>`--task sample` | `docs/getting-started/try-the-sample.md`, `docs/contributing/connected-tests.md` | `sample/src/main/java/io/github/beyondwin/fixthis/sample/FixThisStudioApp.kt`, `sample/src/androidTest/java/io/github/beyondwin/fixthis/sample/SampleAppSmokeTest.kt` | The sample validates FixThis. Do not add shortcuts that external apps cannot use. The focused check only builds the APKs. | `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon` |
+| Android bridge and sidekick<br>`--task android-runtime` | `docs/reference/bridge-protocol.md`, `docs/architecture/overview.md`, `docs/guides/troubleshooting.md` | `fixthis-compose-sidekick/src/main/kotlin/io/github/beyondwin/fixthis/compose/sidekick/bridge/BridgeServer.kt`, `fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/BridgeClient.kt` | Debug builds only. Change both ends of the bridge together and keep changes additive when possible. | `./gradlew :fixthis-compose-sidekick:testDebugUnitTest :fixthis-cli:test --no-daemon`; on a device, `npm run android:proof -- --strict` |
+| Android toolchain<br>`--task android-toolchain` | `docs/reference/compatibility.md` | `gradle/libs.versions.toml`, `settings.gradle.kts`, `.github/workflows/nightly-compat.yml` | Keep the version catalog, compatibility docs, and nightly matrix equal. | `npm run release:compat:test` |
+| Gradle plugin and source index<br>`--task gradle-plugin` | `docs/reference/source-matching.md`, `docs/reference/compatibility.md` | `fixthis-gradle-plugin/src/main/kotlin/io/github/beyondwin/fixthis/gradle/FixThisGradlePlugin.kt`, `fixthis-gradle-plugin/src/main/kotlin/io/github/beyondwin/fixthis/gradle/source/KotlinSourceScanner.kt` | Wire debug variants only. Keep generated assets in build output and device state out of the plugin. | `./gradlew :fixthis-gradle-plugin:test --no-daemon`, `npm run source-matching:fixtures:test` |
+| Release notes and readiness docs<br>`--task release-docs` | `docs/contributing/release-readiness.md`, `docs/contributing/release-process.md`, `CONTRIBUTING.md` | `scripts/check-release-readiness.mjs`, `scripts/release-drift-guard.mjs` | Tagged release notes are frozen. | `node scripts/check-release-readiness.mjs`, `npm run release:drift` |
+| Release readiness and publication<br>`--task release` | `docs/contributing/release-readiness.md`, `docs/contributing/release-process.md`, `CONTRIBUTING.md` | `scripts/check-release-readiness.mjs`, `scripts/release-reality-check.mjs`, `scripts/evidence-runner.mjs`, `scripts/release-gate.mjs` | Separate pass, deferred, and admin action pending. Repository evidence cannot prove branch protection. | `npm run release:reality`, `npm run evidence:release`; on a device, `npm run android:proof -- --strict` |
+| Architecture rules and ADRs<br>`--task architecture` | `docs/architecture/overview.md`, `docs/architecture/adr/README.md`, `docs/architecture/adr/0008-session-package-decomposition.md` | `fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/ModuleBoundaryTest.kt`, `fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/SessionPackageBoundaryTest.kt`, `fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/ArchitectureHotspotBudgetTest.kt` | Tighten a rule when a cleanup removes its exception. Write the ADR before allowing a new direction. | `./gradlew :fixthis-mcp:test --tests '*architecture*' --no-daemon`, `git diff --check` |
+| Agent guidance, routing, and CI scripts<br>`--task agent-guidance` | `AGENTS.md`, `docs/guides/project-map.md` | `scripts/agent-route-registry.mjs`, `scripts/agent-task-router.mjs`, `scripts/agent-guidance-contract-test.mjs` | Do not modify `~/.codex` or project `.codex`. Keep the plugin and repository skill audiences separate. | `npm run agent:route:test`, `npm run docs:agent-guidance:test`, `npm run plugin:contract:test` |
+| Documentation<br>`--task docs` | `docs/index.md`, `docs/guides/project-map.md` | `scripts/check-doc-consistency.mjs`, `scripts/agent-bootstrap-contract-test.mjs`, `scripts/fixthis-plugin-contract-test.mjs` | Reference pages describe current behavior. Finished plans do not stay in the repository. | `node scripts/check-doc-consistency.mjs`, `npm run docs:links:test`, `npm run docs:agent-bootstrap:test`, `npm run plugin:contract:test` |
+<!-- routes:end -->
+
+### When a boundary test fails
+
+1. Read the failing assertion and the ADR or guide it cites.
+2. Prefer removing the dependency, moving shared helpers down, or splitting the
+   file.
+3. If a new dependency direction is necessary, update the ADR in the same
+   change as the test rule.
+4. Do not raise a size budget silently. If a file shrinks, lower its budget in
+   the same commit.
 
 ## Artifact Boundaries
 
@@ -105,7 +118,6 @@ defines the commands. Run them separately.
 
 - [Docs index](../index.md)
 - [Architecture overview](../architecture/overview.md)
-- [Agent code compass](../architecture/agent-code-compass.md)
 - [MCP tools](../reference/mcp-tools.md)
 - [Output schema](../reference/output-schema.md)
 - [Contributing](../../CONTRIBUTING.md)

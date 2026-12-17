@@ -226,8 +226,7 @@ Compose discovery. See
 
 ## Read Next
 
-1. [Project map](../guides/project-map.md) — modules, first files, checks
-2. [Agent code compass](agent-code-compass.md) — task routes and boundaries
-3. [ADRs](adr/README.md) — decisions that still constrain the code
-4. [MCP tools](../reference/mcp-tools.md)
-5. [README](../../README.md)
+1. [Project map](../guides/project-map.md) — modules, task routes, boundaries, checks
+2. [ADRs](adr/README.md) — decisions that still constrain the code
+3. [MCP tools](../reference/mcp-tools.md)
+4. [README](../../README.md)

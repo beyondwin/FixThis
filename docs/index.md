@@ -38,8 +38,7 @@ claim and can collect optional diagnostics.
 ## Architecture
 
 - [Overview](architecture/overview.md) — who owns what, glossary, runtime path
-- [Project map](guides/project-map.md) — modules, first files, checks
-- [Agent code compass](architecture/agent-code-compass.md) — task routes and boundaries
+- [Project map](guides/project-map.md) — modules, task routes, boundaries, checks
 - [ADRs](architecture/adr/README.md) — decisions that still constrain the code
 - [Console sync](architecture/console-state-sync-design.md) — live events, polling fallback
 - [Source-matching lab](guides/source-matching-fixture-lab.md) — local fixture evidence

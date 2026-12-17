@@ -92,7 +92,7 @@ class ArchitectureHotspotBudgetTest {
                 appendLine("Architecture hotspot budget exceeded.")
                 appendLine("These budgets are ratchets. If a file shrinks, lower the matching budget in the same commit.")
                 appendLine("If a file grows, prefer splitting responsibilities or recording a justified architecture decision instead of silently raising the budget.")
-                appendLine("For task routing, read docs/architecture/agent-code-compass.md.")
+                appendLine("For task routing, read docs/guides/project-map.md.")
                 appendLine()
                 append(offenders.joinToString(separator = "\n") { "${it.path} has ${it.lines} lines, budget is ${it.budget}" })
             },

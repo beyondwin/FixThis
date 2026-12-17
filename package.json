@@ -14,6 +14,7 @@
     "ci:local:test": "node --test scripts/verify-ci-local-test.mjs",
     "agent:route": "node scripts/agent-task-router.mjs",
     "agent:route:test": "node --test scripts/agent-task-router-test.mjs",
+    "docs:routes": "node scripts/generate-route-table.mjs",
     "docs:agent-guidance:test": "node --test scripts/agent-guidance-contract-test.mjs",
     "scripts:test": "node --test scripts/ci-test-coverage-test.mjs scripts/bootstrap-mcp-test.mjs scripts/check-detekt-baseline-budget-test.mjs scripts/check-whitespace-test.mjs scripts/mcp-json-rpc-client-test.mjs scripts/release-reality-check-test.mjs && npm run smoke:contracts:test && npm run release:contracts:test",
     "smoke:contracts:test": "npm run agent-loop:smoke:test && npm run android:proof:test && npm run external-fixture:matrix:test && npm run real-copy-prompt:smoke:test && npm run runtime-evidence:smoke:test && npm run source-matching:fixtures:test && npm run verification-receipt:smoke:test",
