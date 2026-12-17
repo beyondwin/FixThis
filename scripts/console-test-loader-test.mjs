@@ -16,19 +16,17 @@ test('consoleModuleSourceOrder expands dependencies before requested modules', (
 
 test('loadConsoleSymbols returns requested symbols from evaluated modules', () => {
   const m = loadConsoleSymbols({
-    modules: ['undoRedo.js'],
-    symbols: ['createHistory', 'recordAdd', 'undo', 'redo'],
+    modules: ['draftWorkspaceHistory.js'],
+    symbols: ['createEmptyDraftHistory', 'recordDraftAdd', 'undoDraftHistory'],
   });
-  const history = m.createHistory();
-  m.recordAdd(history, { itemId: 'item-1' });
+  const history = m.recordDraftAdd(m.createEmptyDraftHistory(), { draftItemId: 'draft-1' });
   assert.equal(history.undoStack.length, 1);
-  assert.equal(typeof m.undo, 'function');
-  assert.equal(typeof m.redo, 'function');
+  assert.equal(typeof m.undoDraftHistory, 'function');
 });
 
 test('loadConsoleSymbols fails with a clear error for unknown symbols', () => {
   assert.throws(
-    () => loadConsoleSymbols({ modules: ['undoRedo.js'], symbols: ['doesNotExist'] }),
+    () => loadConsoleSymbols({ modules: ['draftWorkspaceHistory.js'], symbols: ['doesNotExist'] }),
     /Console symbol not found: doesNotExist/,
   );
 });

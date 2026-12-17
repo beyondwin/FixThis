@@ -633,12 +633,6 @@
               });
             }
 
-            async function savePendingFeedbackItems() {
-              await persistPendingFeedbackItems();
-              await refresh();
-              startLivePreviewPolling();
-            }
-
             function cancelAddItemsFlow() {
               resetComposer();
               render();

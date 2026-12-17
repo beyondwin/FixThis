@@ -6,7 +6,6 @@
             // registered listener is removable. See history.js initHistory.
             const __fixthisDisposers = [];
             const DefaultLivePreviewIntervalMs = 1000;
-            const MinLivePreviewIntervalMs = 1000;
             const PreviewIntervalStorageKey = 'fixthis.previewIntervalMs.v2';
 	            const state = {
 	              session: null,
@@ -15,8 +14,6 @@
               selectedDeviceSerial: null,
               devices: [],
               connection: null, // projected from connectionUseCases below
-              previewFsm: null, // projected from previewUseCases below
-	              pollingFsm: null, // projected from pollingUseCases below
 	              runtimeEvidenceByItem: new Map(),
 	            };
 
@@ -31,32 +28,10 @@
 	              state['preview'] = preview;
 	              return state['preview'];
 	            }
-            // Console FSM boot. createConsoleApp() wires the four sub-FSMs
-            // (connection, preview, polling, tool-mode) and routes each
-            // FSM's onChange into the corresponding legacy state.* slot so
-            // non-FSM read sites (rendering, devices, preview, annotations)
-            // keep observing changes. See consoleApp.js for the factory.
-            //
-            // Connection FSM: state.connection projection — all WRITES are
-            // migrated to connectionUseCases dispatches (see
-            // connectionUseCases.js / connection.js / sessions-polling.js).
-            // Preview FSM: state.previewFsm projection — legacy
-            // state.preview (current screenshot object) remains as-is for
-            // existing renderers; FSM.current overlaps for race-fence
-            // purposes only.
-            // Polling FSM: state.pollingFsm projection — owns sessions-poll
-            // lifecycle, mutation lock counters, sessions/session etags,
-            // failure counter, and prompt-action-in-flight flag. Top-level
-            // helpers below (startSessionsPolling / stopSessionsPolling /
-            // pollSessionsTick / withMutationLock) delegate into
-            // pollingUseCases (preserving the Kotlin grep contract
-            // documented in ConsoleFeedbackItemRoutesTest).
-            // Tool-mode FSM: no state.* projection; callers go through
-            // toolMode.getState() directly. Owns toolMode,
-            // annotationSequence, hoveredAnnotationTarget, dragStart/
-            // dragPreview, suppressNextClick, draftFlowStarting,
-            // newHistoryAnnotateModeStarting, historyDrawerOpen,
-            // focusedSavedItemId, focusedSavedSessionId, focusedSavedScreenId.
+            // createConsoleApp() wires the connection, preview, polling, and
+            // tool-mode FSMs. Read them through getState() on their use cases.
+            // Only the connection FSM is also projected, to state.connection.
+            // state.preview is the screenshot on display. It is not FSM state.
             const consoleApp = createConsoleApp({ state });
             const connectionUseCases = consoleApp.connection;
             const previewUseCases = consoleApp.preview;
@@ -65,8 +40,6 @@
             const notificationCenter = createNotificationCenter({ registry: statusSurfaceRegistry });
             const toolMode = consoleApp.toolMode;
             state.connection = { ...connectionUseCases.getState() };
-            state.previewFsm = { ...previewUseCases.getState() };
-            state.pollingFsm = { ...pollingUseCases.getState() };
             const blockedReasonDebouncer = createBlockedReasonDebouncer({ delayMs: 300 });
             const unresponsiveTracker = createUnresponsiveTracker({ threshold: 3 });
             const sessions = document.getElementById('sessions');
@@ -128,15 +101,12 @@
             const draftRuntime = createDraftRuntimeState({
               persistCurrentDraftWorkspaceIfNeeded: () => persistCurrentDraftWorkspaceIfNeeded(),
             });
-            // Compatibility mirrors for legacy renderers that still read these
-            // module-level names directly while draft state ownership migrates
-            // into draftRuntimeState.
+            // Readers use this name. draftRuntime owns the workspace, and only
+            // the sync below updates the reference.
             let draftWorkspace = draftRuntime.currentDraftWorkspace();
-            let undoRedoHistory = draftRuntime.currentUndoRedoHistory();
 
             function syncDraftRuntimeCompatibility() {
               draftWorkspace = draftRuntime.currentDraftWorkspace();
-              undoRedoHistory = draftRuntime.currentUndoRedoHistory();
             }
 
             function currentDraftWorkspace() {

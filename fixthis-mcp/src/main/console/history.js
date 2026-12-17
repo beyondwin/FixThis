@@ -81,27 +81,6 @@
               return text(value).split(/\r?\n/)[0] || '(No comment)';
             }
 
-            function formatItemLabel(item, index) {
-              const number = item.sequenceNumber ?? (index + 1);
-              return '#' + number + ' ' + firstLine(item.comment || '(No comment)');
-            }
-
-            function formatSavedEvidenceItemLabel(item, index) {
-              const number = item.sequenceNumber ?? (index + 1);
-              return '#' + number + ' ' + firstLine(item.comment || '(No comment)');
-            }
-
-            function findScreen(screenId) {
-              return (state.session?.screens || []).find(screen => screen.screenId === screenId) || null;
-            }
-
-
-            function selectedHistorySummary() {
-              const sessionId = state.session?.sessionId;
-              if (!sessionId) return null;
-              return (state.sessionSummaries || []).find(session => session.sessionId === sessionId) || null;
-            }
-
             function displayedSessionId() {
               return state.session?.sessionId || draftWorkspace?.context?.sessionId || null;
             }
@@ -150,10 +129,6 @@
             function selectedAnnotation() {
               if (draftFocusIndex() == null) return null;
               return draftItemList()[draftFocusIndex()] || null;
-            }
-
-            function sourceHintLabel(item) {
-              return (item.sourceCandidates || []).length ? 'Source hint available' : 'No source hint';
             }
 
             function hasActiveHistorySessionForAnnotating() {

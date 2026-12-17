@@ -25,7 +25,7 @@
   ],
   "pending": ["scripts/pendingRecoveryVariant-test.mjs"],
   "beforeunload": ["scripts/beforeunloadGuard-test.mjs"],
-  "undo": ["scripts/undoRedo-test.mjs", "scripts/undoKeymatch-test.mjs", "scripts/undoRedoKeyboardWiring-test.mjs"],
+  "undo": ["scripts/undoKeymatch-test.mjs", "scripts/undoRedoKeyboardWiring-test.mjs"],
   "activity": ["scripts/activityDrift-test.mjs"],
   "preview": [
     "scripts/point-test.mjs",
@@ -41,7 +41,6 @@
   ],
   "draft": [
     "scripts/editorState-test.mjs",
-    "scripts/workspaceAllocationGate-test.mjs",
     "scripts/resolveTrigger-test.mjs",
     "scripts/draftWorkspace-test.mjs",
     "scripts/draftWorkspaceHistory-test.mjs",
@@ -67,7 +66,6 @@
     "scripts/sessionScopedRequests-test.mjs",
     "scripts/savedOverlayScope-test.mjs",
     "scripts/transportSessionResilience-test.mjs",
-    "scripts/undoRedoContext-test.mjs",
     "scripts/sessionMismatchIgnore-test.mjs",
     "scripts/enterAnnotateModeBlockToast-test.mjs"
   ],

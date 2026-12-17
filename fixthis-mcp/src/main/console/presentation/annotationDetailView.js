@@ -293,16 +293,6 @@
               });
             }
 
-            function savedEvidenceGroups() {
-              const groups = new Map();
-              savedEvidenceItems().forEach(item => {
-                const key = item.screenId;
-                if (!groups.has(key)) groups.set(key, []);
-                groups.get(key).push(item);
-              });
-              return Array.from(groups.entries()).map(entry => ({ screenId: entry[0], items: entry[1] }));
-            }
-
             // Right-panel "Annotations" rows. Includes sent items so the panel count matches the
             // sidebar Session card. Each row carries its own status badge (Open/Resolved); rows tied
             // to delivered handoffs render the same as drafts here. Send/copy logic that must skip

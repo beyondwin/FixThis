@@ -1,13 +1,12 @@
 // @requires draftWorkspace.js
-// draftRuntimeState.js - owns draft compatibility holders while callers migrate
-// from state.js helpers to canonical store/selectors.
+// draftRuntimeState.js - owns the draft workspace and the focus and selection
+// shown for it. The flow and item list are read from the workspace.
 
 function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) {
   let draftFlowState = null;
   let draftPinsState = [];
   let draftFocusIndexState = null;
   let draftSelectionState = null;
-  let undoRedoHistory = createHistory();
   let draftWorkspace = createEmptyDraftWorkspace();
   let draftCommandQueue = null;
 
@@ -39,14 +38,6 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
     draftSelectionState = selection;
   }
 
-  function currentUndoRedoHistory() {
-    return undoRedoHistory;
-  }
-
-  function replaceUndoRedoHistory(nextHistory) {
-    undoRedoHistory = nextHistory || createHistory();
-  }
-
   function currentDraftCommandQueue() {
     return draftCommandQueue;
   }
@@ -69,7 +60,6 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
       draftPinsState = [];
       draftFocusIndexState = null;
       draftSelectionState = null;
-      replaceUndoRedoHistory();
       return;
     }
     draftFlowState = {
@@ -87,7 +77,6 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
       : null;
     if (draftFocusIndexState < 0) draftFocusIndexState = null;
     draftSelectionState = draftWorkspace.currentSelection;
-    replaceUndoRedoHistory(draftWorkspace.history || createHistory(draftWorkspace.context));
   }
 
   return {
@@ -98,8 +87,6 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
     setDraftFocusIndex,
     draftSelection,
     setDraftSelection,
-    currentUndoRedoHistory,
-    replaceUndoRedoHistory,
     currentDraftCommandQueue,
     replaceDraftCommandQueue,
     replaceDraftWorkspace,

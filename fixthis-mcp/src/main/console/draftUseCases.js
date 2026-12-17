@@ -45,28 +45,6 @@ function addDraftItem(workspace, selection, ports) {
   return { ...next, history: recordDraftAdd(next.history, draftItem) };
 }
 
-function ensureWorkspaceForSelection(state, selection, ports = {}) {
-  const existing = state?.draftWorkspace || state;
-  if (existing?.workspaceId) return existing;
-  if (!selection?.context) throw new Error('selection with context required to allocate workspace');
-  const nextWorkspaceId = ports.nextWorkspaceId || ports.ids?.nextWorkspaceId;
-  if (typeof nextWorkspaceId !== 'function') throw new Error('nextWorkspaceId port is required');
-  return createFrozenDraftWorkspace({
-    workspaceId: nextWorkspaceId(),
-    context: selection.context,
-    screen: selection.screen || null,
-    screenshotUrl: selection.screenshotUrl || null,
-  });
-}
-
-function maybeFreeWorkspaceOnEmpty(workspace, draftItemId) {
-  const items = workspace?.items || [];
-  if (items.length !== 1) return workspace;
-  if (items[0]?.draftItemId !== draftItemId) return workspace;
-  if (String(items[0]?.comment || '').length !== 0) return workspace;
-  return null;
-}
-
 function draftItemHasWrittenComment(item) {
   return String(item?.comment || '').trim().length > 0;
 }

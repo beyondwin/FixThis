@@ -21,19 +21,6 @@
 // of truth from creation):
 //   STATUS_RECEIVED         — a full /api/connection status payload arrived
 //   POLLING_PAUSED_CHANGED  — sessions polling backed off / resumed
-//
-// MaxHeartbeatFailures is exposed as a constant; consumers may import via the
-// IIFE-shared lexical scope (no module object exists at runtime).
-
-const MaxHeartbeatFailures = 3;
-
-const ConnectionLifecycle = Object.freeze({
-  WELCOME: 'welcome',
-  STARTING: 'starting',
-  READY: 'ready',
-  RECONNECT: 'reconnect',
-  ERROR: 'error',
-});
 
 function createInitialConnectionState() {
   return Object.freeze({

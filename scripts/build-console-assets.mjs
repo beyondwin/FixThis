@@ -119,7 +119,6 @@ const CONTRACT_SYMBOLS = [
   'deletePendingFeedbackItem',
   'startDraftAnnotationFlow',
   'createAnnotationFromSelection',
-  'savePendingFeedbackItems',
   // Canvas selection (ConsoleFeedbackItemRoutesTest)
   'finishAreaSelection',
   'selectNodeAtPoint',
@@ -131,7 +130,6 @@ const CONTRACT_SYMBOLS = [
   'historyOpenCount',
   'historyDoneCount',
   'renderHistoryStrip',
-  'formatItemLabel',
   'sessionOrdinalLookup',
   'stableHistorySessions',
   'renderSessionsList',
