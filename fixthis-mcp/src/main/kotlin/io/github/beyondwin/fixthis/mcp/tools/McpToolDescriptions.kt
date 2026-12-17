@@ -53,9 +53,10 @@ internal const val READ_FEEDBACK_DESCRIPTION =
         "Pass includeAll=true to receive everything; passing itemId always returns that item regardless of state."
 internal const val CLAIM_FEEDBACK_DESCRIPTION =
     "Mark a feedback item as in-progress before starting work. " +
-        "Call this AFTER reading the item and BEFORE making code changes. Returns the updated item. " +
+        "Call it after reading the item and before making code changes. Returns the updated item. " +
         "The user's browser console reflects the change within 2 seconds. " +
-        "After this call you must eventually call fixthis_resolve_feedback for the same itemId."
+        "The item stays in_progress until fixthis_resolve_feedback records an outcome; " +
+        "resolved and wont_fix items cannot be claimed."
 internal const val CAPTURE_RUNTIME_EVIDENCE_DESCRIPTION =
     "Attach bounded local runtime evidence that you already have to a feedback item. " +
         "Stores a summary and optional local artifact path; raw logs and traces are not emitted in compact handoff. " +

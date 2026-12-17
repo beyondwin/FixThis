@@ -24,7 +24,7 @@ data.
 | `state.detectedAt` | RFC 3339 timestamp | When the file was generated. |
 | `readiness` | object | First-run readiness object using the same shape as `fixthis doctor --json` and the feedback console. |
 | `next` | string[] | Ordered list of runnable commands the agent should attempt next. Each entry MUST be a valid shell command; lines starting with `#` are comments. |
-| `restartGuidance` | string | Human-readable reminder to restart Claude Code / Codex after MCP config changes. |
+| `restartGuidance` | string | Human-readable reminder to restart Claude Code, Codex, or Cursor after MCP config changes. |
 | `recovery` | object | Keyed by failure-mode id; values are one-line remediation strings plus optional nested groups. |
 | `recovery.readinessRecovery` | map<string,string> | Optional readiness-state-specific remediation strings. |
 

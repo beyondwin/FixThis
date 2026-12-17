@@ -410,7 +410,7 @@ runtime_evidence_line = "    - " type " -> " artifact_or_no_artifact "\n      su
 footer         = "---"
                  "agent_protocol:"
                  "  before_work: fixthis_claim_feedback({sessionId, itemId})"
-                 "  on_complete: fixthis_resolve_feedback({sessionId, itemId, status: resolved|wont_fix|needs_clarification, summary})"
+                 "  on_user_request: fixthis_resolve_feedback({sessionId, itemId, status: resolved|wont_fix|needs_clarification, summary})"
                  "  user_console_reflects_within: 2s"
                  "session_id: " session_id
 runtime_evidence_attempt = "" "runtimeEvidenceAttempt:"
@@ -444,8 +444,8 @@ When no source candidates are available for the item, the source block consists 
 - target line — emits only the tokens that have content. `role=` and `tag=` are dropped when the corresponding `selectedNode` field is blank; the line collapses to bare `box=` for area selections.
 - `[!]` severity prefix — prepended to the title when item severity is `HIGH`; absent for `MED` and `LOW`.
 - `id:` — feedback item id. Agents should use this with
-  `fixthis_claim_feedback` before editing and `fixthis_resolve_feedback` after
-  finishing.
+  `fixthis_claim_feedback` before editing and `fixthis_resolve_feedback` when
+  the user asks to resolve it.
 - `agent_protocol:` — footer that repeats the queue contract inline for agents
   that only see copied Markdown.
 - `session_id:` — feedback session id to pass with item ids when the agent needs

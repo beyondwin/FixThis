@@ -111,10 +111,10 @@ private val ToolDefinitions = listOf(
         description = NAVIGATE_APP_DESCRIPTION,
         inputSchema = objectSchema(
             "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
-            "action" to stringProperty("One of back, tap, or swipe."),
+            "action" to enumStringProperty("Navigation action.", listOf("back", "tap", "swipe")),
             "x" to numberProperty("Tap x coordinate in window pixels. Required for tap."),
             "y" to numberProperty("Tap y coordinate in window pixels. Required for tap."),
-            "direction" to stringProperty("Swipe direction: up, down, left, or right. Required for swipe."),
+            "direction" to enumStringProperty("Swipe direction. Required for swipe.", listOf("up", "down", "left", "right")),
             "distance" to numberProperty(
                 "Optional swipe distance in pixels, greater than 0. Defaults to 60% of the shorter window side.",
             ),
@@ -241,7 +241,7 @@ internal fun stringProperty(description: String): JsonObject = buildJsonObject {
     put("description", description)
 }
 
-private fun enumStringProperty(description: String, values: List<String>): JsonObject = buildJsonObject {
+internal fun enumStringProperty(description: String, values: List<String>): JsonObject = buildJsonObject {
     put("type", "string")
     put("description", description)
     put("enum", buildJsonArray { values.forEach { add(JsonPrimitive(it)) } })

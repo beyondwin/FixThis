@@ -9,7 +9,8 @@ import kotlinx.serialization.json.putJsonObject
 
 private const val RESOLVE_FEEDBACK_DESCRIPTION =
     "Mark a feedback item as resolved, needing clarification, or not fixed. " +
-        "Call this after claiming an item with fixthis_claim_feedback and finishing the work. " +
+        "Call this after claiming an item with fixthis_claim_feedback and finishing the work, " +
+        "when the user has asked for an outcome to be recorded. " +
         "Status must be one of resolved, needs_clarification, wont_fix."
 private const val VERIFY_FEEDBACK_DESCRIPTION =
     "Verify one claimed feedback item against the current debug app and persist a bounded receipt. " +
@@ -38,7 +39,10 @@ internal fun resolveFeedbackToolDefinition(): ToolDefinition = ToolDefinition(
     inputSchema = objectSchema(
         "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
         "itemId" to stringProperty("Feedback item id to update."),
-        "status" to stringProperty("One of resolved, needs_clarification, or wont_fix."),
+        "status" to enumStringProperty(
+            description = "Outcome to record.",
+            values = listOf("resolved", "needs_clarification", "wont_fix"),
+        ),
         "summary" to stringProperty("Agent summary shown in the console."),
         "verificationReceiptId" to stringProperty(
             "Optional latest PASS or WARN receipt to link when status is resolved.",

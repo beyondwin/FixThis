@@ -220,7 +220,7 @@ test("verify report autopilot contract blocks current MCP call after restart-req
         id: "restart-agent",
         actor: "user",
         kind: "manual",
-        reason: "Restart Claude Code or Codex so the new FixThis MCP config is loaded.",
+        reason: "Restart Claude Code, Codex, or Cursor so the new FixThis MCP config is loaded.",
         blocksProgress: true,
       },
       {
@@ -289,7 +289,7 @@ test("verify report console gate requires MCP tooling readiness", () => {
         id: "restart-agent",
         actor: "user",
         kind: "manual",
-        reason: "Restart Claude Code or Codex so the new FixThis MCP config is loaded.",
+        reason: "Restart Claude Code, Codex, or Cursor so the new FixThis MCP config is loaded.",
         blocksProgress: true,
       },
       {
@@ -326,7 +326,7 @@ test("restart-required verify gate preserves first-handoff readiness classificat
         id: "restart-agent",
         actor: "user",
         kind: "manual",
-        reason: "Restart Claude Code or Codex so the new FixThis MCP config is loaded.",
+        reason: "Restart Claude Code, Codex, or Cursor so the new FixThis MCP config is loaded.",
         blocksProgress: true,
       },
       {

@@ -34,7 +34,7 @@ when multiple apps match.
 
 ## Check the connection
 
-Follow `actions[]` from the verification report. Restart Claude Code or Codex
+Follow `actions[]` from the verification report. Restart Claude Code, Codex, or Cursor
 when requested. Once `readyForMcpTooling` is true, ask the agent to call
 `fixthis_open_feedback_console`. In Studio, save a written annotation with
 **Save to MCP**, then ask the agent to list it with `fixthis_list_feedback`.

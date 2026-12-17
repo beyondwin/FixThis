@@ -87,7 +87,7 @@ class AgentSetupFilesTest {
         assertTrue("doctor command missing", doctorIndex >= 0)
         assertTrue("console tool missing", consoleIndex >= 0)
         assertTrue("doctor should come before console", doctorIndex < consoleIndex)
-        assertTrue(text.contains("Restart Claude Code or Codex"))
+        assertTrue(text.contains("Restart Claude Code, Codex, or Cursor"))
     }
 
     @Test

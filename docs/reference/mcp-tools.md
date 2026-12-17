@@ -212,7 +212,7 @@ fields.
 3. `fixthis_claim_feedback({itemId})` before any code change
 4. Make the change and run the relevant checks.
 5. Optionally call `fixthis_verify_feedback({itemId, assertions})` against the updated debug build.
-6. `fixthis_resolve_feedback({itemId, status, summary, verificationReceiptId?})`
+6. When the user asks, `fixthis_resolve_feedback({itemId, status, summary, verificationReceiptId?})`
 
 ## Resources
 
