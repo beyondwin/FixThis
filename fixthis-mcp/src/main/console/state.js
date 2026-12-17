@@ -128,6 +128,7 @@
 
             function setDraftFocusIndex(index) {
               draftRuntime.setDraftFocusIndex(index);
+              syncDraftRuntimeCompatibility();
             }
 
             function draftSelection() {
@@ -136,6 +137,7 @@
 
             function setDraftSelection(selection) {
               draftRuntime.setDraftSelection(selection);
+              syncDraftRuntimeCompatibility();
             }
 
             function replaceDraftWorkspace(nextWorkspace) {

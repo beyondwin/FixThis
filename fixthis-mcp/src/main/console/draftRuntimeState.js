@@ -1,12 +1,9 @@
 // @requires draftWorkspace.js
-// draftRuntimeState.js - owns the draft workspace and the focus and selection
-// shown for it. The flow and item list are read from the workspace.
+// draftRuntimeState.js - owns the draft workspace. The flow, items, focus, and
+// selection on screen are read from it and written to it, so an edit cannot
+// leave them pointing at another item.
 
 function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) {
-  let draftFlowState = null;
-  let draftPinsState = [];
-  let draftFocusIndexState = null;
-  let draftSelectionState = null;
   let draftWorkspace = createEmptyDraftWorkspace();
   let draftCommandQueue = null;
 
@@ -15,27 +12,37 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
   }
 
   function draftFlow() {
-    return draftFlowState;
+    if (draftWorkspace.lifecycle === DraftLifecycle.EMPTY) return null;
+    return {
+      context: draftWorkspace.context,
+      previewId: draftWorkspace.context?.previewId || null,
+      screen: draftWorkspace.screen,
+      screenshotUrl: draftWorkspace.screenshotUrl,
+      frozenAtEpochMillis: draftWorkspace.context?.frozenAtEpochMillis || null,
+      activity: draftWorkspace.context?.activityName || null,
+      activityDriftWarning: draftWorkspace.activityDriftWarning || null,
+    };
   }
 
   function draftItemList() {
-    return draftPinsState;
+    return draftWorkspaceItems(draftWorkspace);
   }
 
   function draftFocusIndex() {
-    return draftFocusIndexState;
+    const index = draftItemList().findIndex((item) => item.draftItemId === draftWorkspace.focusedItemId);
+    return index < 0 ? null : index;
   }
 
   function setDraftFocusIndex(index) {
-    draftFocusIndexState = index;
+    draftWorkspace = { ...draftWorkspace, focusedItemId: draftItemList()[index]?.draftItemId || null };
   }
 
   function draftSelection() {
-    return draftSelectionState;
+    return draftWorkspace.currentSelection || null;
   }
 
   function setDraftSelection(selection) {
-    draftSelectionState = selection;
+    draftWorkspace = { ...draftWorkspace, currentSelection: selection || null };
   }
 
   function currentDraftCommandQueue() {
@@ -48,35 +55,9 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
 
   function replaceDraftWorkspace(nextWorkspace) {
     draftWorkspace = nextWorkspace || createEmptyDraftWorkspace();
-    syncDraftWorkspaceCompatibility();
     if (typeof persistCurrentDraftWorkspaceIfNeeded === 'function') {
       persistCurrentDraftWorkspaceIfNeeded();
     }
-  }
-
-  function syncDraftWorkspaceCompatibility() {
-    if (draftWorkspace.lifecycle === DraftLifecycle.EMPTY) {
-      draftFlowState = null;
-      draftPinsState = [];
-      draftFocusIndexState = null;
-      draftSelectionState = null;
-      return;
-    }
-    draftFlowState = {
-      context: draftWorkspace.context,
-      previewId: draftWorkspace.context?.previewId || null,
-      screen: draftWorkspace.screen,
-      screenshotUrl: draftWorkspace.screenshotUrl,
-      frozenAtEpochMillis: draftWorkspace.context?.frozenAtEpochMillis || null,
-      activity: draftWorkspace.context?.activityName || null,
-      activityDriftWarning: draftWorkspace.activityDriftWarning || null,
-    };
-    draftPinsState = draftWorkspace.items || [];
-    draftFocusIndexState = draftWorkspace.focusedItemId
-      ? draftPinsState.findIndex((item) => item.draftItemId === draftWorkspace.focusedItemId)
-      : null;
-    if (draftFocusIndexState < 0) draftFocusIndexState = null;
-    draftSelectionState = draftWorkspace.currentSelection;
   }
 
   return {
@@ -90,6 +71,5 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
     currentDraftCommandQueue,
     replaceDraftCommandQueue,
     replaceDraftWorkspace,
-    syncDraftWorkspaceCompatibility,
   };
 }

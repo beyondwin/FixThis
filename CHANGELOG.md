@@ -36,6 +36,8 @@ required before publishing any release.
   not detected.
 - Studio shows blocked actions, such as annotating without a preview, as
   warnings instead of plain information.
+- Editing an earlier annotation and then selecting another one no longer copies
+  the edited text over the other annotation.
 
 ## v1.6.0 — 2026-12-13
 
