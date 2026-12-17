@@ -148,7 +148,7 @@ method signature on the bridge:
 5. Re-bundle console JS:
 
    ```bash
-   node scripts/build-console-assets.mjs
+   FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs
    ```
 
 6. Add a `### Bridge Protocol` entry to `CHANGELOG.md` describing the

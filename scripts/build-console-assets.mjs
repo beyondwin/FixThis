@@ -265,15 +265,15 @@ function commitArtifacts({ target, mapPath, metaPath, jsBytes, mapBytes, metaSer
 function runCheck(built) {
   const { target, mapPath, metaPath, jsBytes, mapBytes, metaSerialized } = built;
   if (!existsSync(target)) {
-    console.error('Generated console app.js is missing. Run node scripts/build-console-assets.mjs.');
+    console.error('Generated console app.js is missing. Run FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs.');
     process.exit(1);
   }
   if (!Buffer.from(jsBytes).equals(readFileSync(target))) {
-    console.error('Generated console app.js is out of date. Run node scripts/build-console-assets.mjs.');
+    console.error('Generated console app.js is out of date. Run FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs.');
     process.exit(1);
   }
   if (!existsSync(mapPath) || !Buffer.from(mapBytes).equals(readFileSync(mapPath))) {
-    console.error('Generated console app.js.map is out of date. Run node scripts/build-console-assets.mjs.');
+    console.error('Generated console app.js.map is out of date. Run FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs.');
     process.exit(1);
   }
   if (!existsSync(metaPath) || readFileSync(metaPath, 'utf8') !== metaSerialized) {

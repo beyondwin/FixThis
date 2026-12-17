@@ -253,7 +253,7 @@ cover mode selection and run in CI with the documentation and console tests.
 If you edited `fixthis-mcp/src/main/console/`, rebundle first:
 
 ```bash
-node scripts/build-console-assets.mjs
+FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs
 ```
 
 Console harness (nightly Playwright matrix against a fake bridge):
