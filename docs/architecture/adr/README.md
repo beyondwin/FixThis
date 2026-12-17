@@ -20,6 +20,7 @@ an exception table.
 | [0007 Console owns recovery](0007-feedback-console-connection-recovery.md) | The browser reconnects. The app stays a status pill. |
 | [0008 Session packages](0008-session-package-decomposition.md) | Split `session/` by job. New imports need a rule. |
 | [0009 Target type strategy](0009-feedback-target-type-polymorphism.md) | Node vs area behavior lives in one strategy each. |
+| [0010 Agent config writes](0010-all-or-nothing-agent-config-writes.md) | Setup changes every selected agent config or none. |
 | [2026-05-14 Bridge concurrency](2026-05-14-bridge-server-concurrency.md) | Start/stop are serialized. After stop, create a new server. |
 
 ## Superseded

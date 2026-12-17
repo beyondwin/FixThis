@@ -18,7 +18,7 @@ import kotlinx.serialization.json.longOrNull
  * `updatedAtEpochMillis > lastHandedOffAtEpochMillis`. It is `false` when the item has never
  * been handed off (`lastHandedOffAtEpochMillis` is null/missing).
  *
- * The flag is derived only — it is never persisted on disk (see spec §4.3 / §10 Q4).
+ * The flag is derived only — it is never persisted on disk.
  */
 internal fun enrichSessionWithStaleness(session: SessionDto): JsonObject = enrichSessionJson(fixThisJson.encodeToJsonElement(SessionDto.serializer(), session).jsonObject)
 

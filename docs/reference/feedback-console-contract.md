@@ -697,6 +697,12 @@ Enforced by `node scripts/build-console-assets.mjs --check`:
 - Gzip budget - `62,500 B`.
 - Raw budget - `247,000 B`.
 
+## Annotations need a comment
+
+The console save routes, single-item and batch, reject an annotation with a blank
+comment. They answer `422` with `errorCode: "empty-comment"`. A pin
+without a comment exists only in the browser.
+
 ## Session store error-code prefixes
 
 `FeedbackSessionException` messages carry a machine-readable prefix followed by

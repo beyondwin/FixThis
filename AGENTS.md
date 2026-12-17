@@ -26,8 +26,8 @@ and annotate UI in the console. See the [sample walkthrough](README.md#quick-sta
 5. Start with the returned `docs` and `sources`. Check current code first,
    [reference contracts](docs/index.md#reference-contracts) for public behavior,
    and [ADRs](docs/architecture/adr/README.md) for architectural decisions.
-   Treat `docs/specs/` and `docs/plans/` as history. Keep tagged release notes
-   frozen and record new release notes in [unreleased.md](docs/releases/unreleased.md).
+   Do not commit plans or specs: move decisions to ADRs and behavior to
+   reference. Keep tagged release notes frozen and record new release notes in [unreleased.md](docs/releases/unreleased.md).
 
 ## Change
 

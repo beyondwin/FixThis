@@ -1,8 +1,7 @@
 // @requires connectionBrowserAdapter.js, previewBrowserAdapter.js, pollingBrowserAdapter.js, toolModeUseCases.js, statusSurfaceRegistry.js
             // consoleApp.js — top-level FSM boot factory.
-            // Aggregates the four sub-FSMs introduced by the
-            // console-state-machine-expansion plan plus the already-migrated
-            // draft FSM into one structured handle. Cross-FSM coordination
+            // Aggregates the connection, preview, polling, tool-mode, and draft
+            // FSMs into one structured handle. Cross-FSM coordination
             // wires happen here at boot time (not in a global event bus).
             //
             // Each sub-FSM's onChange continues to project its frozen state

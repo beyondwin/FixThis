@@ -105,13 +105,13 @@ data class BridgeScreenSnapshot(
      */
     val windowMode: String? = null,
     /**
-     * SIF-4 (Task B.5): true when [systemUiKind] is non-null, i.e. an obstructing
+     * True when [systemUiKind] is non-null, i.e. an obstructing
      * system surface (IME, permission dialog, notification shade) was detected at
      * capture time. Derived field - equals `systemUiKind != null`.
      */
     val systemUiVisible: Boolean? = null,
     /**
-     * SIF-4 (Task B.5): classification of the obstructing system surface, one of
+     * Classification of the obstructing system surface, one of
      * `"ime"`, `"permission_dialog"`, `"notification_shade"`, or null when no
      * obstruction was detected. IME insets are detected in-process; permission
      * dialogs and the notification shade are detected when the host supplies

@@ -1,4 +1,4 @@
-// Pins the Task 5 (S1.4.6) contract: when the connection transitions out of
+// Pins this contract: when the connection transitions out of
 // `ready` and the user has connected at least once (`hasEverConnected === true`),
 // the console must show the previewStaleBadge — even if `state.preview` is
 // null at that instant, as long as some prior preview surface
@@ -128,7 +128,7 @@ test('applyConnectionStatus non-ready gate fires markPreviewStale(true) on hasEv
   //
   // The previous gate was `(draftItemList().length || state.preview)` which
   // fails for the OPEN_APP smoke at line 768 when state.preview is cleared.
-  // The spec (§6) requires switching the trigger to hasEverConnected.
+  // The contract requires switching the trigger to hasEverConnected.
   const lines = connectionSrc.split('\n');
   const elseIdx = lines.findIndex((line, i) =>
     line.includes('stopLivePreviewPolling()') &&
@@ -143,12 +143,12 @@ test('applyConnectionStatus non-ready gate fires markPreviewStale(true) on hasEv
   assert.match(
     gateLine,
     /hasEverConnected/,
-    'non-ready markPreviewStale(true) must be gated on hasEverConnected (Task 5 / S1.4.6)',
+    'non-ready markPreviewStale(true) must be gated on hasEverConnected',
   );
   assert.doesNotMatch(
     gateLine,
     /draftItemList\(\)\.length\s*\|\|\s*state\.preview/,
-    'old `draftItemList().length || state.preview` gate must be removed (Task 5 / S1.4.6)',
+    'old `draftItemList().length || state.preview` gate must be removed',
   );
 });
 
@@ -173,6 +173,6 @@ test('applyConnectionStatus skips applyDisconnect when state.preview is present'
   assert.match(
     gate,
     /!state\.preview/,
-    'applyDisconnect gate must require !state.preview so the badge owns the recoverable-preview UX (Task 5 / S1.4.6)',
+    'applyDisconnect gate must require !state.preview so the badge owns the recoverable-preview UX',
   );
 });

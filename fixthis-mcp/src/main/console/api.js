@@ -62,7 +62,7 @@
               const response = await fetch(path, { ...options, headers });
               if (!response.ok) {
                 const err = await readStructuredError(response);
-                // Spec S1.4.1: fire the reload_console banner before propagating.
+                // Fire the reload_console banner before propagating.
                 if (typeof surfaceReloadConsoleNotice === 'function') surfaceReloadConsoleNotice(err);
                 throw err;
               }

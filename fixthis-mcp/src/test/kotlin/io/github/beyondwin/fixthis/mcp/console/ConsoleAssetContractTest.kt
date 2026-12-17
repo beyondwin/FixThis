@@ -1062,7 +1062,7 @@ class ConsoleAssetContractTest {
 
     @Test
     fun consoleHtmlDeclaresPollingGlobals() {
-        // Per console-state-machine-expansion Task 4, the polling-owned state
+        // The polling-owned state
         // (lastSessionsEtag, lastSessionEtag, pendingMutationCount,
         // consecutivePollFailures, promptActionInFlight, sessionMutationGeneration)
         // moved from module-level lets in state.js into pollingFsm /

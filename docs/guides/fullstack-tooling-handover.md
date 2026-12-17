@@ -33,6 +33,5 @@ to the [session store](../architecture/overview.md#local-files).
 4. For Point changes, use the [manual checklist](manual-test-checklist.md)
    to check draft recovery, pin positions, compact layouts and keyboard input.
 
-Historical planning lives under `docs/specs/` and `docs/plans/`; removed
-planning files remain in Git history. Use it only when a maintained page or
-source file points there.
+Finished plans are not kept in the tree. Decisions live in
+[ADRs](../architecture/adr/README.md), and the old files remain in Git history.

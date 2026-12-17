@@ -5,7 +5,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 /**
- * SIF-4 (Task B.5): system-UI obstruction detector.
+ * System-UI obstruction detector.
  *
  * Maps the runtime UI state — IME insets and (optionally) an adb `dumpsys window
  * windows | grep mCurrentFocus` line — into a `systemUiKind` string consumed by

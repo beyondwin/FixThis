@@ -63,10 +63,10 @@ claim and can collect optional diagnostics.
 - [Compatibility](reference/compatibility.md)
 - [Privacy](reference/privacy.md), [Security](../SECURITY.md), [Threat model](reference/threat-model.md)
 
-## Historical Planning
+## History
 
-The [older specs](specs/README.md) and [implementation plans](plans/README.md)
-record earlier decisions. Removed planning files remain in Git history.
+Decisions that still hold live in the [ADRs](architecture/adr/README.md).
+Finished plans and specs are not kept in the tree. They remain in Git history.
 
 Prefer `docs/reference/` and the code when they disagree. Tagged GitHub
 Release notes under [docs/releases/](releases/README.md) are frozen copies

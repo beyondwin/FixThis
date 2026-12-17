@@ -5,7 +5,7 @@
 // previously held as module-level lets in state.js. No DOM, fetch, timers,
 // or globals here.
 //
-// Action set (per console-state-machine-expansion §3.2):
+// Action set:
 //   LAUNCH_REQUESTED       — user requested app launch
 //   LAUNCH_SUCCEEDED       — launch RPC returned a status
 //   LAUNCH_FAILED          — launch RPC failed

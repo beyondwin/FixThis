@@ -132,7 +132,7 @@ class BridgeServerConcurrencyTest {
 
     @Test
     fun observedStateIsConsistentAcrossSingleLifecycle(): Unit = runBlocking {
-        // T3: BridgeServer is single-use (spec G2a). One server, one lifecycle.
+        // T3: BridgeServer is single-use. One server, one lifecycle.
         // We assert that observed emissions form a legal subsequence — StateFlow
         // conflation may collapse Idle→Starting→Running into Idle→Running, which
         // is acceptable. Illegal pairs (Running→Starting, Running→Running with

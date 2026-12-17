@@ -8,7 +8,7 @@
 // focusedSavedSessionId, focusedSavedScreenId. No DOM, fetch, timers, or
 // globals here.
 //
-// Modes (per console-state-machine-expansion §3.4):
+// Modes:
 //   SELECT             — default; clicks tap-through, annotation tools off
 //   ANNOTATE_IDLE      — annotate mode armed; hover preview enabled, no drag
 //   ANNOTATE_DRAGGING  — pointerdown in annotate mode created a drag region

@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * Verifies that [SnapshotDto] supports the SIF-1 extension fields added in Bridge
+ * Verifies that [SnapshotDto] supports the screen fingerprint fields added in Bridge
  * protocol 1.3 while remaining backwards-compatible with 1.2 payloads.
  *
  * The eight new fields (orientation, widthPx, heightPx, densityDpi, windowMode,

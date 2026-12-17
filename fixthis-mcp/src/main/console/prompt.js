@@ -131,7 +131,7 @@
                         if (!itemIds || !handoffContextMatches(context)) return;
                         const markdown = await fetchHandoffPreview(sessionId, itemIds);
                         if (!handoffContextMatches(context)) return;
-                        // Spec S1.4.2: clipboard failure routes through
+                        // Clipboard failure routes through
                         // NotificationCenter (warning banner) instead of the
                         // legacy showError path, then short-circuits so we do
                         // not mark items handed off or flip `copied`.

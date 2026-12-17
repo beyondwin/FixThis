@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Spec S1.4.2 / Task 1 (Design §2): when `copyTextToClipboard` rejects inside
+// When `copyTextToClipboard` rejects inside
 // `copyPrompt`, the caller MUST route the failure through NotificationCenter
 // (severity:'warning', surface:'banner', dedupeKey:'clipboard_fallback') and
 // must NOT fall back to legacy `showError` for that path.

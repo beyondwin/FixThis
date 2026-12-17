@@ -14,8 +14,8 @@ When sources disagree, use this order:
 2. `docs/reference/*` contracts.
 3. [ADRs](../architecture/adr/README.md).
 4. Guides, the architecture overview, and product pages.
-5. `docs/specs/*`, `docs/plans/*`, and Git history. They explain past work and
-   are not contracts. Tagged `docs/releases/vX.Y.Z.md` notes are frozen.
+5. Git history, including finished plans and specs. It explains past work and
+   is not a contract. Tagged `docs/releases/vX.Y.Z.md` notes are frozen.
 
 Code that breaks a public contract may be a defect. Decide that before you
 change the contract.

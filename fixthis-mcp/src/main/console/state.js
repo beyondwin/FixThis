@@ -270,8 +270,7 @@
               // pendingMutationCount accounting. The recovery hook
               // (restart polling if the connection FSM reports
               // sessionsPollingPaused once the queue drains) stays here
-              // because it crosses the polling/connection FSM boundary;
-              // Task 6 will move it into a coordinator.
+              // because it crosses the polling/connection FSM boundary.
               let succeeded = false;
               try {
                 const result = await pollingUseCases.withMutationLock(fn);
@@ -376,8 +375,7 @@
             }
 
             // statusClearTimeout is encapsulated in an IIFE closure so it
-            // does not appear as a module-level let in state.js (Task 6
-            // closure-scoping pattern).
+            // does not appear as a module-level let in state.js.
             const { clearStatusTimer, showStatus, showSuccess, showWarning, clearSuccessStatus } = (() => {
               let statusClearTimeout = null;
 
@@ -440,7 +438,7 @@
               return { clearStatusTimer, showStatus, showSuccess, showWarning, clearSuccessStatus };
             })();
 
-            // Spec S1.4.1: surface a recovery banner with a "Reload console"
+            // Surface a recovery banner with a "Reload console"
             // CTA when requestJson throws a ConsoleRequestError carrying
             // action === 'reload_console' (HTTP 403 from origin/token check).
             function surfaceReloadConsoleNotice(err, deps) {

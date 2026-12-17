@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 /**
- * Spec S1.4.5 — older save / newer edits conflict policy.
+ * Older save / newer edits conflict policy.
  *
  * The save endpoint is `/api/items/batch`. This test exercises the rev/ETag
  * gate via the in-memory [DraftSaveService] state machine, independent of

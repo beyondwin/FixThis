@@ -14,7 +14,7 @@
               const focused = selectedAnnotation();
               if (focused && editingItem(pendingItems, focused.draftItemId, draftWorkspace.workspaceId)) return;
               const restoreSelection = rememberEditorSelection(pendingItems);
-              // SIF-6: inline activity-drift warning + restart button. Visible
+              // Inline activity-drift warning + restart button. Visible
               // only while an draftFlow() is active and the most recent
               // checkActivityDrift() result reported drift=true.
               const driftWarningHtml = (draftFlow() && draftFlow().activityDriftWarning && draftFlow().activityDriftWarning.drift)
@@ -52,7 +52,7 @@
               const driftRestartButton = pendingItems.querySelector('[data-activity-drift-restart]');
               if (driftRestartButton) {
                 driftRestartButton.addEventListener('click', () => {
-                  // SIF-6: discard the stale freeze and start a fresh one.
+                  // Discard the stale freeze and start a fresh one.
                   resetComposer(true);
                   startDraftAnnotationFlow().catch(showError);
                 });

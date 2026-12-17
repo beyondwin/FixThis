@@ -418,7 +418,7 @@
               flushFocusedPendingComment();
               const ports = createBrowserDraftPorts();
               let nextWorkspace = addDraftItem(draftWorkspace, selection, ports);
-              // SIF-6: re-check activity drift after each pending item is
+              // Re-check activity drift after each pending item is
               // appended. Uses the existing status-poll-derived availability
               // — no extra fetch is issued.
               if (nextWorkspace.context) {

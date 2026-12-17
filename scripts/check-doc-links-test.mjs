@@ -87,9 +87,6 @@ test("uses Git inventory including new docs while excluding ignored and frozen s
     ".gitignore": "docs/superpowers/\nnode_modules/\n",
     "README.md": "# Docs\n",
     "docs/new.md": "# New\n",
-    "docs/specs/README.md": "# History\n",
-    "docs/specs/old.md": "# Old\n",
-    "docs/plans/old.md": "# Old\n",
     "docs/releases/v1.0.0.md": "# Frozen\n",
     "docs/releases/unreleased.md": "# Current\n",
     "docs/superpowers/local.md": "# Local\n",
@@ -99,6 +96,6 @@ test("uses Git inventory including new docs while excluding ignored and frozen s
   execFileSync("git", ["init", "-q"], { cwd: root });
   execFileSync("git", ["add", "README.md"], { cwd: root });
   assert.deepEqual(collectDocumentationFiles(root), [
-    "README.md", "docs/new.md", "docs/releases/unreleased.md", "docs/specs/README.md",
+    "README.md", "docs/new.md", "docs/releases/unreleased.md",
   ]);
 });

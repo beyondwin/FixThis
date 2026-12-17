@@ -40,7 +40,7 @@ class ArchitectureHotspotBudgetTest {
         "${sidekickBridge}BridgeServer.kt" to 180,
         "${sidekickBridge}BridgeModels.kt" to 220,
         "${sidekickBridge}AndroidBridgeEnvironment.kt" to 180,
-        // Budget reflects Task 2's composed-method decomposition of score() (value-identical).
+        // Budget reflects the split of score() into smaller methods.
         "fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/source/SourceMatcher.kt" to 681,
         "fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/BridgeClient.kt" to 260,
         "${gradlePlugin}task/GenerateFixThisSourceIndexTask.kt" to 139,
