@@ -34,8 +34,9 @@ heartbeat is recent and `FixThis console waiting` otherwise.
 
 ## Feedback Console
 
-Studio stores sessions in `.fixthis/feedback-sessions/`. Mutating `/api/*`
-requests require `X-FixThis-Console-Token` and a local origin.
+Studio stores sessions in `.fixthis/feedback-sessions/`. Its
+[HTTP routes](feedback-console-contract.md#http-routes) require the console
+token and accept changes only from a local origin.
 
 1. Call `fixthis_open_feedback_console` and wait for **Live preview**.
 2. Navigate the app, choose **Annotate**, select a target and write a note.

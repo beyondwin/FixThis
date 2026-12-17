@@ -5,8 +5,9 @@
 - [ ] Use cases (`fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/usecase`)
 - [ ] MCP DTO / persistence
 - [ ] CLI / bridge
-- [ ] Compose overlay UI
-- [ ] Studio theme
+- [ ] Sidekick (in-app bridge and connection indicator)
+- [ ] Gradle plugin
+- [ ] Studio console
 - [ ] Tests only
 - [ ] Documentation only
 

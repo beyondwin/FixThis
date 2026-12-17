@@ -89,7 +89,7 @@ export const ROUTES = Object.freeze([
     ],
     sources: [
       "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/CompactHandoffRenderer.kt",
-      "fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/format/FixThisMarkdownFormatter.kt",
+      "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/FeedbackQueueFormatter.kt",
     ],
     focusedChecks: [
       "npm run handoff:eval:test",

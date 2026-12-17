@@ -564,6 +564,54 @@ Tool-using agents that parsed the v1 compact prompt format must update the follo
 | (absent) | `targetRisk=duplicate-of-marker-M` | New: surfaces true marker duplication so agents do not double-resolve. |
 | (absent) | `- Source root: \`<prefix>\`` header + relative candidate paths | New (2026-05-10 trim): hoist the directory-boundary common prefix of all candidate paths once, strip from each candidate line. Net token saving on long monorepo paths; absent for sessions whose candidates do not share a prefix. |
 
+## HTTP routes
+
+These routes serve Studio only. They are not a public API and can change in any
+release. Every `/api/*` route except `/api/server-version` requires the
+`X-FixThis-Console-Token` header. A `GET` may pass the token as a query
+parameter instead. A request that changes state is rejected when its `Origin`
+is not the local console.
+
+`ConsoleRouteDocumentationTest` compares this table with the running server.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/` | Studio page |
+| GET | `/favicon.ico` | Empty icon response |
+| GET | `/api/server-version` | Server and bridge protocol versions |
+| GET | `/api/connection` | Device and app state with recovery advice |
+| POST | `/api/app/launch` | Launch the app from a recovery state |
+| GET | `/api/heartbeat` | Keep the in-app indicator connected |
+| GET | `/api/devices` | List devices |
+| POST | `/api/device/select` | Select a device for this server |
+| POST | `/api/device/disconnect` | Clear the selected device |
+| GET | `/api/events` | Server-sent events |
+| GET | `/api/events/diagnostics` | Event stream counters |
+| GET | `/api/sessions` | List sessions; `includeClosed=true` adds closed ones |
+| GET | `/api/session` | Read the current session, or `null` |
+| POST | `/api/session/open` | Open or create a session |
+| POST | `/api/session/close` | Close a session |
+| POST | `/api/sessions/{sessionId}/runtime-evidence-policy` | Set the diagnostics policy |
+| POST | `/api/sessions/{sessionId}/handoff-preview` | Render Copy Prompt Markdown |
+| POST | `/api/sessions/{sessionId}/items/mark-handed-off` | Record a copied prompt |
+| GET | `/api/export/markdown` | Export the current session as Markdown |
+| GET | `/api/preview` | Capture a live preview |
+| GET | `/api/preview/screenshot/full` | Read the latest preview image |
+| GET | `/api/preview/{previewId}/screenshot/full` | Read one preview image |
+| POST | `/api/capture` | Capture and save a screen |
+| POST | `/api/navigation` | Send back, tap, or swipe to the app |
+| DELETE | `/api/screens/{screenId}` | Delete a saved screen |
+| GET | `/api/screens/{screenId}/screenshot/full` | Read a saved screen image |
+| GET | `/api/verification-receipts/{receiptId}/screenshot/after` | Read the image taken during verification |
+| POST | `/api/items` | Save one item |
+| POST | `/api/items/batch` | Save the notes of one frozen preview |
+| DELETE | `/api/items/draft` | Delete all draft items |
+| PUT, DELETE | `/api/items/{itemId}` | Edit or delete an item |
+| POST | `/api/items/{itemId}/runtime-evidence` | Attach diagnostics by hand |
+| POST | `/api/items/{itemId}/runtime-evidence/collect` | Collect diagnostics |
+| POST | `/api/agent-handoffs` | Save to MCP |
+| POST | `/api/open-source` | Open a source candidate in Android Studio |
+
 ## Console state model
 
 ### Canonical Runtime State
@@ -610,7 +658,7 @@ from the linked map. Source tests read unbundled JS from
 
 ### Readiness state catalog
 
-`CAPTURE_UNAVAILABLE` — `/api/preview` or `/api/screenshot` is 404, or
+`CAPTURE_UNAVAILABLE` — `/api/preview` or a screenshot route is 404, or
 capture has semantics but no image. HTTP 200 with
 `payload.previewAvailable = false`. Connection-card action: `Retry capture`.
 
