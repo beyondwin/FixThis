@@ -28,10 +28,30 @@ test('CI names only existing test files', () => {
 
 test('coverage follows nested npm scripts, console groups, and direct commands', () => {
   const commands = workflowCommands([
+    'jobs:',
+    '  one:',
+    '    steps:',
     '      - run: npm run outer',
+    '      - name: Direct',
+    '        if: always()',
     '        run: node --test scripts/direct-test.mjs',
-    '        run: |',
+    '      - run: |',
     '          npm run ignored',
+    '      - name: Skipped step',
+    '        if: false',
+    '        run: npm run skipped',
+    '      - name: Condition on the next line',
+    '        if:',
+    '          false',
+    '        run: npm run skipped',
+    '  main-only:',
+    "    if: github.ref == 'refs/heads/main'",
+    '    steps:',
+    '      - run: npm run skipped',
+    '  condition-last:',
+    '    steps:',
+    '      - run: npm run skipped',
+    '    if: false',
   ].join('\n'));
   assert.deepEqual(commands, ['npm run outer', 'node --test scripts/direct-test.mjs']);
 

@@ -13,8 +13,24 @@ export function nodeTestFiles(root = repoRoot) {
     .sort();
 }
 
+// Conditions that hold on every pull request.
+const alwaysTrue = new Set(['always()', '${{ always() }}']);
+
+/** Returns the one-line commands of jobs and steps that run on every pull request. */
 export function workflowCommands(workflow) {
-  return [...workflow.matchAll(/^\s*(?:- )?run: (?!\|)(.+)$/gm)].map((match) => match[1].trim());
+  const jobs = workflow.slice(workflow.search(/^jobs:$/m)).split(/^(?= {2}[\w-]+:$)/m).slice(1);
+  return jobs.flatMap((job) => {
+    const steps = job.split(/^(?= {6}- )/m).slice(1);
+    return runsAlways(job, 4) ? steps.filter((step) => runsAlways(step, 8)) : [];
+  }).flatMap((step) => {
+    const run = step.match(/^(?: {6}- | {8})run: (?!\|)(.+)$/m);
+    return run ? [run[1].trim()] : [];
+  });
+}
+
+function runsAlways(block, indent) {
+  const condition = block.match(new RegExp(`^(?: {${indent}}| {${indent - 2}}- )if:(.*)$`, 'm'));
+  return !condition || alwaysTrue.has(condition[1].trim());
 }
 
 /** Resolves npm scripts and console groups to the test files they execute. */
