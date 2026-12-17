@@ -28,6 +28,13 @@ required before publishing any release.
 
 ## Unreleased
 
+### Fixed
+
+- Runtime evidence now reports `context_changed` when the screen was rotated or
+  another Activity was opened after the note was saved. An open keyboard also
+  counts, so such a capture is `partial`. Changes inside one Activity are still
+  not detected.
+
 ## v1.6.0 — 2026-12-13
 
 ### Added

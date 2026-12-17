@@ -120,7 +120,7 @@ data class BridgeScreenSnapshot(
     val systemUiKind: String? = null,
     /**
      * 16-hex-char fingerprint computed from orientation / display metrics /
-     * window mode / systemUiKind via core `SnapshotFingerprint.compute(...)`.
+     * window mode / systemUiKind via core `SnapshotFingerprint.fromCapture(...)`.
      * Left null in the sidekick today; downstream (`fixthis-mcp`) can compute it
      * from these populated fields when promoting the DTO into a core `Snapshot`.
      */

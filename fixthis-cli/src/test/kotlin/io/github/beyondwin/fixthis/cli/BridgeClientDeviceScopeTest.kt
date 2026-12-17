@@ -5,6 +5,8 @@ import io.github.beyondwin.fixthis.cli.runtime.collectRuntimeEvidence
 import io.github.beyondwin.fixthis.cli.runtime.runtimeEvidenceContext
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -126,8 +128,44 @@ class BridgeClientDeviceScopeTest {
         assertEquals(listOf(1_250, 1_250), readTimeouts.sorted())
     }
 
+    @Test
+    fun runtimeEvidenceContextFingerprintsTheScreenWhenTheAppDoesNot() {
+        // The preview test in :fixthis-mcp expects the same value for the same screen.
+        assertEquals("1eff9a3f1e5eaac5", screenFingerprint(CAPTURED_SCREEN))
+        assertEquals("1eff9a3f1e5eaac5", screenFingerprint("$CAPTURED_SCREEN, \"fingerprint\": \"\""))
+        assertEquals("from-app", screenFingerprint("$CAPTURED_SCREEN, \"fingerprint\": \"from-app\""))
+        assertNotEquals(
+            "1eff9a3f1e5eaac5",
+            screenFingerprint(CAPTURED_SCREEN.replace("LANDSCAPE", "PORTRAIT")),
+        )
+        assertEquals(null, screenFingerprint("\"activity\": \"io.github.beyondwin.fixthis.MainActivity\""))
+    }
+
+    @Test
+    fun runtimeEvidenceContextSendsTheFocusedWindowLikeThePreview() {
+        val sockets = Collections.synchronizedList(mutableListOf<DeviceScopeBridgeSocket>())
+
+        screenFingerprint(CAPTURED_SCREEN, focus = "mCurrentFocus=Window{1 u0 permissioncontroller}", sockets = sockets)
+
+        val requests = sockets.map { it.output.toString(Charsets.UTF_8) }
+        assertTrue(requests.single { "captureScreenSnapshot" in it }.contains("permissioncontroller"))
+        assertFalse(requests.single { "captureScreenSnapshot" !in it }.contains("currentFocusOutput"))
+    }
+
+    private fun screenFingerprint(
+        result: String,
+        focus: String? = null,
+        sockets: MutableList<DeviceScopeBridgeSocket> = mutableListOf(),
+    ): String? = BridgeClient(
+        adb = DeviceScopeAdbFacade(devices = listOf(AdbDevice("emulator-5554", "device")), focus = focus),
+        projectRoot = temporaryFolder.newFolder(),
+        portAllocator = { 34567 },
+        socketConnector = { DeviceScopeBridgeSocket(result = result).also { sockets += it } },
+    ).runtimeEvidenceContext("io.github.beyondwin.fixthis.sample").currentScreenFingerprint
+
     private class DeviceScopeBridgeSocket(
         private val readTimeouts: MutableList<Int>? = null,
+        result: String = "\"activity\": \"MainActivity\", \"fingerprint\": \"screen-fingerprint\"",
     ) : BridgeSocket {
         override val input = ByteArrayInputStream(
             frame(
@@ -138,8 +176,7 @@ class BridgeClientDeviceScopeTest {
                   "result": {
                     "bridgeProtocolVersion": "1.3",
                     "installEpochMillis": 1234,
-                    "activity": "MainActivity",
-                    "fingerprint": "screen-fingerprint"
+                    $result
                   }
                 }
                 """.trimIndent(),
@@ -165,9 +202,11 @@ class BridgeClientDeviceScopeTest {
         }
     }
 
+    @Suppress("LongParameterList")
     private class DeviceScopeAdbFacade(
         private val devices: List<AdbDevice>,
         private val selectedSerial: String? = null,
+        private val focus: String? = null,
         val runAsSerials: MutableList<String?> = Collections.synchronizedList(mutableListOf()),
         val forwardSerials: MutableList<String?> = Collections.synchronizedList(mutableListOf()),
         val removeForwardSerials: MutableList<String?> = Collections.synchronizedList(mutableListOf()),
@@ -178,6 +217,7 @@ class BridgeClientDeviceScopeTest {
         override fun forDevice(serial: String?): AdbFacade = DeviceScopeAdbFacade(
             devices = devices,
             selectedSerial = serial,
+            focus = focus,
             runAsSerials = runAsSerials,
             forwardSerials = forwardSerials,
             removeForwardSerials = removeForwardSerials,
@@ -214,7 +254,7 @@ class BridgeClientDeviceScopeTest {
             """.trimIndent()
         }
 
-        override fun currentFocusOutput(): String? = null
+        override fun currentFocusOutput(): String? = focus
 
         override fun forward(localPort: Int, socketAddress: String) {
             forwardSerials += selectedSerial
@@ -227,5 +267,13 @@ class BridgeClientDeviceScopeTest {
         override fun pull(androidPath: String, destination: File) = Unit
 
         override fun launchApp(packageName: String) = Unit
+    }
+
+    private companion object {
+        const val CAPTURED_SCREEN = """
+            "activity": "io.github.beyondwin.fixthis.MainActivity",
+            "orientation": "LANDSCAPE", "widthPx": 2400, "heightPx": 1080, "densityDpi": 420,
+            "windowMode": "FREEFORM", "systemUiKind": "THREE_BUTTON_NAV"
+        """
     }
 }

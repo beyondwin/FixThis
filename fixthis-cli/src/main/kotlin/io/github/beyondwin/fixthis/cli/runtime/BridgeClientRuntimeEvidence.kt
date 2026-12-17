@@ -2,6 +2,8 @@ package io.github.beyondwin.fixthis.cli.runtime
 
 import io.github.beyondwin.fixthis.cli.BridgeClient
 import io.github.beyondwin.fixthis.cli.bridge.BridgeRequestScope
+import io.github.beyondwin.fixthis.cli.screenSnapshotParams
+import io.github.beyondwin.fixthis.compose.core.domain.snapshot.SnapshotFingerprint
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -64,7 +66,8 @@ private fun BridgeClient.runtimeEvidenceBridgeContext(
             runtimeEvidenceRequest(scope, packageName, "status")
         }
         val snapshotRequest = executor.submit<JsonObject?> {
-            runtimeEvidenceRequest(scope, packageName, "captureScreenSnapshot")
+            // The preview sends the focused window too; without it a permission dialog changes the fingerprint.
+            runtimeEvidenceRequest(scope, packageName, "captureScreenSnapshot", scope.screenSnapshotParams())
         }
         val deadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(RUNTIME_EVIDENCE_ENRICHMENT_DEADLINE_MILLIS)
         // The bridge and ADB reads are independent and share this capture's device scope.
@@ -75,7 +78,7 @@ private fun BridgeClient.runtimeEvidenceBridgeContext(
             installEpochMillis = status.stringValue("installEpochMillis")?.toLongOrNull() ?: adbContext.installEpochMillis,
             currentActivity = status.stringValue("activity") ?: snapshot.stringValue("activity"),
             bridgeProtocolVersion = status.stringValue("bridgeProtocolVersion"),
-            currentScreenFingerprint = snapshot.stringValue("fingerprint"),
+            currentScreenFingerprint = snapshot.screenFingerprint(),
         )
     } finally {
         executor.shutdownNow()
@@ -86,12 +89,14 @@ private fun BridgeClient.runtimeEvidenceRequest(
     scope: BridgeRequestScope,
     packageName: String,
     method: String,
+    params: JsonObject = JsonObject(emptyMap()),
 ): JsonObject? = runCatching {
     runBlocking {
         requestInScope(
             scope = scope,
             packageName = packageName,
             method = method,
+            params = params,
             readTimeoutMillis = RUNTIME_EVIDENCE_BRIDGE_TIMEOUT_MILLIS,
         )
     }
@@ -107,6 +112,18 @@ internal fun <T> Future<T>.getBefore(deadlineNanos: Long): T? {
         }
         .getOrNull()
 }
+
+// Must use the same inputs as the preview, which computes the fingerprint saved with a screen.
+private fun JsonObject?.screenFingerprint(): String? = stringValue("fingerprint")?.takeIf { it.isNotBlank() }
+    ?: SnapshotFingerprint.fromCapture(
+        activityName = stringValue("activity") ?: (this?.get("inspection") as? JsonObject).stringValue("activity"),
+        orientation = stringValue("orientation"),
+        widthPx = stringValue("widthPx")?.toIntOrNull(),
+        heightPx = stringValue("heightPx")?.toIntOrNull(),
+        densityDpi = stringValue("densityDpi")?.toIntOrNull(),
+        windowMode = stringValue("windowMode"),
+        systemUiKind = stringValue("systemUiKind"),
+    )
 
 private fun JsonObject?.stringValue(name: String): String? = this
     ?.get(name)

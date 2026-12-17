@@ -171,16 +171,11 @@ class BridgeClient(
         destinationDirectory: File? = null,
     ): JsonObject {
         val scope = requestScope()
-        val params = buildJsonObject {
-            scope.adb.currentFocusOutput()?.let { focus ->
-                put("currentFocusOutput", focus)
-            }
-        }
         val result = requestInScope(
             scope = scope,
             packageName = packageName,
             method = "captureScreenSnapshot",
-            params = params,
+            params = scope.screenSnapshotParams(),
         )
         val screenshot = result["screenshot"]?.jsonObject ?: return result
         val artifactId = (screenId ?: "screen-${System.currentTimeMillis()}").sanitizedPathSegment()
@@ -257,3 +252,7 @@ private class TcpBridgeSocket(port: Int, timeoutMillis: Int) : BridgeSocket {
 }
 
 private fun allocateLocalPort(): Int = ServerSocket(0).use { socket -> socket.localPort }
+
+internal fun BridgeRequestScope.screenSnapshotParams(): JsonObject = buildJsonObject {
+    adb.currentFocusOutput()?.let { focus -> put("currentFocusOutput", focus) }
+}

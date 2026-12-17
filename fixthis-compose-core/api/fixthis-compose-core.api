@@ -586,6 +586,7 @@ public final class io/github/beyondwin/fixthis/compose/core/domain/snapshot/Snap
 public final class io/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotFingerprint {
 	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotFingerprint;
 	public final fun compute (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;)Ljava/lang/String;
+	public final fun fromCapture (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 }
 
 public abstract interface class io/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotRepository {
