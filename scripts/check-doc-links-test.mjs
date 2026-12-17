@@ -6,6 +6,10 @@ import path from "node:path";
 import test from "node:test";
 import { collectDocumentationFiles, validateDocLinks } from "./check-doc-links.mjs";
 
+// A Git hook exports these in a linked worktree. Without this, the temporary
+// repositories below would write to the repository that started the hook.
+for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"]) delete process.env[name];
+
 function fixture(t, files) {
   const root = mkdtempSync(path.join(tmpdir(), "fixthis-doc-links-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));

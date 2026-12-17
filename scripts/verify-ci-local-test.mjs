@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
@@ -21,6 +23,30 @@ function commandLines(output) {
     .filter((line) => line.startsWith("RUN "))
     .map((line) => line.replace(/^RUN /, ""));
 }
+
+test("pre-push hook hides the pushing repository from commands it runs", (t) => {
+  const stubs = mkdtempSync(path.join(tmpdir(), "fixthis-pre-push-"));
+  t.after(() => rmSync(stubs, { recursive: true, force: true }));
+  const npm = path.join(stubs, "npm");
+  writeFileSync(npm, "#!/usr/bin/env bash\nenv | grep '^GIT_' || true\n");
+  chmodSync(npm, 0o755);
+
+  // Git exports these to hooks when the push starts from a linked worktree.
+  const result = spawnSync("bash", [path.join(repoRoot, ".githooks/pre-push")], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PATH: `${stubs}${path.delimiter}${process.env.PATH}`,
+      FIXTHIS_SKIP_PRE_PUSH: "",
+      GIT_DIR: path.join(stubs, "repository"),
+      GIT_WORK_TREE: stubs,
+      GIT_INDEX_FILE: path.join(stubs, "index"),
+    },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /^GIT_(DIR|WORK_TREE|INDEX_FILE)=/m);
+});
 
 test("--fast lists the quick CI mirror without Gradle", () => {
   const result = runVerify(["--fast", "--list"], {
