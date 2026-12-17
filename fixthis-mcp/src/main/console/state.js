@@ -70,6 +70,7 @@
             const blockedReasonDebouncer = createBlockedReasonDebouncer({ delayMs: 300 });
             const unresponsiveTracker = createUnresponsiveTracker({ threshold: 3 });
             const sessions = document.getElementById('sessions');
+            const sessionCount = document.getElementById('sessionCount');
             const snapshot = document.getElementById('snapshot');
             const connectionCard = document.getElementById('connectionCard');
             const connectionHeadline = document.getElementById('connectionHeadline');

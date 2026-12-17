@@ -34,6 +34,8 @@ required before publishing any release.
   another Activity was opened after the note was saved. An open keyboard also
   counts, so such a capture is `partial`. Changes inside one Activity are still
   not detected.
+- Studio shows blocked actions, such as annotating without a preview, as
+  warnings instead of plain information.
 
 ## v1.6.0 — 2026-12-13
 

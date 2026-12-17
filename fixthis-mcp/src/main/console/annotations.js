@@ -351,13 +351,13 @@
                 if (previewUseCases.getState().inFlight || !preview) {
                   preview = await previewUseCases.request();
                   if (!previewContextStillCurrent(previewContext)) {
-                    showStatus('Annotation start cancelled because the device or session changed.', { variant: 'warn', durationMs: 3500 });
+                    showStatus('Annotation start cancelled because the device or session changed.', { variant: 'warning', durationMs: 3500 });
                     return;
                   }
                   applyPreviewReadinessToConnectionCard(preview);
                   if (preview?.previewAvailable === false) {
                     renderPreviewOnly();
-                    showStatus(preview.readiness?.verify || 'Open the app first to capture a screenshot, then try again.', { variant: 'warn', durationMs: 3500 });
+                    showStatus(preview.readiness?.verify || 'Open the app first to capture a screenshot, then try again.', { variant: 'warning', durationMs: 3500 });
                     return;
                   }
                   preview = {
@@ -370,7 +370,7 @@
                 }
                 if (!previewContextStillCurrent(previewContext) || !state.preview) {
                   if (!state.preview) {
-                    showStatus('Open the app first to capture a screenshot, then try again.', { variant: 'warn', durationMs: 3500 });
+                    showStatus('Open the app first to capture a screenshot, then try again.', { variant: 'warning', durationMs: 3500 });
                   }
                   return;
                 }

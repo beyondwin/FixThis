@@ -110,7 +110,7 @@
                 silentDiscard: clearSelection,
                 showToast: showStatus,
                 navigateToList: navigateEditorToList,
-                openBoundaryDialog: () => showStatus('Resolve this draft before leaving the editor.', { variant: 'warn' }),
+                openBoundaryDialog: () => showStatus('Resolve this draft before leaving the editor.', { variant: 'warning' }),
               });
             });
             document.getElementById('sessionBoundarySheet')?.addEventListener('click', (event) => {

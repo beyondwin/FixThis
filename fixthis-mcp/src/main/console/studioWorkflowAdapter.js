@@ -86,7 +86,7 @@ function surfaceStudioWorkflowDecision(decision) {
   const message = studioWorkflowMessage(decision);
   focusStudioWorkflowSurface(decision);
   if (typeof showStatus === 'function') {
-    showStatus(message, { variant: 'warn', durationMs: 3500 });
+    showStatus(message, { variant: 'warning', durationMs: 3500 });
   } else if (typeof showWarning === 'function') {
     showWarning(message);
   }

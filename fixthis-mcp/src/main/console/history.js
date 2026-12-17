@@ -188,7 +188,7 @@
 
             async function enterAnnotateMode() {
               if (!requirePendingRecoveryChoiceBeforeSessionChange()) {
-                showStatus('Resolve the recovered draft first, then try Start annotating again.', { variant: 'warn', durationMs: 3500 });
+                showStatus('Resolve the recovered draft first, then try Start annotating again.', { variant: 'warning', durationMs: 3500 });
                 return;
               }
               await ensureSessionForAnnotating();
