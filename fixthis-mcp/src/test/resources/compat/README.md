@@ -7,13 +7,15 @@ test pass. Add a new version folder when the storage format gains a new shape.
 | Session | What it covers |
 | --- | --- |
 | `snapshot-only` | `session.json` without an event log |
-| `event-replay` | A snapshot that is older than its event log |
+| `event-replay` | A snapshot and its full event log |
 | `checkpointed` | A compacted snapshot, a checkpoint, and later events |
 | `closed` | A closed session |
 
 `v1.6.0/expected/` records what FixThis returns for those sessions: the restored
 state, MCP tool output, and console HTTP responses. `SavedSessionCompatibilityTest`
-compares them. To accept an intended, additive change to the output, run:
+compares them. Two tests first rewind the snapshot in a temporary copy, so the
+events have to restore the feedback. To accept an intended, additive change to
+the output, run:
 
 ```bash
 FIXTHIS_RECORD_COMPAT=1 ./gradlew :fixthis-mcp:test --tests '*SavedSessionCompatibilityTest' --rerun-tasks --no-daemon

@@ -52,6 +52,31 @@ class SavedSessionCompatibilityTest {
     }
 
     @Test
+    fun eventsRestoreWhatASnapshotFromTheStartLacks() {
+        rewindToStart(File(copySavedSessions(), "event-replay"))
+
+        assertSessionMatchesRecording("event-replay")
+    }
+
+    @Test
+    fun eventsAfterACheckpointRestoreWhatItsSnapshotLacks() {
+        val session = File(copySavedSessions(), "checkpointed")
+        // Rebuild the snapshot the checkpoint was written with, from the events it archived.
+        val events = File(session, "events")
+        val checkpointedEvents = File(projectRoot, "checkpointed-events")
+        check(events.renameTo(checkpointedEvents))
+        File(checkpointedEvents, "archive").copyRecursively(events)
+        rewindToStart(session)
+        newStore().getSession("checkpointed")
+        events.deleteRecursively()
+        check(checkpointedEvents.renameTo(events))
+        val snapshot = Json.parseToJsonElement(File(session, "session.json").readText()).jsonObject
+        assertEquals("213000", snapshot.getValue("updatedAtEpochMillis").jsonPrimitive.content)
+
+        assertSessionMatchesRecording("checkpointed")
+    }
+
+    @Test
     fun mcpToolsReturnTheSameFeedback() = withTools { tools ->
         READ_FEEDBACK_REQUESTS.forEach { (name, arguments) ->
             val content = runBlocking { tools.call("fixthis_read_feedback", arguments) }.getValue("content").jsonArray
@@ -134,6 +159,20 @@ class SavedSessionCompatibilityTest {
         projectRoot = projectRoot.path,
         defaultPackageName = PACKAGE_NAME,
     )
+
+    /** Leaves the snapshot as it was when the session opened, so only its events hold the feedback. */
+    private fun rewindToStart(session: File) {
+        val file = File(session, "session.json")
+        val saved = Json.parseToJsonElement(file.readText()).jsonObject
+        val start = saved.filterKeys { it in REQUIRED_SESSION_FIELDS } +
+            ("updatedAtEpochMillis" to saved.getValue("createdAtEpochMillis"))
+        file.writeText(JsonObject(start).toString())
+    }
+
+    private fun assertSessionMatchesRecording(sessionId: String) {
+        val session = McpProtocol.json.encodeToJsonElement(SessionDto.serializer(), newStore().getSession(sessionId))
+        assertMatchesRecording("session-$sessionId.json", pretty(session))
+    }
 
     private fun openStore(): FeedbackSessionStore {
         copySavedSessions()
