@@ -166,7 +166,6 @@ class BridgeClient(
 
     suspend fun captureScreenSnapshot(
         packageName: String,
-        sessionId: String? = null,
         screenId: String? = null,
         destinationDirectory: File? = null,
     ): JsonObject {

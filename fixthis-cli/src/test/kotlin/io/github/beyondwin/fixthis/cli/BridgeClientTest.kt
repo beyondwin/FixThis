@@ -559,7 +559,6 @@ class BridgeClientTest {
 
         val result = client.captureScreenSnapshot(
             packageName = "io.github.beyondwin.fixthis.sample",
-            sessionId = "session-1",
             screenId = "screen-1",
             destinationDirectory = destinationDirectory,
         )

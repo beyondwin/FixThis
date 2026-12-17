@@ -175,7 +175,6 @@ class CliFixThisBridge(client: BridgeClient) :
         destinationDirectory: File?,
     ): JsonObject = client.captureScreenSnapshot(
         packageName = packageName,
-        sessionId = sessionId,
         screenId = screenId,
         destinationDirectory = destinationDirectory,
     )

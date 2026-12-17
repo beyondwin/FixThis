@@ -43,7 +43,6 @@ dependencies {
     implementation(libs.androidx.startup)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.compose.ui)
-    implementation(libs.compose.foundation)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 

@@ -218,12 +218,3 @@ internal fun HttpExchange.sendNotModified(etag: String) {
     sendResponseHeaders(304, -1)
     close()
 }
-
-internal fun HttpExchange.sendJsonWithEtag(
-    statusCode: Int,
-    etag: String,
-    write: () -> Unit,
-) {
-    responseHeaders.set("ETag", etag)
-    write()
-}
