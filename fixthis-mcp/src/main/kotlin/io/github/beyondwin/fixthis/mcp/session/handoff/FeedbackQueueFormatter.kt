@@ -1,6 +1,5 @@
 package io.github.beyondwin.fixthis.mcp.session.handoff
 
-import io.github.beyondwin.fixthis.cli.fixThisJson
 import io.github.beyondwin.fixthis.compose.core.format.DetailMode
 import io.github.beyondwin.fixthis.compose.core.model.FixThisNode
 import io.github.beyondwin.fixthis.compose.core.model.SourceCandidate
@@ -17,12 +16,13 @@ import io.github.beyondwin.fixthis.mcp.session.dto.EditSurfaceRoleDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.formatBounds
 import io.github.beyondwin.fixthis.mcp.session.dto.inlineSafe
+import io.github.beyondwin.fixthis.mcp.session.dto.sessionJson
 import io.github.beyondwin.fixthis.mcp.session.target.TargetBoundaryContextFormatter
 import io.github.beyondwin.fixthis.mcp.session.target.TargetBoundaryGuidance
 import kotlinx.serialization.json.JsonObject
 
 object FeedbackQueueFormatter {
-    fun toJson(session: SessionDto): String = fixThisJson.encodeToString(JsonObject.serializer(), enrichSessionWithStaleness(session))
+    fun toJson(session: SessionDto): String = sessionJson.encodeToString(JsonObject.serializer(), enrichSessionWithStaleness(session))
 
     fun toMarkdown(session: SessionDto): String = toMarkdown(session, DetailMode.PRECISE)
 
