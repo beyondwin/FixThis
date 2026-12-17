@@ -46,6 +46,13 @@ Later packages, not part of the original split:
 
 - `verification` — claim receipts. Must not import `lifecycle.store`.
 - `runtime` — host diagnostics capture. Not in the original forbid table.
+- `bridge` — the ports the session calls to reach the app and the CLI
+  (`FixThisBridge`, `RuntimeEvidenceBridge`). `tools` implements them.
+
+Nothing in `session` may refer to `mcp.console` or `mcp.tools`. Those two use
+the session. A model the session needs lives beside its session code, for
+example `ConsoleConnectionStatus` in `connection` and
+`FeedbackPreviewSnapshot` in `preview`.
 
 ## Consequences
 
@@ -90,6 +97,10 @@ Forbidden after that allow-list:
 - `draft` must not import `connection`.
 - `connection` must not import `handoff`, `preview`, or `target`.
 - `verification` must not import `lifecycle.store`.
+- `bridge` must not import `lifecycle`, `handoff`, `preview`, `connection`,
+  `target`, or `draft`.
+- No session package may refer to `mcp.console` or `mcp.tools`, by import or by
+  full name.
 
 A later ADR may move `FeedbackDelivery` and `FeedbackHandoffBatch` into a
 lower package to retire E3–E4. Tighten the test in the same commit.

@@ -9,6 +9,8 @@ import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceStatus
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.mcp.session.FakeFixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
+import io.github.beyondwin.fixthis.mcp.session.bridge.RuntimeEvidenceBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto

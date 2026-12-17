@@ -1,10 +1,10 @@
 package io.github.beyondwin.fixthis.mcp
 
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
-import io.github.beyondwin.fixthis.mcp.console.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.FakeFixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationStatusDto
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.tools.FixThisToolException
 import io.github.beyondwin.fixthis.mcp.tools.FixThisTools
 import kotlinx.coroutines.runBlocking

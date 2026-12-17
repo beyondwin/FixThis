@@ -11,13 +11,14 @@ import io.github.beyondwin.fixthis.compose.core.model.OccurrenceSignatureType
 import io.github.beyondwin.fixthis.compose.core.model.TreeKind
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndex
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndexEntry
-import io.github.beyondwin.fixthis.mcp.console.AnnotationDraftDto
-import io.github.beyondwin.fixthis.mcp.console.ConsoleConnectionState
-import io.github.beyondwin.fixthis.mcp.console.FeedbackTargetType
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
+import io.github.beyondwin.fixthis.mcp.session.connection.ConsoleConnectionState
+import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDraftDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationStatusDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
 import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationAction
 import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationRequest
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionStatusDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
@@ -33,7 +34,6 @@ import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionPe
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
 import io.github.beyondwin.fixthis.mcp.session.preview.PreviewCacheRetentionPolicy
 import io.github.beyondwin.fixthis.mcp.session.preview.ScreenFingerprintMismatch
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray

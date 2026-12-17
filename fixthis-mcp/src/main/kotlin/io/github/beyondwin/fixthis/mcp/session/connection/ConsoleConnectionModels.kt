@@ -1,4 +1,4 @@
-package io.github.beyondwin.fixthis.mcp.console
+package io.github.beyondwin.fixthis.mcp.session.connection
 
 import io.github.beyondwin.fixthis.cli.AdbDevice
 import io.github.beyondwin.fixthis.cli.readiness.FirstRunReadiness

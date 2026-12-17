@@ -3,7 +3,7 @@ package io.github.beyondwin.fixthis.mcp.session.preview
 import io.github.beyondwin.fixthis.compose.core.domain.snapshot.SnapshotFingerprint
 import io.github.beyondwin.fixthis.compose.core.model.FixThisError
 import io.github.beyondwin.fixthis.mcp.McpProtocol
-import io.github.beyondwin.fixthis.mcp.console.FeedbackPreviewSnapshot
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotRootDto
@@ -11,7 +11,6 @@ import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotScreenshotDto
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionException
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
 import io.github.beyondwin.fixthis.mcp.session.target.TargetEvidenceService
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull

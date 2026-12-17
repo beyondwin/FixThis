@@ -3,15 +3,9 @@ package io.github.beyondwin.fixthis.mcp.session.connection
 import io.github.beyondwin.fixthis.cli.AdbDevice
 import io.github.beyondwin.fixthis.cli.readiness.FirstRunReadinessCatalog
 import io.github.beyondwin.fixthis.cli.readiness.classifyBridgeFailure
-import io.github.beyondwin.fixthis.mcp.console.ConsoleAvailabilitySignals
-import io.github.beyondwin.fixthis.mcp.console.ConsoleConnectionAction
-import io.github.beyondwin.fixthis.mcp.console.ConsoleConnectionDetails
-import io.github.beyondwin.fixthis.mcp.console.ConsoleConnectionState
-import io.github.beyondwin.fixthis.mcp.console.ConsoleConnectionStatus
-import io.github.beyondwin.fixthis.mcp.console.toConnectionDevice
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionException
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

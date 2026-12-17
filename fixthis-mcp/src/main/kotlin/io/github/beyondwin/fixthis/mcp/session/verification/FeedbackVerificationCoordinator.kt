@@ -1,12 +1,12 @@
 package io.github.beyondwin.fixthis.mcp.session.verification
 
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.preview.PreviewCaptureService
 import io.github.beyondwin.fixthis.mcp.session.source.HostSourceFreshnessProbe
 import io.github.beyondwin.fixthis.mcp.session.source.HostSourceFreshnessResult
 import io.github.beyondwin.fixthis.mcp.session.target.TargetEvidenceService
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull

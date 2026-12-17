@@ -9,39 +9,9 @@ import io.github.beyondwin.fixthis.cli.runtime.capabilities
 import io.github.beyondwin.fixthis.cli.runtime.collectRuntimeEvidence
 import io.github.beyondwin.fixthis.cli.runtime.runtimeEvidenceCapabilities
 import io.github.beyondwin.fixthis.cli.runtime.runtimeEvidenceContext
+import io.github.beyondwin.fixthis.mcp.session.bridge.RuntimeEvidenceBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
-
-interface RuntimeEvidenceBridge {
-    fun capabilities(packageName: String): CliRuntimeEvidenceCapabilities
-
-    suspend fun context(packageName: String): CliRuntimeEvidenceContext
-
-    suspend fun collect(
-        packageName: String,
-        kind: CliRuntimeEvidenceKind,
-        screenCapturedAtEpochMillis: Long,
-    ): CliRuntimeEvidenceResult
-
-    fun capabilitiesForCapture(context: CliRuntimeEvidenceContext): CliRuntimeEvidenceCapabilities = capabilitiesForDevice(context.packageName, context.deviceSerial)
-
-    fun capabilitiesForDevice(
-        packageName: String,
-        deviceSerial: String,
-    ): CliRuntimeEvidenceCapabilities = capabilities(packageName)
-
-    suspend fun contextForDevice(
-        packageName: String,
-        deviceSerial: String,
-    ): CliRuntimeEvidenceContext = context(packageName)
-
-    suspend fun collectForDevice(
-        packageName: String,
-        deviceSerial: String,
-        kind: CliRuntimeEvidenceKind,
-        screenCapturedAtEpochMillis: Long,
-    ): CliRuntimeEvidenceResult = collect(packageName, kind, screenCapturedAtEpochMillis)
-}
 
 @Suppress("MaxLineLength")
 internal class CliRuntimeEvidenceBridge(
@@ -75,21 +45,4 @@ internal class CliRuntimeEvidenceBridge(
     ): CliRuntimeEvidenceResult = runInterruptible(Dispatchers.IO) {
         client.collectRuntimeEvidence(packageName, kind, screenCapturedAtEpochMillis, deviceSerial)
     }
-}
-
-internal class UnavailableRuntimeEvidenceBridge : RuntimeEvidenceBridge {
-    override fun capabilities(packageName: String): CliRuntimeEvidenceCapabilities = CliRuntimeEvidenceCapabilities(
-        baselineAvailable = false,
-        supportedCollectors = emptySet(),
-    )
-
-    override suspend fun context(packageName: String): CliRuntimeEvidenceContext = error(
-        "Runtime evidence collection is unavailable for this bridge",
-    )
-
-    override suspend fun collect(
-        packageName: String,
-        kind: CliRuntimeEvidenceKind,
-        screenCapturedAtEpochMillis: Long,
-    ): CliRuntimeEvidenceResult = error("Runtime evidence collection is unavailable for this bridge")
 }

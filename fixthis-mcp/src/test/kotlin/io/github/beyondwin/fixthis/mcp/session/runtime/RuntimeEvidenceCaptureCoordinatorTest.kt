@@ -6,6 +6,7 @@ import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceKind
 import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceResult
 import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceStatus
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
+import io.github.beyondwin.fixthis.mcp.session.bridge.RuntimeEvidenceBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
@@ -14,7 +15,6 @@ import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionException
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.RUNTIME_EVIDENCE_CONTEXT_CHANGED_PREFIX
-import io.github.beyondwin.fixthis.mcp.tools.RuntimeEvidenceBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async

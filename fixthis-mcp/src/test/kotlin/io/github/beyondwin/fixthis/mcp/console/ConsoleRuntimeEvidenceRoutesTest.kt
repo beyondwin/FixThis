@@ -13,6 +13,8 @@ import io.github.beyondwin.fixthis.mcp.fixtures.ConsoleRouteTestFixtures.newCons
 import io.github.beyondwin.fixthis.mcp.fixtures.FakeIds
 import io.github.beyondwin.fixthis.mcp.session.FakeFixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
+import io.github.beyondwin.fixthis.mcp.session.bridge.RuntimeEvidenceBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
@@ -20,8 +22,6 @@ import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionPa
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionPersistence
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
 import io.github.beyondwin.fixthis.mcp.session.runtime.RuntimeEvidencePolicy
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
-import io.github.beyondwin.fixthis.mcp.tools.RuntimeEvidenceBridge
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files

@@ -1,7 +1,5 @@
-package io.github.beyondwin.fixthis.mcp.console
+package io.github.beyondwin.fixthis.mcp.session.dto
 
-import io.github.beyondwin.fixthis.cli.fixThisJson
-import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,12 +18,12 @@ import kotlinx.serialization.json.longOrNull
  *
  * The flag is derived only — it is never persisted on disk.
  */
-internal fun enrichSessionWithStaleness(session: SessionDto): JsonObject = enrichSessionJson(fixThisJson.encodeToJsonElement(SessionDto.serializer(), session).jsonObject)
+internal fun enrichSessionWithStaleness(session: SessionDto): JsonObject = enrichSessionJson(sessionJson.encodeToJsonElement(SessionDto.serializer(), session).jsonObject)
 
 /**
  * Mutates an already-encoded [SessionDto] JSON object in place by attaching `staleAfterHandoff`
  * to every entry inside its `items` array. Use this when the encoded session is nested inside
- * another payload (for example [AgentHandoffResponse]).
+ * another payload (for example an agent handoff response).
  */
 internal fun enrichSessionJson(base: JsonObject): JsonObject {
     val items = base["items"]?.jsonArray ?: return base

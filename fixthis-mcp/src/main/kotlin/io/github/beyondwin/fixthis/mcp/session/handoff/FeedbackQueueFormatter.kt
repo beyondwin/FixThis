@@ -7,13 +7,13 @@ import io.github.beyondwin.fixthis.compose.core.model.TargetConfidence
 import io.github.beyondwin.fixthis.compose.core.model.TargetReliability
 import io.github.beyondwin.fixthis.compose.core.model.TargetReliabilityWarning
 import io.github.beyondwin.fixthis.compose.core.model.handoffMessage
-import io.github.beyondwin.fixthis.mcp.console.enrichSessionWithStaleness
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationTargetDto
 import io.github.beyondwin.fixthis.mcp.session.dto.EditSurfaceCandidateDto
 import io.github.beyondwin.fixthis.mcp.session.dto.EditSurfaceKindDto
 import io.github.beyondwin.fixthis.mcp.session.dto.EditSurfaceRoleDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
+import io.github.beyondwin.fixthis.mcp.session.dto.enrichSessionWithStaleness
 import io.github.beyondwin.fixthis.mcp.session.dto.formatBounds
 import io.github.beyondwin.fixthis.mcp.session.dto.inlineSafe
 import io.github.beyondwin.fixthis.mcp.session.dto.sessionJson

@@ -2,11 +2,15 @@ package io.github.beyondwin.fixthis.mcp.console
 
 import com.sun.net.httpserver.HttpExchange
 import io.github.beyondwin.fixthis.cli.fixThisJson
+import io.github.beyondwin.fixthis.mcp.session.connection.ConsoleConnectionStatus
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationResult
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
+import io.github.beyondwin.fixthis.mcp.session.dto.enrichSessionJson
+import io.github.beyondwin.fixthis.mcp.session.dto.enrichSessionWithStaleness
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionList
+import io.github.beyondwin.fixthis.mcp.session.preview.FeedbackPreviewSnapshot
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject

@@ -3,13 +3,13 @@ package io.github.beyondwin.fixthis.mcp
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndex
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndexEntry
-import io.github.beyondwin.fixthis.mcp.console.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.FakeFixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationStatusDto
 import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationRequest
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.tools.FixThisTools
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred

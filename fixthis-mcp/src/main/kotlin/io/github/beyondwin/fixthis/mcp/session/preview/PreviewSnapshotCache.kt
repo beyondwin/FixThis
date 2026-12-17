@@ -1,7 +1,6 @@
 package io.github.beyondwin.fixthis.mcp.session.preview
 
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndex
-import io.github.beyondwin.fixthis.mcp.console.FeedbackPreviewSnapshot
 
 data class PreviewRecord(
     val sessionId: String,
