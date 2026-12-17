@@ -1,11 +1,15 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.model
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import io.github.beyondwin.fixthis.compose.core.domain.evidence.SourceHint
 import io.github.beyondwin.fixthis.compose.core.domain.evidence.SourceHintConfidence
 import io.github.beyondwin.fixthis.compose.core.domain.evidence.SourceHintLocation
 import io.github.beyondwin.fixthis.compose.core.domain.evidence.SourceHintRisk
 import io.github.beyondwin.fixthis.compose.core.domain.evidence.SourceHintStrength
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 fun SourceHint.toSourceCandidate(): SourceCandidate = SourceCandidate(
     file = file,
     repoFile = repoFile,
@@ -25,6 +29,7 @@ fun SourceHint.toSourceCandidate(): SourceCandidate = SourceCandidate(
     callSites = callSites.map(SourceHintLocation::toSourceLocationRef),
 )
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 fun SourceCandidate.toSourceHint(): SourceHint = SourceHint(
     file = file,
     repoFile = repoFile,

@@ -1,7 +1,10 @@
 package io.github.beyondwin.fixthis.compose.core.model
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import kotlinx.serialization.Serializable
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 data class FixThisAnnotation(
     val schemaVersion: String = "1.0",
@@ -25,12 +28,18 @@ data class FixThisAnnotation(
     val targetReliability: TargetReliability? = null,
 )
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 data class AppInfo(val packageName: String, val versionName: String? = null, val versionCode: Long? = null, val debuggable: Boolean)
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 data class ActivityInfo(val className: String)
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 data class TapPoint(val xInWindow: Float, val yInWindow: Float)
 
@@ -45,15 +54,21 @@ data class FixThisRect(val left: Float, val top: Float, val right: Float, val bo
 @Serializable
 enum class TreeKind { MERGED, UNMERGED }
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 enum class SelectionKind { SEMANTICS_NODE, VISUAL_AREA, TAP_POINT }
 
 @Serializable
 enum class SelectionConfidence { HIGH, MEDIUM, LOW, NONE }
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 enum class SelectionSource { TAP_SELECT, SCOPE_CHIP, AREA_SELECT, FALLBACK }
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 data class SelectionInfo(
     val kind: SelectionKind,
@@ -93,9 +108,13 @@ data class FixThisNode(
         stateDescription != null
 }
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 data class ScoredFixThisNode(val node: FixThisNode, val score: Double, val breakdown: Map<String, Double>)
 
+@Suppress("DEPRECATION")
+@Deprecated(UNUSED_BY_FIXTHIS)
 @Serializable
 data class ScopeCandidate(val label: String, val nodeUid: String, val boundsInWindow: FixThisRect, val score: Double)
 

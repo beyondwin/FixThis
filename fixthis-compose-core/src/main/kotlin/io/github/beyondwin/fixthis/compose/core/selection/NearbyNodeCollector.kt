@@ -1,7 +1,11 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.selection
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import io.github.beyondwin.fixthis.compose.core.model.FixThisNode
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 object NearbyNodeCollector {
     fun collect(
         nodes: List<FixThisNode>,

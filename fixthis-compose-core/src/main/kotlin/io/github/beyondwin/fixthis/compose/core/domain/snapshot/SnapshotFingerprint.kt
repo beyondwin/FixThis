@@ -1,13 +1,13 @@
 package io.github.beyondwin.fixthis.compose.core.domain.snapshot
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import java.security.MessageDigest
 
 object SnapshotFingerprint {
     private const val FINGERPRINT_BYTE_LENGTH = 8
 
     /**
-     * Fingerprints the values a bridge capture reports. The result equals [compute]
-     * for the same screen. Returns null when a display value is missing or unknown,
+     * Fingerprints the values a bridge capture reports. Returns null when a display value is missing or unknown,
      * because a partial fingerprint cannot be compared with a complete one.
      */
     @Suppress("LongParameterList")
@@ -35,6 +35,8 @@ object SnapshotFingerprint {
         )
     }
 
+    @Suppress("DEPRECATION")
+    @Deprecated(UNUSED_BY_FIXTHIS)
     fun compute(snapshot: Snapshot): String? {
         val components =
             listOf(

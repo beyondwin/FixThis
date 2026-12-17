@@ -1,5 +1,8 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.domain.annotation
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import io.github.beyondwin.fixthis.compose.core.domain.common.AnnotationId
 import io.github.beyondwin.fixthis.compose.core.domain.common.SessionId
 import io.github.beyondwin.fixthis.compose.core.domain.common.SnapshotId
@@ -9,6 +12,7 @@ import io.github.beyondwin.fixthis.compose.core.domain.evidence.TargetReliabilit
 import io.github.beyondwin.fixthis.compose.core.domain.ui.DomainRect
 import io.github.beyondwin.fixthis.compose.core.domain.ui.SemanticsNodeSnapshot
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 data class Annotation(
     val id: AnnotationId,
     val sessionId: SessionId,
@@ -31,16 +35,19 @@ data class Annotation(
     val targetReliability: TargetReliabilityAssessment? = null,
 )
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 sealed interface AnnotationTarget {
     data class Node(val nodeUid: String, val boundsInWindow: DomainRect) : AnnotationTarget
     data class Area(val boundsInWindow: DomainRect) : AnnotationTarget
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class AnnotationDelivery {
     DRAFT,
     SENT,
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class AnnotationStatus(val group: Group) {
     OPEN(Group.OPEN),
     IN_PROGRESS(Group.IN_PROGRESS),
@@ -56,6 +63,7 @@ enum class AnnotationStatus(val group: Group) {
     }
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 data class SnapshotScreenshot(
     val fullPath: String? = null,
     val cropPath: String? = null,

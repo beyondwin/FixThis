@@ -1,5 +1,10 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.domain.evidence
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
+
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class SourceHintConfidence {
     HIGH,
     MEDIUM,
@@ -7,12 +12,14 @@ enum class SourceHintConfidence {
     NONE,
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class SourceHintStrength {
     STRONG,
     MEDIUM,
     WEAK,
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class SourceHintRisk {
     AMBIGUOUS,
     SHARED_COMPONENT,
@@ -24,6 +31,7 @@ enum class SourceHintRisk {
     UNTYPED_FALLBACK,
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 data class SourceHintLocation(
     val file: String,
     val line: Int? = null,
@@ -31,6 +39,7 @@ data class SourceHintLocation(
     val recommendedEditSite: Boolean = false,
 )
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 data class SourceHint(
     val file: String,
     val repoFile: String? = null,
