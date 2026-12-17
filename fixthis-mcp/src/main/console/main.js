@@ -267,19 +267,12 @@
             }
 
             function hasRecoverablePreviewContext(recovery) {
-              if (recovery?.schemaVersion === 2) {
-                return Boolean(
-                  recovery.context?.previewId &&
-                  recovery.screen &&
-                  recovery.screenshotUrl &&
-                  recovery.context?.frozenAtEpochMillis
-                );
-              }
-              return recovery?.schemaVersion === 1 &&
-                Boolean(recovery.previewId) &&
-                Boolean(recovery.screen) &&
-                Boolean(recovery.screenshotUrl) &&
-                Boolean(recovery.frozenAtEpochMillis);
+              return Boolean(
+                recovery?.context?.previewId &&
+                recovery.screen &&
+                recovery.screenshotUrl &&
+                recovery.context.frozenAtEpochMillis
+              );
             }
 
             function updateAnnotationSequenceFromPendingItems(items) {
