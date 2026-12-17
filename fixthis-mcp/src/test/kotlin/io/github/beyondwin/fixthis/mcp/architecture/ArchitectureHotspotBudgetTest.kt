@@ -36,7 +36,7 @@ class ArchitectureHotspotBudgetTest {
         "${mcpMain}session/verification/VerificationArtifactMaintenanceFileSystem.kt" to 66,
         "${mcpMain}session/verification/VerificationArtifactOperationLocks.kt" to 100,
         "${mcpMain}session/verification/VerificationArtifactSecureFileSystem.kt" to 213,
-        "${mcpMain}tools/McpToolRegistry.kt" to 290,
+        "${mcpMain}tools/McpToolRegistry.kt" to 263,
         "${sidekickBridge}BridgeServer.kt" to 180,
         "${sidekickBridge}BridgeModels.kt" to 220,
         "${sidekickBridge}AndroidBridgeEnvironment.kt" to 180,

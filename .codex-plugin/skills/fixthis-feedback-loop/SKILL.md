@@ -1,6 +1,6 @@
 ---
 name: fixthis-feedback-loop
-description: Read, claim, implement, verify, and resolve FixThis feedback items.
+description: Read, claim, implement, verify, and resolve FixThis feedback items. Use when a user asks to handle FixThis feedback.
 ---
 
 # FixThis Feedback Loop

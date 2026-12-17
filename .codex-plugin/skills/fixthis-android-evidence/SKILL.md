@@ -1,6 +1,6 @@
 ---
 name: fixthis-android-evidence
-description: Attach scoped Android runtime evidence to a FixThis feedback item.
+description: Attach scoped Android runtime evidence to a FixThis feedback item. Use when a user asks to attach logs, frame evidence, memory evidence, or runtime proof to FixThis feedback.
 ---
 
 # FixThis Android Evidence
