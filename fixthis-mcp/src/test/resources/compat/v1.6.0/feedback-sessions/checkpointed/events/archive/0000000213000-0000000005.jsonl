@@ -1,0 +1,1 @@
+{"version":1,"eventId":"checkpointed-gen-7","sequenceNumber":5,"epochMillis":213000,"actor":"mcp","type":"runtimeEvidencePolicyUpdated","payload":{"sessionId":"checkpointed","policy":"auto_on_handoff"},"parentEventId":null}

@@ -72,7 +72,7 @@ not for skipping inconvenient feedback.
 
 Before tagging:
 
-- [ ] Full Gradle matrix passes: `./gradlew spotlessCheck detekt :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon`
+- [ ] Full Gradle matrix passes: `./gradlew spotlessCheck detekt :fixthis-compose-core:apiCheck :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon`
 - [ ] Console asset bundle is current: `node scripts/build-console-assets.mjs --check`
 - [ ] Console JS syntax check passes: `node --check fixthis-mcp/src/main/resources/console/app.js`
 - [ ] Console JS harnesses pass: `npm run console:test:all` (the group-to-file source of truth is `scripts/console-tests.json`)

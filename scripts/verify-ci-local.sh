@@ -170,7 +170,7 @@ if [[ "$RUN_GRADLE" -eq 1 ]]; then
         GATE_CACHE_FLAG=" --no-build-cache --rerun-tasks"
         run_step "./gradlew spotlessCheck detekt --no-daemon${GATE_CACHE_FLAG}"
     fi
-    run_step "./gradlew spotlessCheck detekt :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon"
+    run_step "./gradlew spotlessCheck detekt :fixthis-compose-core:apiCheck :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon"
 fi
 if [[ "$MODE" == "prepush" ]]; then
     run_step "$(prepush_commit_whitespace_check)"

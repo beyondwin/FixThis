@@ -129,6 +129,7 @@ jobs:
           ./gradlew \
             spotlessCheck \
             detekt \
+            :fixthis-compose-core:apiCheck \
             :fixthis-compose-core:test \
             :fixthis-cli:test \
             :fixthis-mcp:test \

@@ -144,7 +144,7 @@ test("--full lists quick checks plus the Gradle CI command", () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(
     result.stdout,
-    /RUN \.\/gradlew spotlessCheck detekt :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon/,
+    /RUN \.\/gradlew spotlessCheck detekt :fixthis-compose-core:apiCheck :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon/,
   );
 });
 

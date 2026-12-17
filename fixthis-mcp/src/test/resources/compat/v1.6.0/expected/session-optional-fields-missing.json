@@ -1,0 +1,41 @@
+{
+    "schemaVersion": "1.0",
+    "sessionId": "snapshot-only",
+    "packageName": "io.github.beyondwin.fixthis.sample",
+    "projectRoot": "/repo",
+    "createdAtEpochMillis": 11000,
+    "updatedAtEpochMillis": 22000,
+    "screens": [],
+    "items": [
+        {
+            "itemId": "snap-item-1",
+            "screenId": "snap-screen-1",
+            "createdAtEpochMillis": 12000,
+            "updatedAtEpochMillis": 20000,
+            "target": {
+                "type": "semantics_node",
+                "nodeUid": "node1",
+                "boundsInWindow": {
+                    "left": 10.0,
+                    "top": 100.0,
+                    "right": 310.0,
+                    "bottom": 200.0
+                }
+            },
+            "nearbyNodes": [],
+            "sourceCandidates": [],
+            "editSurfaceCandidates": [],
+            "severity": "med",
+            "comment": "Use the brand color",
+            "delivery": "draft",
+            "status": "open",
+            "runtimeEvidenceIds": []
+        }
+    ],
+    "verificationReceipts": [],
+    "runtimeEvidence": [],
+    "runtimeEvidencePolicy": "manual",
+    "handoffBatches": [],
+    "status": "active",
+    "nextItemSequenceNumber": 1
+}

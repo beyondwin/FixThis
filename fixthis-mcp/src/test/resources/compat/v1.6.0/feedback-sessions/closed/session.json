@@ -1,0 +1,16 @@
+{
+    "schemaVersion": "1.0",
+    "sessionId": "closed",
+    "packageName": "io.github.beyondwin.fixthis.sample",
+    "projectRoot": "/repo",
+    "createdAtEpochMillis": 301000,
+    "updatedAtEpochMillis": 302000,
+    "screens": [],
+    "items": [],
+    "verificationReceipts": [],
+    "runtimeEvidence": [],
+    "runtimeEvidencePolicy": "auto_on_handoff",
+    "handoffBatches": [],
+    "status": "closed",
+    "nextItemSequenceNumber": 1
+}

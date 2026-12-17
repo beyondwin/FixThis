@@ -1,0 +1,20 @@
+{
+    "sessionId": "event-replay",
+    "packageName": "io.github.beyondwin.fixthis.sample",
+    "status": "ready_for_agent",
+    "screensCount": 1,
+    "itemsCount": 3,
+    "draftItemsCount": 1,
+    "sentBatchesCount": 2,
+    "unresolvedSentItemsCount": 1,
+    "items": [
+        {
+            "itemId": "event-replay-gen-11",
+            "screenId": "log-screen-1",
+            "status": "ready",
+            "delivery": "sent",
+            "staleAfterHandoff": false,
+            "comment": "Check the footer"
+        }
+    ]
+}
