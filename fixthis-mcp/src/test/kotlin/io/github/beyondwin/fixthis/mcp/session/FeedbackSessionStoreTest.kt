@@ -20,8 +20,6 @@ import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionStatusDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotScreenshotDto
-import io.github.beyondwin.fixthis.mcp.session.dto.toDomainSession
-import io.github.beyondwin.fixthis.mcp.session.dto.toSessionDto
 import io.github.beyondwin.fixthis.mcp.session.handoff.FeedbackDelivery
 import io.github.beyondwin.fixthis.mcp.session.handoff.FeedbackHandoffBatch
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionException
@@ -114,33 +112,6 @@ class FeedbackSessionStoreTest {
 
         assertTrue(encoded.contains("\"targetEvidence\""))
         assertEquals(evidence, decoded.items.single().targetEvidence)
-    }
-
-    @Test
-    fun domainSessionMappersPreserveTargetEvidence() {
-        val evidence = targetEvidenceForTest()
-        val session = SessionDto(
-            sessionId = "session-1",
-            packageName = "io.github.beyondwin.fixthis.sample",
-            projectRoot = "/repo",
-            createdAtEpochMillis = 10L,
-            updatedAtEpochMillis = 20L,
-            items = listOf(
-                AnnotationDto(
-                    itemId = "item-1",
-                    screenId = "screen-1",
-                    createdAtEpochMillis = 12L,
-                    updatedAtEpochMillis = 13L,
-                    target = AnnotationTargetDto.Area(FixThisRect(1f, 2f, 3f, 4f)),
-                    comment = "Make this button clearer",
-                    targetEvidence = evidence,
-                ),
-            ),
-        )
-
-        val roundTrip = session.toDomainSession().toSessionDto()
-
-        assertEquals(evidence, roundTrip.items.single().targetEvidence)
     }
 
     @Test

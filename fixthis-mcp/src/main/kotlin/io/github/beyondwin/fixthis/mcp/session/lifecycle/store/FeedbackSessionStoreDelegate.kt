@@ -110,13 +110,10 @@ internal class FeedbackSessionStoreDelegate(
         getSessionLocked(sessionId)
     }
 
-    // Domain session-save seam for the SessionRepository/domain-mapping layer (snapshot &
-    // annotation repos, and McpDomainRepositoryTest). Retained after R-4 removed the prod-dead
-    // resolve/claim use-cases and their McpSessionRepository wrapper.
     fun replaceSessionForDomain(session: SessionDto): SessionDto = lock.withLock {
         val migrated = session.withMigratedItemSequenceCounter()
         store.saveAndPut(migrated)
-        // A domain save replaces session state; it must not hijack the current-session
+        // Replacing a session must not hijack the current-session
         // pointer (consistent with commitSessionMutation). Only clear it when the
         // currently-selected session is the one being closed.
         if (migrated.status == SessionStatusDto.CLOSED && currentSessionId == migrated.sessionId) {
@@ -129,20 +126,6 @@ internal class FeedbackSessionStoreDelegate(
         val session = getSessionLocked(sessionId)
         val updated = session.copy(
             screens = session.screens.filterNot { it.screenId == screen.screenId } + screen,
-            updatedAtEpochMillis = clock(),
-        )
-        commitSessionMutation(session, updated)
-    }
-
-    fun addOrReplaceAnnotationForDomain(sessionId: String, annotation: AnnotationDto): SessionDto = lock.withLock {
-        val session = getSessionLocked(sessionId)
-        require(session.screens.any { it.screenId == annotation.screenId }) {
-            "Cannot save annotation for unknown screen: ${annotation.screenId}"
-        }
-        val nextSequence = annotation.sequenceNumber?.plus(1) ?: session.nextItemSequenceNumber
-        val updated = session.copy(
-            items = session.items.filterNot { it.itemId == annotation.itemId } + annotation,
-            nextItemSequenceNumber = maxOf(session.nextItemSequenceNumber, nextSequence),
             updatedAtEpochMillis = clock(),
         )
         commitSessionMutation(session, updated)
