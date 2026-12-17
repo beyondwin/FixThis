@@ -211,16 +211,6 @@ for (const file of [
 }
 
 requireIncludes(
-  'R22.v06-release-claim-manifest',
-  'docs/contributing/release-readiness.md',
-  '## v0.6 Release Claim Manifest',
-);
-requireIncludes(
-  'R23.v06-release-evidence-command',
-  'docs/contributing/release-readiness.md',
-  '`npm run release:v06:evidence:test`',
-);
-requireIncludes(
   'R23b.v08-release-claim-manifest',
   'docs/contributing/release-readiness.md',
   '## v0.8 Release Claim Manifest',

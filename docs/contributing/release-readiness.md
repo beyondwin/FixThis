@@ -67,28 +67,6 @@ Required evidence before tagging:
 - `./gradlew :fixthis-cli:test --tests "*AgentSetupFilesTest" --tests "*InstallAgentJsonReportTest" --tests "*DoctorCommandTest" --no-daemon`
 - `./gradlew :fixthis-mcp:test --tests "*ConsoleConnectionServiceTest" --tests "*ConsoleConnectionRoutesTest" --no-daemon`
 
-## v0.6 Release Claim Manifest
-
-v0.6 may claim the umbrella roadmap only when the release issue includes
-evidence for each claim below.
-If evidence is missing, narrow or remove the corresponding v0.6 release note claim.
-
-| Claim | Required evidence |
-| --- | --- |
-| Handoff Intelligence improves measured edit-surface usefulness. | `npm run handoff:eval:test` and the Track A corpus summary. |
-| Studio Reliability preserves sessions, drafts, saves, recovery, stale-preview, blocked-device state, SSE sync, and closed-session mutation fences under repeated use. | `npm run console:reliability:test`, `npm run console:session:test`, `npm run console:draft:test`, and `npm run console:browser:reliability`. |
-| Release Grade keeps docs, CLI, MCP, output schema, artifacts, and release notes aligned. | `npm run release:v06:evidence:test`, `node scripts/check-release-readiness.mjs`, `bash scripts/check-docs-cli-surface.sh`, and `npm run checks:observation -- --json`. |
-
-Required v0.6 evidence before tagging:
-
-- `npm run handoff:eval:test`
-- `npm run console:reliability:test`
-- `npm run console:browser:reliability`
-- `npm run release:v06:evidence:test`
-- `node scripts/check-release-readiness.mjs`
-- `bash scripts/check-docs-cli-surface.sh`
-- `npm run checks:observation -- --json`
-
 ## v0.8 Release Claim Manifest
 
 v0.8 may claim the items below only when the release issue includes evidence
@@ -446,12 +424,6 @@ reflection. It does not change Bridge protocol `1.3` or the existing
       the release claims.
 - [ ] v0.5 Trustworthy Onboarding evidence is captured if the release notes
       claim README-first Claude Code / Codex bootstrap.
-- [ ] v0.6 evidence is captured if release notes claim Handoff Intelligence,
-      Studio Reliability, or Release Grade:
-      `npm run handoff:eval:test`,
-      `npm run console:reliability:test`,
-      `npm run console:browser:reliability`, and
-      `npm run release:v06:evidence:test`.
 
 ## Required Before External Artifact Release
 
