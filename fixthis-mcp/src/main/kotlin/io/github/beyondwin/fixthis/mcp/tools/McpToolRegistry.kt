@@ -17,32 +17,6 @@ internal object McpToolRegistry {
     }
 }
 
-private const val PACKAGE_NAME_DESCRIPTION =
-    "Android application id. If omitted, .fixthis/project.json or server --package is used."
-private const val VERIFY_UI_CHANGE_DESCRIPTION =
-    "Verify that expected UI text is present on the current screen through the FixThis sidekick bridge."
-private const val NAVIGATE_APP_DESCRIPTION =
-    "Perform one debug-only navigation action against the app and optionally capture the resulting screen."
-private const val LIST_FEEDBACK_DESCRIPTION =
-    "List feedback queue summaries for the active FixThis feedback session. " +
-        "By default the items array contains only SENT feedback that is not resolved or wont_fix; " +
-        "pass includeAll=true to include drafts and finished items."
-private const val READ_FEEDBACK_DESCRIPTION =
-    "Read the feedback queue as annotation JSON and Markdown. " +
-        "By default returns only SENT items that are not yet resolved. " +
-        "Pass includeAll=true to receive everything; passing itemId always returns that item regardless of state."
-private const val CLAIM_FEEDBACK_DESCRIPTION =
-    "Mark a feedback item as in-progress before starting work. " +
-        "Call this AFTER reading the item and BEFORE making code changes. Returns the updated item. " +
-        "The user's browser console reflects the change within 2 seconds. " +
-        "After this call you must eventually call fixthis_resolve_feedback for the same itemId."
-private const val CAPTURE_RUNTIME_EVIDENCE_DESCRIPTION =
-    "Attach bounded local runtime evidence to a feedback item. " +
-        "Stores a summary and optional local artifact path; raw logs and traces are not emitted in compact handoff."
-private const val COLLECT_RUNTIME_EVIDENCE_DESCRIPTION =
-    "Collect bounded local Android runtime evidence for a feedback item through an allowlisted preset. " +
-        "Returns capture metadata and summaries only; raw collector output remains in ignored local artifacts."
-
 internal data class ToolDefinition(
     val name: String,
     val description: String,
@@ -72,24 +46,24 @@ private data class ResourceDefinition(
 private val ToolDefinitions = listOf(
     ToolDefinition(
         name = "fixthis_status",
-        description = "Check whether the FixThis sidekick bridge is reachable for the debug app.",
+        description = STATUS_DESCRIPTION,
         inputSchema = objectSchema(
             "packageName" to stringProperty(PACKAGE_NAME_DESCRIPTION),
         ),
     ),
     ToolDefinition(
         name = "fixthis_get_current_screen",
-        description = "Inspect the current Compose screen through the FixThis sidekick bridge.",
+        description = GET_CURRENT_SCREEN_DESCRIPTION,
         inputSchema = objectSchema(
             "packageName" to stringProperty(PACKAGE_NAME_DESCRIPTION),
             "includeScreenshot" to booleanProperty(
-                "Whether to include the latest screenshot resource URI when available.",
+                "Accepted but currently has no effect; no screenshot is returned.",
             ),
             "includeSemantics" to booleanProperty(
-                "Whether the caller wants semantics data. V1 bridge inspection returns semantics nodes.",
+                "Accepted but currently has no effect; semantics nodes are always returned.",
             ),
             "maxNodes" to integerProperty(
-                "Maximum nodes requested by the caller. V1 bridge may return fewer or ignore this hint.",
+                "Accepted but currently has no effect.",
             ),
         ),
     ),
@@ -99,46 +73,51 @@ private val ToolDefinitions = listOf(
         inputSchema = objectSchema(
             "packageName" to stringProperty(PACKAGE_NAME_DESCRIPTION),
             "expectedText" to stringProperty("Text expected to appear on the current screen."),
-            "role" to stringProperty("Optional semantic role hint, such as Button."),
+            "role" to stringProperty(
+                "Optional label copied into matchingNodes. It does not filter the match or confirm the node's role.",
+            ),
             required = listOf("expectedText"),
         ),
     ),
     ToolDefinition(
         name = "fixthis_open_feedback_console",
-        description = "Open or return the local FixThis feedback console for the current MCP session.",
+        description = OPEN_FEEDBACK_CONSOLE_DESCRIPTION,
         inputSchema = objectSchema(
             "packageName" to stringProperty(PACKAGE_NAME_DESCRIPTION),
             "sessionId" to stringProperty("Exact feedback session id to reopen."),
             "newSession" to booleanProperty(
-                "Create a new session instead of resuming the current or latest persisted session.",
+                "Create a new session instead of resuming the current or latest persisted session. " +
+                    "Ignored when sessionId is set.",
             ),
         ),
     ),
     ToolDefinition(
         name = "fixthis_list_feedback_sessions",
-        description = "List persisted FixThis feedback sessions for this project.",
+        description = LIST_FEEDBACK_SESSIONS_DESCRIPTION,
         inputSchema = objectSchema(
             "packageName" to stringProperty("Optional Android application id filter."),
-            "includeClosed" to booleanProperty("Whether to include closed feedback sessions."),
+            "includeClosed" to booleanProperty("Whether to include closed feedback sessions. Defaults to false."),
         ),
     ),
     ToolDefinition(
         name = "fixthis_capture_screen",
-        description = "Capture the current Android screen into the active FixThis feedback session.",
+        description = CAPTURE_SCREEN_DESCRIPTION,
         inputSchema = objectSchema(
-            "sessionId" to stringProperty("Feedback session id. If omitted, the active session is used."),
+            "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
         ),
     ),
     ToolDefinition(
         name = "fixthis_navigate_app",
         description = NAVIGATE_APP_DESCRIPTION,
         inputSchema = objectSchema(
-            "sessionId" to stringProperty("Feedback session id. If omitted, the active session is used."),
+            "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
             "action" to stringProperty("One of back, tap, or swipe."),
-            "x" to numberProperty("Tap x coordinate. Required for tap."),
-            "y" to numberProperty("Tap y coordinate. Required for tap."),
+            "x" to numberProperty("Tap x coordinate in window pixels. Required for tap."),
+            "y" to numberProperty("Tap y coordinate in window pixels. Required for tap."),
             "direction" to stringProperty("Swipe direction: up, down, left, or right. Required for swipe."),
-            "distance" to numberProperty("Optional swipe distance."),
+            "distance" to numberProperty(
+                "Optional swipe distance in pixels, greater than 0. Defaults to 60% of the shorter window side.",
+            ),
             "captureAfter" to booleanProperty("Whether to capture a screen after navigation. Defaults to true."),
             required = listOf("action"),
         ),
@@ -147,7 +126,7 @@ private val ToolDefinitions = listOf(
         name = "fixthis_list_feedback",
         description = LIST_FEEDBACK_DESCRIPTION,
         inputSchema = objectSchema(
-            "sessionId" to stringProperty("Feedback session id. If omitted, the active session is used."),
+            "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
             "includeAll" to booleanProperty(
                 "When true, return every item in the session instead of only SENT and unfinished items. " +
                     "Defaults to false.",
@@ -158,10 +137,11 @@ private val ToolDefinitions = listOf(
         name = "fixthis_read_feedback",
         description = READ_FEEDBACK_DESCRIPTION,
         inputSchema = objectSchema(
-            "sessionId" to stringProperty("Feedback session id. If omitted, the active session is used."),
+            "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
             "itemId" to stringProperty("Optional feedback item id to focus the returned payload."),
             "detailMode" to enumStringProperty(
-                description = "Markdown detail level. JSON remains complete regardless of this value.",
+                description = "Markdown detail level. Defaults to precise. " +
+                    "JSON remains complete regardless of this value.",
                 values = listOf("compact", "precise", "full"),
             ),
             "includeAll" to booleanProperty("If true, returns DRAFT and resolved items too."),
@@ -173,7 +153,7 @@ private val ToolDefinitions = listOf(
         name = "fixthis_claim_feedback",
         description = CLAIM_FEEDBACK_DESCRIPTION,
         inputSchema = objectSchema(
-            "sessionId" to stringProperty("Feedback session id. If omitted, the active session is used."),
+            "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
             "itemId" to stringProperty("Feedback item id to claim."),
             "agentNote" to stringProperty("Optional short note shown next to the item in the user's console."),
             required = listOf("itemId"),
@@ -183,14 +163,19 @@ private val ToolDefinitions = listOf(
         name = "fixthis_capture_runtime_evidence",
         description = CAPTURE_RUNTIME_EVIDENCE_DESCRIPTION,
         inputSchema = objectSchema(
-            "sessionId" to stringProperty("Feedback session id. If omitted, the active session is used."),
+            "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
             "itemId" to stringProperty("Feedback item id to attach evidence to."),
             "type" to enumStringProperty(
                 description = "Runtime evidence type.",
                 values = listOf("logcat_window", "frame_summary", "memory_summary", "trace_artifact"),
             ),
-            "summary" to stringProperty("Bounded evidence summary. Do not include raw logs or trace payloads."),
-            "artifactPath" to stringProperty("Optional local artifact path under ignored storage."),
+            "summary" to stringProperty(
+                "Bounded evidence summary. Text past 240 characters is cut off. " +
+                    "Do not include raw logs or trace payloads.",
+            ),
+            "artifactPath" to stringProperty(
+                "Optional relative path to a local artifact. Must start with .fixthis/ and must not contain \"..\".",
+            ),
             required = listOf("itemId", "type", "summary"),
         ),
     ),
@@ -198,10 +183,11 @@ private val ToolDefinitions = listOf(
         name = "fixthis_collect_runtime_evidence",
         description = COLLECT_RUNTIME_EVIDENCE_DESCRIPTION,
         inputSchema = objectSchema(
-            "sessionId" to stringProperty("Feedback session id. If omitted, the active session is used."),
+            "sessionId" to stringProperty(SESSION_ID_DESCRIPTION),
             "itemId" to stringProperty("Feedback item id to collect evidence for."),
             "preset" to enumStringProperty(
-                description = "Allowlisted runtime evidence preset.",
+                description = "Allowlisted runtime evidence preset. baseline collects logs, memory, and frame data; " +
+                    "logs, memory, and performance (frame data) collect one each.",
                 values = listOf("baseline", "logs", "memory", "performance"),
             ),
             required = listOf("itemId", "preset"),

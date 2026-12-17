@@ -6,19 +6,19 @@
   "skills": [
     {
       "name": "fixthis-install-agent",
-      "description": "Install and verify FixThis in a debug Jetpack Compose Android app."
+      "description": "Install and verify FixThis in a debug Jetpack Compose Android app. Use when a user asks to install or bootstrap FixThis in an Android app."
     },
     {
       "name": "fixthis-feedback-loop",
-      "description": "Read, claim, implement, verify, and resolve FixThis feedback items."
+      "description": "Read, claim, implement, verify, and resolve FixThis feedback items. Use when a user asks to handle FixThis feedback."
     },
     {
       "name": "fixthis-android-evidence",
-      "description": "Attach scoped Android runtime evidence to a FixThis feedback item."
+      "description": "Attach scoped Android runtime evidence to a FixThis feedback item. Use when a user asks to attach logs, frame evidence, memory evidence, or runtime proof to FixThis feedback."
     },
     {
       "name": "fixthis-release-smoke",
-      "description": "Run FixThis release and trust-loop smoke checks."
+      "description": "Run FixThis release and trust-loop smoke checks. Use only from a FixThis source checkout when a maintainer asks to validate release readiness or public release reality."
     }
   ]
 }

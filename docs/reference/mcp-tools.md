@@ -88,13 +88,17 @@ items that are not yet resolved. Pass `includeAll: true` for everything.
 
 `fixthis_status` — bridge reachability, package, activity, root count,
 source-index, protocol `capabilities` (`targetEvidence`, `detailModes`).
-`installStale` / `installStaleReason` mean host sources are newer than the
-installed APK. Reinstall before trusting file:line.
+`installStale: true` means host sources are newer than the installed APK.
+Reinstall before trusting file:line. `installStaleReason` gives the cause; with
+`installStale: false` it means freshness could not be fully checked.
 
-`fixthis_get_current_screen` — current Compose screen, optional screenshot URI.
+`fixthis_get_current_screen` — live activity and semantics nodes. No screenshot,
+nothing saved. `includeScreenshot`, `includeSemantics`, and `maxNodes` are
+accepted but have no effect.
 
-`fixthis_verify_ui_change` — current-screen text check. `expectedText` required.
-Does not persist a receipt.
+`fixthis_verify_ui_change` — current-screen text check. `expectedText` required;
+case-insensitive substring of any node's text or content description. `role` is
+echoed and does not filter. Does not persist a receipt.
 
 `fixthis_verify_feedback` — item-scoped verification against the persisted
 baseline. Does not change item status. Session must be active; item must be

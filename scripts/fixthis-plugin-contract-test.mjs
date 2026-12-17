@@ -32,6 +32,16 @@ test('plugin manifest names FixThis and lists workflow skills', () => {
   assert.deepEqual(manifest.skills.map((skill) => skill.name).sort(), requiredSkills.toSorted());
 });
 
+test('manifest and skill frontmatter share one description that says when to use the skill', () => {
+  const manifest = JSON.parse(read(join(pluginRoot, 'plugin.json')));
+  for (const skill of manifest.skills) {
+    const body = read(join(pluginRoot, 'skills', skill.name, 'SKILL.md'));
+    const description = body.match(/^description: (.+)$/m)?.[1];
+    assert.equal(description, skill.description, `${skill.name} descriptions differ`);
+    assert.match(description, /\bUse (when|only)\b/, `${skill.name} description has no trigger`);
+  }
+});
+
 test('skills preserve debug-only and no .fixthis commit safety language', () => {
   for (const skill of requiredSkills) {
     const body = read(join(pluginRoot, 'skills', skill, 'SKILL.md'));

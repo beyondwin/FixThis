@@ -1,6 +1,6 @@
 ---
 name: fixthis-release-smoke
-description: Run FixThis release and trust-loop smoke checks.
+description: Run FixThis release and trust-loop smoke checks. Use only from a FixThis source checkout when a maintainer asks to validate release readiness or public release reality.
 ---
 
 # FixThis Release Smoke

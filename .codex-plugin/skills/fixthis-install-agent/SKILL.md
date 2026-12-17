@@ -1,6 +1,6 @@
 ---
 name: fixthis-install-agent
-description: Install and verify FixThis in a debug Jetpack Compose Android app.
+description: Install and verify FixThis in a debug Jetpack Compose Android app. Use when a user asks to install or bootstrap FixThis in an Android app.
 ---
 
 # FixThis Install Agent
