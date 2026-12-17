@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 
-// Both scheduled workflows reported success for failed builds and tests until
-// this date, so their earlier runs are not evidence.
-const honestSchedulesSince = "2026-12-17T00:00:00Z";
+// CI and CodeQL were off until this day.
+const enabledSince = "2026-12-17T00:00:00Z";
+// Both scheduled workflows used to report success for failed builds and tests.
+// They stay disabled until the fix is on main, so runs from this day on count.
+const honestSchedulesSince = "2026-12-18T00:00:00Z";
 
 export const workflowRules = {
-  ".github/workflows/ci.yml": { requiredSuccesses: 7 },
-  ".github/workflows/codeql.yml": { requiredSuccesses: 7 },
+  ".github/workflows/ci.yml": { requiredSuccesses: 7, countFrom: enabledSince },
+  ".github/workflows/codeql.yml": { requiredSuccesses: 7, countFrom: enabledSince },
   ".github/workflows/connected-tests.yml": { requiredSuccesses: 14, countFrom: honestSchedulesSince },
   ".github/workflows/nightly-compat.yml": { requiredSuccesses: 1, countFrom: honestSchedulesSince },
 };

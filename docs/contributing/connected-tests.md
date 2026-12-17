@@ -60,7 +60,7 @@ npm run checks:observation -- --require-ready connected-tests
 ```
 
 Do not add PR branch protection until that passes and the latest flakes are
-triaged. Runs before 2026-12-17 do not count: the workflow then reported
+triaged. Runs before 2026-12-18 do not count: the workflow then reported
 success even when tests failed.
 
 ## Flake triage process

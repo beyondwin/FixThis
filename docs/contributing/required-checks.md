@@ -25,8 +25,8 @@ confirms the exact GitHub status-check names to require.
 | `Console JavaScript` | `.github/workflows/ci.yml` (`console-js`) | live PR check | after 7 consecutive green runs | admin action pending |
 | `Analyze (java-kotlin)` | `.github/workflows/codeql.yml` | live PR check | after 7 consecutive green runs | admin action pending |
 | `Analyze (javascript-typescript)` | `.github/workflows/codeql.yml` | live PR check | after 7 consecutive green runs | admin action pending |
-| Nightly connected tests | `.github/workflows/connected-tests.yml` | 0/14, counted from 2026-12-17 | no - scheduled device workflow still requires separate maintainer discussion before branch protection | informational only |
-| Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | 0/1, counted from 2026-12-17 | no - scheduled compatibility workflow still requires separate maintainer discussion before branch protection | informational only |
+| Nightly connected tests | `.github/workflows/connected-tests.yml` | 0/14, counted from 2026-12-18 | no - scheduled device workflow still requires separate maintainer discussion before branch protection | informational only |
+| Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | 0/1, counted from 2026-12-18 | no - scheduled compatibility workflow still requires separate maintainer discussion before branch protection | informational only |
 
 ## How to Update This Table
 
@@ -57,8 +57,9 @@ this tracker as follows:
   no status checks on `main` when last verified on 2026-12-17.
 - `CI` and `CodeQL` were disabled until 2026-12-17. `CI` had last run on
   2026-09-12. Count the seven runs from the day they were enabled again.
-- Connected and compatibility runs before 2026-12-17 reported success even when
-  the tests or builds failed. The observation script ignores them.
+- Connected and compatibility runs up to 2026-12-17 reported success even when
+  the tests or builds failed. The observation script ignores them, and CI and
+  CodeQL runs from before 2026-12-17.
 - Detekt 1.23.7 still hits a Gradle 10 deprecation in
   `ReportingExtension.file(String)` during `:fixthis-mcp:detekt`. Re-check on
   the next Detekt before Gradle 10.
