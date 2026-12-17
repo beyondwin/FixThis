@@ -12,6 +12,19 @@ import {
   writeReleaseGateReports,
 } from './release-gate.mjs';
 
+function completeGateSteps(overrides = {}) {
+  return releaseGateSteps().map((step) => ({
+    name: step.name,
+    command: step.command,
+    status: 'pass',
+    ...overrides[step.name],
+  }));
+}
+
+const deferredConnectedProof = {
+  'Connected Android proof': { status: 'deferred', reason: 'Android SDK unavailable' },
+};
+
 test('releaseGateSteps include release drift host contracts connected proof and console evidence', () => {
   const commands = releaseGateSteps().map((step) => step.command);
   assert.ok(commands.includes('npm run release:reality'));
@@ -38,28 +51,68 @@ test('normalizeEvidenceStep maps passed failed and deferred statuses', () => {
   assert.equal(normalizeEvidenceStep({ name: 'bad', command: 'false', status: 'failed', exitCode: 1 }).status, 'fail');
 });
 
-test('strict release gate fails deferred evidence', () => {
+test('release gate passes only when every required step passed', () => {
+  const report = buildReleaseGateReport({ strict: true, steps: completeGateSteps() });
+
+  assert.equal(report.status, 'pass');
+  assert.deepEqual(report.missingSteps, []);
+});
+
+test('release gate fails without any evidence', () => {
+  for (const strict of [true, false]) {
+    for (const steps of [[], undefined]) {
+      const report = buildReleaseGateReport({ strict, steps });
+      assert.equal(report.status, 'fail');
+      assert.deepEqual(report.missingSteps, releaseGateSteps().map((step) => step.name));
+    }
+  }
+});
+
+for (const omitted of releaseGateSteps()) {
+  test(`release gate fails when ${omitted.name} is missing`, () => {
+    const report = buildReleaseGateReport({
+      steps: completeGateSteps().filter((step) => step.name !== omitted.name),
+    });
+
+    assert.equal(report.status, 'fail');
+    assert.deepEqual(report.missingSteps, [omitted.name]);
+  });
+}
+
+test('release gate does not accept a required step that ran another command', () => {
   const report = buildReleaseGateReport({
-    strict: true,
-    steps: [
-      normalizeEvidenceStep({ name: 'Release reality', command: 'npm run release:reality', status: 'pass' }),
-      normalizeEvidenceStep({ name: 'Runtime trust', command: 'npm run source-matching:fixtures:runtime -- --strict', status: 'deferred', reason: 'Android SDK unavailable' }),
-    ],
+    steps: completeGateSteps({ 'Docs consistency': { command: 'true' } }),
   });
 
   assert.equal(report.status, 'fail');
+  assert.deepEqual(report.missingSteps, ['Docs consistency']);
+});
+
+test('strict release gate fails deferred evidence', () => {
+  const report = buildReleaseGateReport({
+    strict: true,
+    steps: completeGateSteps(deferredConnectedProof),
+  });
+
+  assert.equal(report.status, 'fail');
+  assert.deepEqual(report.missingSteps, []);
 });
 
 test('non-strict release gate passes with deferred evidence', () => {
   const report = buildReleaseGateReport({
     strict: false,
-    steps: [
-      normalizeEvidenceStep({ name: 'Release reality', command: 'npm run release:reality', status: 'pass' }),
-      normalizeEvidenceStep({ name: 'Runtime trust', command: 'npm run source-matching:fixtures:runtime -- --strict', status: 'deferred', reason: 'Android SDK unavailable' }),
-    ],
+    steps: completeGateSteps(deferredConnectedProof),
   });
 
   assert.equal(report.status, 'pass_with_deferred');
+});
+
+test('markdown report lists missing required steps', () => {
+  const text = renderReleaseGateMarkdown(buildReleaseGateReport({
+    steps: completeGateSteps().filter((step) => step.name !== 'Docs consistency'),
+  }));
+
+  assert.match(text, /## Missing Required Steps\n\n- Docs consistency\n/);
 });
 
 test('markdown report renders deferred reasons', () => {
@@ -101,15 +154,19 @@ test('writeReleaseGateReports writes json and markdown artifacts', () => {
 test('runReleaseGate supports injected runner for tests', () => {
   const report = runReleaseGate({
     strict: false,
-    runEvidenceProfile: () => ({
-      steps: [
-        { name: 'Release reality', command: 'npm run release:reality', status: 'passed', durationMs: 1 },
-        { name: 'Runtime trust', command: 'npm run source-matching:fixtures:runtime -- --strict', status: 'deferred', durationMs: 0, reason: 'Android SDK unavailable' },
-      ],
-    }),
+    runEvidenceProfile: () => ({ steps: completeGateSteps(deferredConnectedProof) }),
   });
 
   assert.equal(report.status, 'pass_with_deferred');
+});
+
+test('runReleaseGate fails when the runner stops before every step ran', () => {
+  const report = runReleaseGate({
+    strict: false,
+    runEvidenceProfile: () => ({ steps: completeGateSteps().slice(0, 3) }),
+  });
+
+  assert.equal(report.status, 'fail');
 });
 
 test('release gate report maps evidence steps to unlocked claims', () => {
