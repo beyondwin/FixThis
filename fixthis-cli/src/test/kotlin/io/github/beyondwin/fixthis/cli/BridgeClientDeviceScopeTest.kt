@@ -7,6 +7,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -152,12 +154,37 @@ class BridgeClientDeviceScopeTest {
         assertFalse(requests.single { "captureScreenSnapshot" !in it }.contains("currentFocusOutput"))
     }
 
+    @Test
+    fun runtimeEvidenceContextHasNoFingerprintWhenASystemDialogCannotBeRuledOut() {
+        val noSystemUi = CAPTURED_SCREEN.replace("\"THREE_BUTTON_NAV\"", "null")
+
+        assertNotNull(screenFingerprint(noSystemUi))
+        assertNull(screenFingerprint(noSystemUi, focus = null))
+        assertEquals("from-app", screenFingerprint("$noSystemUi, \"fingerprint\": \"from-app\"", focus = null))
+        assertEquals("1eff9a3f1e5eaac5", screenFingerprint(CAPTURED_SCREEN, focus = null))
+    }
+
+    @Test
+    fun aSlowFocusLookupDoesNotHoldBackTheScreenCapture() {
+        val sockets = Collections.synchronizedList(mutableListOf<DeviceScopeBridgeSocket>())
+
+        val fingerprint = screenFingerprint(CAPTURED_SCREEN, sockets = sockets, focusDelayMillis = 5_000)
+
+        assertEquals("1eff9a3f1e5eaac5", fingerprint)
+        assertTrue(sockets.any { "captureScreenSnapshot" in it.output.toString(Charsets.UTF_8) })
+    }
+
     private fun screenFingerprint(
         result: String,
-        focus: String? = null,
+        focus: String? = "",
+        focusDelayMillis: Long = 0,
         sockets: MutableList<DeviceScopeBridgeSocket> = mutableListOf(),
     ): String? = BridgeClient(
-        adb = DeviceScopeAdbFacade(devices = listOf(AdbDevice("emulator-5554", "device")), focus = focus),
+        adb = DeviceScopeAdbFacade(
+            devices = listOf(AdbDevice("emulator-5554", "device")),
+            focus = focus,
+            focusDelayMillis = focusDelayMillis,
+        ),
         projectRoot = temporaryFolder.newFolder(),
         portAllocator = { 34567 },
         socketConnector = { DeviceScopeBridgeSocket(result = result).also { sockets += it } },
@@ -207,6 +234,7 @@ class BridgeClientDeviceScopeTest {
         private val devices: List<AdbDevice>,
         private val selectedSerial: String? = null,
         private val focus: String? = null,
+        private val focusDelayMillis: Long = 0,
         val runAsSerials: MutableList<String?> = Collections.synchronizedList(mutableListOf()),
         val forwardSerials: MutableList<String?> = Collections.synchronizedList(mutableListOf()),
         val removeForwardSerials: MutableList<String?> = Collections.synchronizedList(mutableListOf()),
@@ -218,6 +246,7 @@ class BridgeClientDeviceScopeTest {
             devices = devices,
             selectedSerial = serial,
             focus = focus,
+            focusDelayMillis = focusDelayMillis,
             runAsSerials = runAsSerials,
             forwardSerials = forwardSerials,
             removeForwardSerials = removeForwardSerials,
@@ -254,7 +283,10 @@ class BridgeClientDeviceScopeTest {
             """.trimIndent()
         }
 
-        override fun currentFocusOutput(): String? = focus
+        override fun currentFocusOutput(): String? {
+            Thread.sleep(focusDelayMillis)
+            return focus
+        }
 
         override fun forward(localPort: Int, socketAddress: String) {
             forwardSerials += selectedSerial

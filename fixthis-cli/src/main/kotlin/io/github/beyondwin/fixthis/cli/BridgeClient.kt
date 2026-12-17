@@ -253,6 +253,8 @@ private class TcpBridgeSocket(port: Int, timeoutMillis: Int) : BridgeSocket {
 
 private fun allocateLocalPort(): Int = ServerSocket(0).use { socket -> socket.localPort }
 
-internal fun BridgeRequestScope.screenSnapshotParams(): JsonObject = buildJsonObject {
-    adb.currentFocusOutput()?.let { focus -> put("currentFocusOutput", focus) }
+internal fun BridgeRequestScope.screenSnapshotParams(
+    currentFocusOutput: String? = adb.currentFocusOutput(),
+): JsonObject = buildJsonObject {
+    currentFocusOutput?.takeIf { it.isNotEmpty() }?.let { focus -> put("currentFocusOutput", focus) }
 }
