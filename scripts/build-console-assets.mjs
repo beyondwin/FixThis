@@ -236,8 +236,8 @@ async function buildOnce({ reproducible } = {}) {
 
   // Runtime diagnostics plus receipt reflection add bounded local evidence UI,
   // with narrow headroom for the canonical generated bundle.
-  const RAW_BUDGET_BYTES = 247_000;
-  const GZIP_BUDGET_BYTES = 62_500;
+  const RAW_BUDGET_BYTES = 195_000;
+  const GZIP_BUDGET_BYTES = 59_500;
   if (jsBytes.byteLength > RAW_BUDGET_BYTES) {
     throw new Error(`Bundle (raw) is ${jsBytes.byteLength} bytes, exceeds raw budget of ${RAW_BUDGET_BYTES} bytes.`);
   }

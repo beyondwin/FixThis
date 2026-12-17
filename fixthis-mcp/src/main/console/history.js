@@ -1,4 +1,4 @@
-// @requires state.js, draftWorkspace.js, annotations.js, historyPendingDedupe.js, domain/consoleEvents.js, boundaryTriggers.js, draftUseCases.js, editorState.js, boundaryDialogVariants.js, historySessionRow.js
+// @requires state.js, draftWorkspace.js, annotations.js, historyPendingDedupe.js, boundaryTriggers.js, draftUseCases.js, editorState.js, boundaryDialogVariants.js, historySessionRow.js
             function sessionOrdinalLookup(sessions) {
               const ordinalBySessionId = new Map();
               stableHistorySessions(sessions)

@@ -52,7 +52,6 @@ class ArchitectureHotspotBudgetTest {
         "fixthis-mcp/src/main/console/presentation/annotationDetailView.js" to 534,
         "fixthis-mcp/src/main/console/main.js" to 460,
         "fixthis-mcp/src/main/console/state.js" to 470,
-        "fixthis-mcp/src/main/console/domain/consoleReducer.js" to 410,
     )
     private val testBudgets = mapOf(
         "fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/session/CompactHandoffRendererTest.kt" to 2_618,

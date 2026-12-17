@@ -33,8 +33,8 @@ after(() => {
 
 // Runtime diagnostics plus receipt reflection add bounded local evidence UI,
 // with narrow feature headroom.
-const RAW_BUDGET = 247_000;
-const GZIP_BUDGET = 62_500;
+const RAW_BUDGET = 195_000;
+const GZIP_BUDGET = 59_500;
 
 test('build script runs without arguments and produces app.js', () => {
   execFileSync('node', [script], { cwd: root, stdio: 'pipe' });
@@ -120,8 +120,8 @@ test('build graph can include nested console modules', async () => {
 
 test('parseRequires accepts nested module paths', async () => {
   const { parseRequires } = await import('../scripts/build-console-assets.mjs');
-  const deps = parseRequires('// @requires domain/consoleReducer.js, adapters/browserPorts.js\n');
-  assert.deepEqual(deps, ['domain/consoleReducer.js', 'adapters/browserPorts.js']);
+  const deps = parseRequires('// @requires domain/consoleBoundary.js, presentation/pinRail.js\n');
+  assert.deepEqual(deps, ['domain/consoleBoundary.js', 'presentation/pinRail.js']);
 });
 
 test('every console module except entry point carries a // @requires header', async () => {

@@ -26,31 +26,25 @@ function extractFunctionBody(sourceText, signature) {
   assert.fail(`${signature} body did not close`);
 }
 
-test('console:test:all includes the canonical group', () => {
+test('console:test:all includes the studio group', () => {
   const pkg = JSON.parse(source('package.json'));
   const prefix = 'node scripts/run-console-tests.mjs ';
   assert.ok(pkg.scripts['console:test:all'].startsWith(prefix));
   const files = selectConsoleTests(pkg.scripts['console:test:all'].slice(prefix.length).split(/\s+/));
   const groups = JSON.parse(source('scripts/console-tests.json'));
-  for (const file of groups.canonical) assert.ok(files.includes(file), file);
+  for (const file of groups.studio) assert.ok(files.includes(file), file);
 });
 
-test('canonical group includes runtime contract test', () => {
+test('studio group includes runtime contract test', () => {
   const groups = JSON.parse(source('scripts/console-tests.json'));
-  assert.ok(groups.canonical.includes('scripts/consoleCanonicalRuntimeContract-test.mjs'));
+  assert.ok(groups.studio.includes('scripts/consoleRuntimeContract-test.mjs'));
 });
 
 test('the page state has one owner and no second store', () => {
   for (const file of readdirSync(resolve(root, 'fixthis-mcp/src/main/console'), { recursive: true })) {
-    if (!file.endsWith('.js') || /^(domain|application|adapters)\//.test(file)) continue;
+    if (!file.endsWith('.js')) continue;
     assert.doesNotMatch(source('fixthis-mcp/src/main/console/' + file), /createConsoleStore|store\.dispatch|renderCanonical/, file);
   }
-});
-
-test('console store checks invariants before rendering', () => {
-  const store = source('fixthis-mcp/src/main/console/application/consoleStore.js');
-  assert.match(store, /assertConsoleInvariants\(current\)/);
-  assert.match(store, /assertConsoleInvariants\(result\.state\)/);
 });
 
 test('runtime modules do not mutate legacy draft globals', () => {
@@ -69,8 +63,6 @@ test('runtime modules do not mutate legacy draft globals', () => {
     assert.doesNotMatch(text, /\bdraftFeedbackItems\b/, file);
     assert.doesNotMatch(text, /\bfocusedPendingItemIndex\b/, file);
     assert.doesNotMatch(text, /\bcurrentSelection\b/, file);
-    assert.doesNotMatch(text, /resetCanonicalAnnotationComposerState\(/, file);
-    assert.doesNotMatch(text, /invalidateCanonicalPreviewContext\(/, file);
   }
 });
 
@@ -94,7 +86,7 @@ test('state module no longer declares legacy draft runtime state', () => {
   assert.doesNotMatch(state, /function\s+setDraftWorkspace\(/);
 });
 
-test('runtime draft helpers use readable canonical names', () => {
+test('runtime draft helpers use readable names', () => {
   const files = [
     'fixthis-mcp/src/main/console/draftRuntimeState.js',
     'fixthis-mcp/src/main/console/state.js',
@@ -103,7 +95,6 @@ test('runtime draft helpers use readable canonical names', () => {
     'fixthis-mcp/src/main/console/preview.js',
     'fixthis-mcp/src/main/console/history.js',
     'fixthis-mcp/src/main/console/rendering.js',
-    'fixthis-mcp/src/main/console/presentation/canonicalRenderingView.js',
     'fixthis-mcp/src/main/console/presentation/previewRegionView.js',
     'fixthis-mcp/src/main/console/presentation/selectionOverlayView.js',
     'fixthis-mcp/src/main/console/presentation/annotationListView.js',
@@ -134,25 +125,23 @@ test('runtime draft helpers use readable canonical names', () => {
   assert.match(draftRuntime, /let draftWorkspace = createEmptyDraftWorkspace\(\);/);
 });
 
-test('legacy session navigation does not also dispatch canonical session effects', () => {
+test('legacy session navigation opens a session once', () => {
   const history = source('fixthis-mcp/src/main/console/history.js');
   const openBody = extractFunctionBody(history, 'async function openSession(sessionId)');
-  assert.doesNotMatch(openBody, /store\.dispatch\(ConsoleEvents\.sessionRowClicked/);
   assert.match(openBody, /resolvePendingBeforeBoundary\('open-session',\s*sessionId\)/);
   assert.match(openBody, /await openStudioSession\(\{ sessionId \}\)/);
   assert.equal(history.match(/requestJson\('\/api\/session\/open'/g).length, 1);
   assert.match(extractFunctionBody(history, 'async function openStudioSession(request)'), /requestJson\('\/api\/session\/open'/);
 });
 
-test('legacy annotate flow does not dispatch duplicate canonical preview capture', () => {
+test('legacy annotate flow starts one draft capture', () => {
   const history = source('fixthis-mcp/src/main/console/history.js');
   const enterBody = extractFunctionBody(history, 'async function enterAnnotateMode()');
-  assert.doesNotMatch(enterBody, /requestCanonicalPreviewCapture\(\)/);
   assert.match(enterBody, /await startDraftAnnotationFlow\(\)/);
 });
 
 test('annotate-mode canvas click without an active draft retries draft freeze instead of navigating', () => {
-  const rendering = source('fixthis-mcp/src/main/console/presentation/canonicalRenderingView.js');
+  const rendering = source('fixthis-mcp/src/main/console/rendering.js');
   assert.match(
     rendering,
     /if \(toolMode\.isAnnotateMode\(\) && !draftFlow\(\)\) \{[\s\S]*?event\.preventDefault\(\);[\s\S]*?startDraftAnnotationFlow\(\)\.catch\(showError\);[\s\S]*?return;[\s\S]*?\}/,
@@ -161,13 +150,6 @@ test('annotate-mode canvas click without an active draft retries draft freeze in
     rendering.indexOf('if (toolMode.isAnnotateMode() && !draftFlow())') < rendering.indexOf("navigate('tap'"),
     'annotate-mode recovery must run before the navigation fallback',
   );
-});
-
-test('browser console ports do not reference dead draft endpoints or obsolete recovery namespaces', () => {
-  const ports = source('fixthis-mcp/src/main/console/adapters/browserPorts.js');
-  assert.doesNotMatch(ports, /\/api\/feedback\/items/);
-  assert.doesNotMatch(ports, /fixthis\.recovery\./);
-  assert.doesNotMatch(ports, /fixthis\.draftWorkspace\./);
 });
 
 test('pending annotation detail edits route through draft workspace update use case', () => {

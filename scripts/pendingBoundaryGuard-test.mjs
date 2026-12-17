@@ -280,7 +280,7 @@ test('inspector footer cancel action routes by derived editor state', () => {
   assert.match(actionBody, /else cancelAddItemsFlow\(\);/);
 });
 
-test('all annotations navigation clears canonical draft focus', () => {
+test('all annotations navigation clears draft focus', () => {
   const actionBody = body(inspectorFooterActionsSource, 'function navigateEditorToList()');
   assert.match(actionBody, /clearPendingDraftFocus\(\);/);
 });

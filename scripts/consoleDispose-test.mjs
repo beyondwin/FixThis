@@ -63,7 +63,6 @@ function loadInitHistory() {
     var renderCurrentSessionList = () => {};
     var renderInspectorRegion = () => {};
     var renderPreviewOnly = () => {};
-    var requestCanonicalPreviewCapture = () => {};
     var startDraftAnnotationFlow = async () => {};
     var newSession = async () => {};
     var requestJson = async () => ({});

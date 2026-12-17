@@ -153,20 +153,6 @@ test('applyLivePreview surfaces preview-unavailable readiness without replacing 
   );
 });
 
-test('console reducer drops stale save and capture completions by generation and session', () => {
-  const reducerSource = readFileSync(
-    resolve(root, 'fixthis-mcp/src/main/console/domain/consoleReducer.js'),
-    'utf8',
-  );
-  const capture = extractFunction(reducerSource, 'function reducePreviewCaptureSucceeded');
-  const save = extractFunction(reducerSource, 'function reduceDraftSaveSucceeded');
-
-  assert.match(capture, /event\.generation !== state\.effectsGeneration/);
-  assert.match(capture, /event\.sessionId !== state\.activeSessionId/);
-  assert.match(save, /event\.generation !== state\.effectsGeneration/);
-  assert.match(save, /event\.workspaceId !== state\.workspace\.context\.workspaceId/);
-});
-
 test('session polling cannot keep a deleted displayed session alive', () => {
   const pollingSource = readFileSync(
     resolve(root, 'fixthis-mcp/src/main/console/pollingBrowserAdapter.js'),

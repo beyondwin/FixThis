@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const reducer = readFileSync(resolve(root, 'fixthis-mcp/src/main/console/domain/consoleReducer.js'), 'utf8');
 const draftUseCases = readFileSync(resolve(root, 'fixthis-mcp/src/main/console/draftUseCases.js'), 'utf8');
 const polling = readFileSync(resolve(root, 'fixthis-mcp/src/main/console/pollingBrowserAdapter.js'), 'utf8');
 const annotations = readFileSync(resolve(root, 'fixthis-mcp/src/main/console/annotations.js'), 'utf8');
@@ -39,20 +38,6 @@ function body(source, signature) {
   }
   assert.fail(`${signature} body did not close`);
 }
-
-test('preview capture success is fenced by generation and active session', () => {
-  const capture = body(reducer, 'function reducePreviewCaptureSucceeded(state, event)');
-  assert.match(capture, /event\.generation !== state\.effectsGeneration/);
-  assert.match(capture, /event\.sessionId !== state\.activeSessionId/);
-  assert.match(capture, /isDraftWorkspace\(state\.workspace\)/);
-});
-
-test('draft save success is fenced by generation and original workspace id', () => {
-  const save = body(reducer, 'function reduceDraftSaveSucceeded(state, event)');
-  assert.match(save, /event\.generation !== state\.effectsGeneration/);
-  assert.match(save, /!isDraftWorkspace\(state\.workspace\)/);
-  assert.match(save, /event\.workspaceId !== state\.workspace\.context\.workspaceId/);
-});
 
 test('Save to MCP completion clears browser recovery for the saved workspace', () => {
   const persist = body(draftUseCases, 'async function persistDraftWorkspace(workspace, ports, options = {})');

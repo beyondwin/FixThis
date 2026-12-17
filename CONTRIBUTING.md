@@ -75,7 +75,7 @@ scripts/fixthis-console-dev.sh io.github.beyondwin.fixthis.sample
 node scripts/build-console-assets.mjs --watch
 ```
 
-Produces `app.js` (must be ≤ 247,000 B raw / 62,500 B gzip), `app.js.map`,
+Produces `app.js` (must be ≤ 195,000 B raw / 59,500 B gzip), `app.js.map`,
 and `console-build-meta.json`. The console polls that sidecar and reloads
 when the bundle hash changes. Reload is gated on `--console-assets-dir`.
 

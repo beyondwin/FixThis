@@ -1,6 +1,6 @@
 {
   "availability": ["scripts/deviceForgetAndCommentClear-test.mjs", "scripts/console-availability-test.mjs", "scripts/deviceSelectFeedback-test.mjs"],
-  "canonical": [
+  "studio": [
     "scripts/htmlScaffold-test.mjs",
     "scripts/inspectorFooter-test.mjs",
     "scripts/footerSubscriberFlow-test.mjs",
@@ -12,13 +12,8 @@
     "scripts/boundaryTriggers-test.mjs",
     "scripts/boundaryPolicy-test.mjs",
     "scripts/triggerCallsite-test.mjs",
-    "scripts/consoleCanonicalState-test.mjs",
-    "scripts/consoleEffects-test.mjs",
-    "scripts/consoleSelectors-test.mjs",
-    "scripts/consoleCanonicalWorkflow-test.mjs",
-    "scripts/consoleCanonicalRuntimeContract-test.mjs",
+    "scripts/consoleRuntimeContract-test.mjs",
     "scripts/consoleBoundary-test.mjs",
-    "scripts/consoleEventsFactory-test.mjs",
     "scripts/silentReturnFeedback-test.mjs",
     "scripts/backgroundErrorVisibility-test.mjs",
     "scripts/startDraftContextMismatchToast-test.mjs",

@@ -7,19 +7,11 @@ import {
 } from './console-test-loader.mjs';
 
 test('consoleModuleSourceOrder expands dependencies before requested modules', () => {
-  const order = consoleModuleSourceOrder(['domain/consoleReducer.js']);
-  const reducerIndex = order.indexOf('domain/consoleReducer.js');
-  assert.ok(reducerIndex >= 0, 'requested reducer module is present');
-  assert.ok(
-    order.indexOf('domain/workspaceState.js') >= 0 &&
-      order.indexOf('domain/workspaceState.js') < reducerIndex,
-    'workspaceState dependency precedes reducer',
-  );
-  assert.ok(
-    order.indexOf('domain/consoleAppState.js') >= 0 &&
-      order.indexOf('domain/consoleAppState.js') < reducerIndex,
-    'consoleAppState dependency precedes reducer',
-  );
+  const order = consoleModuleSourceOrder(['draftStorageAdapter.js']);
+  const requested = order.indexOf('draftStorageAdapter.js');
+  const dependency = order.indexOf('domain/consoleBoundary.js');
+  assert.ok(requested >= 0, 'requested module is present');
+  assert.ok(dependency >= 0 && dependency < requested, 'its dependency comes first');
 });
 
 test('loadConsoleSymbols returns requested symbols from evaluated modules', () => {

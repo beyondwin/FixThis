@@ -7,10 +7,6 @@
               return requestJson('/api/preview');
             }
 
-            function requestCanonicalPreviewCapture() {
-              // Canonical preview effects are disabled while legacy draft freeze owns runtime capture.
-            }
-
             function clearPreview() {
               previewUseCases.contextChanged();
               setConsolePreview(null);
