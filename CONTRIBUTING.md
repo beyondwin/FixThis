@@ -27,7 +27,8 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 ## Required PR checks
 
-Canonical contract for PRs targeting `main`. Live context names:
+Canonical contract for PRs targeting `main`. GitHub does not enforce these
+yet. Live context names and enforcement status:
 [`docs/contributing/required-checks.md`](docs/contributing/required-checks.md).
 
 | Check | Workflow | Status |
@@ -36,8 +37,8 @@ Canonical contract for PRs targeting `main`. Live context names:
 | `Console JavaScript` | `.github/workflows/ci.yml` (`console-js`) | Required |
 | `Analyze (java-kotlin)` | `.github/workflows/codeql.yml` | Required |
 | `Analyze (javascript-typescript)` | `.github/workflows/codeql.yml` | Required |
-| Nightly connected tests | `.github/workflows/connected-tests.yml` | Informational until 14 consecutive green |
-| Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | Informational until 1 week stable |
+| Nightly connected tests | `.github/workflows/connected-tests.yml` | Not a PR check. Needs 14 consecutive green runs |
+| Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | Not a PR check |
 
 ## Console Inner Loop
 

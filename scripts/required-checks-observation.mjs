@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 
+// Both scheduled workflows reported success for failed builds and tests until
+// this date, so their earlier runs are not evidence.
+const honestSchedulesSince = "2026-12-17T00:00:00Z";
+
 export const workflowRules = {
   ".github/workflows/ci.yml": { requiredSuccesses: 7 },
   ".github/workflows/codeql.yml": { requiredSuccesses: 7 },
-  ".github/workflows/connected-tests.yml": { requiredSuccesses: 14 },
-  ".github/workflows/nightly-compat.yml": { requiredSuccesses: 1 },
+  ".github/workflows/connected-tests.yml": { requiredSuccesses: 14, countFrom: honestSchedulesSince },
+  ".github/workflows/nightly-compat.yml": { requiredSuccesses: 1, countFrom: honestSchedulesSince },
 };
 
 export const workflowAliases = {
@@ -28,10 +32,12 @@ export function consecutiveSuccesses(runs) {
 }
 
 export function summarizeWorkflow(workflow, runs, rule = workflowRules[workflow]) {
-  const completedSuccesses = runs.filter(
+  const countFrom = rule?.countFrom ? Date.parse(rule.countFrom) : 0;
+  const countedRuns = runs.filter((run) => Date.parse(run.createdAt) >= countFrom);
+  const completedSuccesses = countedRuns.filter(
     (run) => run.status === "completed" && run.conclusion === "success",
   );
-  const streak = consecutiveSuccesses(runs);
+  const streak = consecutiveSuccesses(countedRuns);
   const requiredSuccesses = rule?.requiredSuccesses ?? 7;
   return {
     workflow,
