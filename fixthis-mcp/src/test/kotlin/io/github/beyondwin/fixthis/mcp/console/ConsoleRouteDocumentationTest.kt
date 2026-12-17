@@ -59,7 +59,7 @@ class ConsoleRouteDocumentationTest {
     }
 
     private fun ConsoleHttpTestClient.status(path: String, method: String): Int {
-        val body = "{}".takeIf { method != "GET" }
+        val body = "{}".takeIf { method != "GET" && method != "HEAD" }
         val connection = connection(path.replace(Regex("\\{[^}]+}"), "unknown"), method, body)
         return try {
             connection.responseCode
@@ -78,7 +78,7 @@ class ConsoleRouteDocumentationTest {
     private companion object {
         const val METHOD_NOT_ALLOWED = 405
         const val PLACEHOLDER = "{}"
-        val METHODS = listOf("GET", "POST", "PUT", "DELETE")
+        val METHODS = listOf("GET", "HEAD", "POST", "PUT", "DELETE")
         val PATH_LITERAL = Regex("\"(\\^?/[^\"]*)\"")
 
         // OpenSourceRoutes also names Android Studio launchers and file suffixes.

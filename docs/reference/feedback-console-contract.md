@@ -576,7 +576,7 @@ is not the local console.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/` | Studio page |
+| GET, HEAD | `/` | Studio page |
 | GET | `/favicon.ico` | Empty icon response |
 | GET | `/api/server-version` | Server and bridge protocol versions |
 | GET | `/api/connection` | Device and app state with recovery advice |
