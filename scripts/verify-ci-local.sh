@@ -155,6 +155,7 @@ else
     run_step "bash scripts/check-surface-zindex.sh"
     run_step "node --check fixthis-mcp/src/main/resources/console/app.js"
     run_step "npm run console:test:all"
+    run_step "npm run scripts:test"
     run_step "node --test scripts/fixthis-smoke-test.mjs"
     run_step "npm run release:package:test"
     run_step "npm run perf:test"

@@ -195,6 +195,10 @@ notification, reliability, and tooling tests. `console:test:all` runs every
 registered group, deduplicates shared files, and fails if a registered file
 is missing. Focused commands such as `console:fsm:test` use the same runner.
 
+`npm run scripts:test` runs the remaining script contracts. CI fails when a
+`*-test.mjs` or `*.test.mjs` file is neither reachable from `ci.yml` nor
+listed with a reason in `scripts/ci-test-coverage-test.mjs`.
+
 Before pushing routine work:
 
 ```bash

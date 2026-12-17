@@ -74,6 +74,7 @@ test("--fast lists the quick CI mirror without Gradle", () => {
     "bash scripts/check-surface-zindex.sh",
     "node --check fixthis-mcp/src/main/resources/console/app.js",
     "npm run console:test:all",
+    "npm run scripts:test",
     "node --test scripts/fixthis-smoke-test.mjs",
     "npm run release:package:test",
     "npm run perf:test",

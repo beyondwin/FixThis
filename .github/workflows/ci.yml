@@ -86,6 +86,9 @@ jobs:
       - name: Run console JavaScript tests
         run: npm run console:test:all
 
+      - name: Run repository script tests
+        run: npm run scripts:test
+
       - name: Run smoke script tests
         run: node --test scripts/fixthis-smoke-test.mjs
 

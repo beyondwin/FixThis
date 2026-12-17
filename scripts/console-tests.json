@@ -65,6 +65,8 @@
     "scripts/sessionTrashIcon-test.mjs",
     "scripts/sessionDeleteConfirmation-test.mjs",
     "scripts/consoleEvents-test.mjs",
+    "scripts/consoleDispose-test.mjs",
+    "scripts/sseDiagnostics-test.mjs",
     "scripts/pendingBoundaryGuard-test.mjs",
     "scripts/sessionScopedRequests-test.mjs",
     "scripts/savedOverlayScope-test.mjs",
@@ -95,6 +97,7 @@
     "scripts/clipboardFallback-test.mjs"
   ],
   "innerloop": [
+    "scripts/build-console-assets-test.mjs",
     "scripts/build-console-assets-watch-test.mjs",
     "scripts/devReload-test.mjs",
     "scripts/serverBuildChip-test.mjs"
