@@ -14,8 +14,9 @@ class McpToolDocumentationTest {
             .map { it.jsonObject.getValue("name").jsonPrimitive.content }
             .toSet()
         val reference = File("../docs/reference/mcp-tools.md").readText()
-        val documented = Regex("`(fixthis_[a-z_]+)`").findAll(reference).map { it.groupValues[1] }.toSet()
+        fun names(pattern: String) = Regex(pattern, RegexOption.MULTILINE).findAll(reference).map { it.groupValues[1] }.toSet()
 
-        assertEquals(registered, documented)
+        assertEquals(registered, names("^`(fixthis_[a-z_]+)` — "), "Each tool needs its own entry")
+        assertEquals(emptySet(), names("`(fixthis_[a-z_]+)`") - registered, "The page names a tool that does not exist")
     }
 }
