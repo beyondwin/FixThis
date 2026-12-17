@@ -115,6 +115,31 @@ test('editing an earlier pin changes only that pin', async (t) => {
   assert.deepEqual(await storedComments(page), ['first again', 'second']);
 });
 
+test('a late save conflict keeps every comment when focus moved meanwhile', async (t) => {
+  const { fixture, page } = await draftPage(t, ['first', 'second']);
+  const pin = (number) => page.locator(`[data-pin-numbers="${number}"]`);
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route('**/api/items/batch', async (route) => {
+    await held;
+    await route.fulfill({ status: 412, json: { error: 'STALE_PREVIEW', serverDraft: fixture.currentSession() } });
+  });
+
+  await pin(1).click();
+  const requested = page.waitForRequest('**/api/items/batch');
+  await page.click('#sendAgentButton');
+  await requested;
+  const image = await page.locator('#snapshotImage').boundingBox();
+  await page.mouse.click(image.x + image.width - 20, image.y + image.height - 20);
+  await page.waitForSelector('#annotationCommentInput', { state: 'detached' });
+  release();
+  await page.click('[data-boundary-action=cancel]');
+  await pin(2).click();
+
+  assert.equal(await page.locator('#annotationCommentInput').inputValue(), 'second');
+  assert.deepEqual(await storedComments(page), ['first', 'second']);
+});
+
 test('Copy Prompt copies written notes and keeps an empty pin locked on its frame', async (t) => {
   const { fixture, page } = await draftPage(t, ['copy me', '']);
 

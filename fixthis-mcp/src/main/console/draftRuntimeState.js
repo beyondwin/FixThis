@@ -53,6 +53,13 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
     draftCommandQueue = nextQueue || null;
   }
 
+  // The user may move to another annotation while a save is in flight.
+  function withCurrentDraftFocus(workspace) {
+    if (workspace?.workspaceId !== draftWorkspace.workspaceId) return workspace;
+    const { focusedItemId, currentSelection } = draftWorkspace;
+    return { ...workspace, focusedItemId, currentSelection };
+  }
+
   function replaceDraftWorkspace(nextWorkspace) {
     draftWorkspace = nextWorkspace || createEmptyDraftWorkspace();
     if (typeof persistCurrentDraftWorkspaceIfNeeded === 'function') {
@@ -70,6 +77,7 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
     setDraftSelection,
     currentDraftCommandQueue,
     replaceDraftCommandQueue,
+    withCurrentDraftFocus,
     replaceDraftWorkspace,
   };
 }

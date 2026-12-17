@@ -408,8 +408,8 @@
               const item = draftItemList()[draftFocusIndex()];
               if (!item) return;
               const commentInput = pendingItems.querySelector('#annotationCommentInput');
-              const nextComment = commentInput ? commentInput.value : comment.value;
-              updatePendingDraftItem(item.draftItemId, { comment: nextComment }, { recordHistory: false });
+              if (commentInput?.dataset.editorId !== item.draftItemId) return;
+              updatePendingDraftItem(item.draftItemId, { comment: commentInput.value }, { recordHistory: false });
             }
 
             function createAnnotationFromSelection(selection) {
@@ -575,6 +575,7 @@
                 if (!saved.conflict && !saved.adoptedServer && onlyWrittenComments) {
                   saved.workspace = { ...workspace, context: { ...workspace.context, draftBase: saved.draftBase } };
                 }
+                saved.workspace = withCurrentDraftFocus(saved.workspace);
                 return saved;
               });
               if (!result.applied || source.context.sessionId !== state.session?.sessionId) return null;

@@ -140,6 +140,10 @@
               syncDraftRuntimeCompatibility();
             }
 
+            function withCurrentDraftFocus(workspace) {
+              return draftRuntime.withCurrentDraftFocus(workspace);
+            }
+
             function replaceDraftWorkspace(nextWorkspace) {
               draftRuntime.replaceDraftWorkspace(nextWorkspace);
               syncDraftRuntimeCompatibility();

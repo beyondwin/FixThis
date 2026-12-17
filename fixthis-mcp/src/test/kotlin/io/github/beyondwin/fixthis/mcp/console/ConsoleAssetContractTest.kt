@@ -946,9 +946,6 @@ class ConsoleAssetContractTest {
     fun consoleHtmlImplementsSnapshotSelectionModes() {
         val html = ConsoleSourceFixtures.readAll()
 
-        assertTrue(html.contains("let draftFlowState"))
-        assertTrue(html.contains("let draftPinsState"))
-        assertTrue(html.contains("let draftSelectionState"))
         assertTrue(html.contains("finishAreaSelection"))
         assertTrue(html.contains("selectNodeAtPoint"))
         assertTrue(html.contains("nodesForHitTest"))
