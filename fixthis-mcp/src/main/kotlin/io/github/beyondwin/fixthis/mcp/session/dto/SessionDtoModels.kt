@@ -33,6 +33,10 @@ data class SessionDto(
     val nextItemSequenceNumber: Int = 1,
 )
 
+/**
+ * The next item number, never lower than a number already used. Sessions saved before v0.1.0 have
+ * no counter. Keep this while such files must open.
+ */
 internal fun SessionDto.migratedNextItemSequenceNumber(): Int {
     val nextFromItems = items.mapNotNull { it.sequenceNumber }.maxOrNull()?.plus(1) ?: 1
     return maxOf(nextItemSequenceNumber, nextFromItems)
