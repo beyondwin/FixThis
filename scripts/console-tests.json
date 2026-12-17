@@ -13,6 +13,7 @@
     "scripts/boundaryPolicy-test.mjs",
     "scripts/triggerCallsite-test.mjs",
     "scripts/consoleRuntimeContract-test.mjs",
+    "scripts/consoleModuleScope-test.mjs",
     "scripts/consoleBoundary-test.mjs",
     "scripts/silentReturnFeedback-test.mjs",
     "scripts/backgroundErrorVisibility-test.mjs",
