@@ -98,6 +98,16 @@ test('strict release gate fails deferred evidence', () => {
   assert.deepEqual(report.missingSteps, []);
 });
 
+test('a deferred release reality check fails the strict gate and is not claimed as passed', () => {
+  const steps = completeGateSteps({ 'Release reality': { status: 'deferred', reason: 'registry unavailable' } });
+  const claim = (report) => report.claims.find(({ id }) => id === 'release-reality').status;
+
+  const strict = buildReleaseGateReport({ strict: true, steps });
+  assert.equal(strict.status, 'fail');
+  assert.equal(claim(strict), 'deferred');
+  assert.equal(buildReleaseGateReport({ strict: false, steps }).status, 'pass_with_deferred');
+});
+
 test('non-strict release gate passes with deferred evidence', () => {
   const report = buildReleaseGateReport({
     strict: false,
