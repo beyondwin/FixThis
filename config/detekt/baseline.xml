@@ -15,8 +15,9 @@
     ./gradlew detektBaseline --no-daemon
     ./gradlew -p fixthis-gradle-plugin detektBaseline --no-daemon   (needs JDK 21)
 
-  CI runs `./gradlew detekt --no-daemon` and fails on NEW violations only. That
-  command does not reach fixthis-gradle-plugin, which is an included build.
+  CI runs `./gradlew detekt --no-daemon` and fails on NEW violations only. The
+  root `detekt` task also runs detekt in fixthis-gradle-plugin, which is an
+  included build; `detektBaseline` does not, so regenerate that one with `-p`.
 -->
 <SmellBaseline>
   <ManuallySuppressedIssues/>

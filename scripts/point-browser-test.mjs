@@ -161,6 +161,49 @@ test('built console exposes the frame and numeric protocol checks and renders co
   assert.deepEqual(result[2],[[false,'protocol-sidekick-old-0.1'],[false,'protocol-console-old-99.0']]);
 });
 
+test('build staleness banners only warn about a server or sidekick older than the page expects', async t => {
+  const {page} = await open(t);
+  const minute = 60_000;
+  const built = 1_778_639_340_000;
+  const committed = built - 90 * minute;
+  const shown = await page.evaluate(async ({built, committed, minute}) => {
+    const banner = document.getElementById('stalenessBanner');
+    const realFetch = window.fetch;
+    window.FixThisConsoleConfig ??= {};
+    async function serverCheck(expectedEpoch, serverEpoch) {
+      window.FixThisConsoleConfig.buildMeta = {buildEpochMs: expectedEpoch, serverCommitEpochMs: committed, gitSha: 'f51f1a7'};
+      window.fetch = async () => new Response(JSON.stringify({serverBuildEpochMs: serverEpoch, serverGitSha: 'f51f1a7'}));
+      banner.dataset.hash = '';
+      await checkServerStaleness();
+      window.fetch = realFetch;
+      return banner.dataset.hash || null;
+    }
+    function sidekickCheck(sidekickEpoch) {
+      window.FixThisConsoleConfig.buildMeta = {buildEpochMs: built, serverCommitEpochMs: committed, gitSha: 'f51f1a7'};
+      banner.dataset.hash = '';
+      checkSidekickBuildEpoch({sidekickBuildEpochMs: sidekickEpoch});
+      return banner.dataset.hash || null;
+    }
+    return {
+      // The page and server come from one build; opening the page an hour later changes nothing.
+      sameBuild: await serverCheck(built, built),
+      sourceAhead: await serverCheck(built + 10 * minute, built),
+      serverNewer: await serverCheck(built, built + 60 * minute),
+      sidekickSameCommit: sidekickCheck(committed),
+      sidekickBuiltFromChangedFiles: sidekickCheck(built + 30 * minute),
+      sidekickOlderCommit: sidekickCheck(committed - 10 * minute),
+    };
+  }, {built, committed, minute});
+  assert.deepEqual(shown, {
+    sameBuild: null,
+    sourceAhead: 'f51f1a7-f51f1a7',
+    serverNewer: null,
+    sidekickSameCommit: null,
+    sidekickBuiltFromChangedFiles: null,
+    sidekickOlderCommit: `sidekick-${committed - 10 * minute}`,
+  });
+});
+
 test('overflow group is operable with keyboard and the selected entry returns to the rail', async t => {
   const {page,add,editor} = await open(t);
   for (let i=1;i<=7;i++) await add('note '+i);

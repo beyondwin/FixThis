@@ -12,6 +12,11 @@ class BuildInfoTest {
     }
 
     @Test
+    fun buildInfoExposesCommitEpoch() {
+        assertTrue(BuildInfo.GIT_COMMIT_EPOCH_MS > 0L, "commit epoch must be set")
+    }
+
+    @Test
     fun buildInfoExposesGitSha() {
         assertTrue(BuildInfo.GIT_SHA.isNotBlank(), "git sha must be set")
         assertTrue(BuildInfo.GIT_SHA.length in 4..40, "git sha length plausible")
@@ -19,7 +24,7 @@ class BuildInfoTest {
 
     @Test
     fun buildInfoValuesAreNotPublicCompileTimeConstants() {
-        val fields = listOf("BUILD_EPOCH_MS", "GIT_SHA").map(BuildInfo::class.java::getDeclaredField)
+        val fields = listOf("BUILD_EPOCH_MS", "GIT_COMMIT_EPOCH_MS", "GIT_SHA").map(BuildInfo::class.java::getDeclaredField)
 
         fields.forEach { field ->
             assertFalse(

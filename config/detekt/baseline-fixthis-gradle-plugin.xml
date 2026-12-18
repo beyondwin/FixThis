@@ -2,8 +2,27 @@
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
+    <ID>CyclomaticComplexMethod:KotlinSemanticSignalScanner.kt$internal fun String.commentRanges(): List&lt;IntRange&gt;</ID>
+    <ID>LargeClass:GenerateFixThisSourceIndexTaskTest.kt$GenerateFixThisSourceIndexTaskTest</ID>
+    <ID>LargeClass:KotlinSourceScannerTest.kt$KotlinSourceScannerTest</ID>
+    <ID>LongMethod:FixThisGradlePlugin.kt$FixThisGradlePlugin$private fun registerSourceIndexTask( project: Project, extension: FixThisExtension, variant: ApplicationVariant, )</ID>
     <ID>LongMethod:GenerateFixThisSourceIndexTaskTest.kt$GenerateFixThisSourceIndexTaskTest$@Test fun `emits typed source index signals while preserving v1 fields`()</ID>
     <ID>LongMethod:GenerateFixThisSourceIndexTaskTest.kt$GenerateFixThisSourceIndexTaskTest$@Test fun `scans kotlin source for compose source hints`()</ID>
     <ID>LongMethod:GenerateFixThisSourceIndexTaskTest.kt$GenerateFixThisSourceIndexTaskTest$@Test fun `scans multiline raw kotlin string literals`()</ID>
+    <ID>LongMethod:KotlinSourceScanner.kt$KotlinSourceScanner$private fun scanKotlinFile( file: File, stringResourceResolver: Map&lt;String, String&gt;, ): List&lt;SourceIndexEntryAsset&gt;</ID>
+    <ID>LongParameterList:GenerateFixThisSourceIndexTaskTest.kt$GenerateFixThisSourceIndexTaskTest$( projectDir: File, rootProjectDir: File = projectDir, projectPath: String = ":app", kotlinSources: List&lt;File&gt;, resourceXmlFiles: List&lt;File&gt;, outputDir: File, generateSourceIndex: Boolean = true, generateProjectMetadata: Boolean = true, screenshots: Boolean = true, redact: Boolean = true, testTagConventionPatterns: List&lt;String&gt; = emptyList(), )</ID>
+    <ID>LongParameterList:KotlinSourceScanner.kt$KotlinSourceScanner$( file: File, source: String, lines: List&lt;String&gt;, lineStartOffsets: IntArray, entriesByLine: MutableMap&lt;Int, SourceIndexEntryBuilder&gt;, packageName: String?, classDeclarations: List&lt;Pair&lt;Int, String&gt;&gt;, )</ID>
+    <ID>LongParameterList:KotlinSourceScanner.kt$KotlinSourceScanner$( file: File, source: String, lines: List&lt;String&gt;, lineStartOffsets: IntArray, entriesByLine: MutableMap&lt;Int, SourceIndexEntryBuilder&gt;, packageName: String?, classDeclarations: List&lt;Pair&lt;Int, String&gt;&gt;, resolver: Map&lt;String, String&gt;, )</ID>
+    <ID>LongParameterList:KotlinSourceScanner.kt$KotlinSourceScanner$( file: File, source: String, lines: List&lt;String&gt;, lineStartOffsets: IntArray, recognizedStringRanges: List&lt;IntRange&gt;, entriesByLine: MutableMap&lt;Int, SourceIndexEntryBuilder&gt;, packageName: String?, classDeclarations: List&lt;Pair&lt;Int, String&gt;&gt;, ownersByLine: Array&lt;String?&gt;, )</ID>
+    <ID>LoopWithTooManyJumpStatements:KotlinSemanticSignalScanner.kt$while</ID>
+    <ID>LoopWithTooManyJumpStatements:XmlStringResourceScanner.kt$XmlStringResourceScanner$for</ID>
+    <ID>MagicNumber:KotlinSemanticSignalScanner.kt$3</ID>
+    <ID>NestedBlockDepth:ComposableCallSiteFanIn.kt$private fun String.matchingParenIndex(open: Int, ignoredRanges: List&lt;IntRange&gt;): Int?</ID>
+    <ID>NestedBlockDepth:KotlinSemanticSignalScanner.kt$internal fun String.commentRanges(): List&lt;IntRange&gt;</ID>
+    <ID>ReturnCount:TestTagConventionPatternValidator.kt$TestTagConventionPatternValidator$fun validate(pattern: String): Result</ID>
+    <ID>ReturnCount:TestTagConventionPatternValidator.kt$TestTagConventionPatternValidator$private fun backtrackingReason(pattern: String): String?</ID>
+    <ID>TooManyFunctions:KotlinSemanticSignalScanner.kt$io.github.beyondwin.fixthis.gradle.source.KotlinSemanticSignalScanner.kt</ID>
+    <ID>TooManyFunctions:KotlinSourceScanner.kt$KotlinSourceScanner</ID>
+    <ID>TopLevelPropertyNaming:FixThisGradlePlugin.kt$internal const val RuntimeCompatibleSourceIndexProperty: String = "fixthis.runtimeCompatibleSourceIndex"</ID>
   </CurrentIssues>
 </SmellBaseline>

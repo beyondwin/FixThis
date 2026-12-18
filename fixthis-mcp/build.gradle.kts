@@ -69,9 +69,11 @@ val generateBuildInfo =
         val outputDir = layout.buildDirectory.dir("generated/source/buildinfo/main/kotlin")
         val sha = resolvedGitSha
         val epoch = resolvedBuildEpochMs
+        val commitEpoch = resolvedGitCommitEpochMs
         outputs.dir(outputDir)
         inputs.property("gitSha", sha)
         inputs.property("buildEpoch", epoch)
+        inputs.property("gitCommitEpoch", commitEpoch)
         doLast {
             outputDir.get().asFile.deleteRecursively()
             val target = outputDir.get().file("io/github/beyondwin/fixthis/mcp/BuildInfo.kt").asFile
@@ -81,6 +83,7 @@ val generateBuildInfo =
                 package io.github.beyondwin.fixthis.mcp
                 object BuildInfo {
                     val BUILD_EPOCH_MS: Long = ${epoch}L
+                    val GIT_COMMIT_EPOCH_MS: Long = ${commitEpoch}L
                     val GIT_SHA: String = "$sha"
                 }
                 """.trimIndent(),

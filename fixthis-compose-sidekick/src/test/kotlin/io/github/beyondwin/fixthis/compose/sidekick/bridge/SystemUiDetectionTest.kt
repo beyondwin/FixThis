@@ -26,6 +26,12 @@ class SystemUiDetectionTest {
     }
 
     @Test
+    fun `detectFocusKind returns notification_shade for the Android 11 shade window`() {
+        val focus = "mCurrentFocus=Window{4c1d2e0 u0 NotificationShade}"
+        assertEquals("notification_shade", detectFocusKind(focus))
+    }
+
+    @Test
     fun `detectFocusKind returns notification_shade for StatusBar focus`() {
         val focus = "  mCurrentFocus=Window{xyz u0 StatusBar}"
         assertEquals("notification_shade", detectFocusKind(focus))

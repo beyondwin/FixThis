@@ -7,8 +7,8 @@ import androidx.core.view.WindowInsetsCompat
 /**
  * System-UI obstruction detector.
  *
- * Maps the runtime UI state — IME insets and (optionally) an adb `dumpsys window
- * windows | grep mCurrentFocus` line — into a `systemUiKind` string consumed by
+ * Maps the runtime UI state — IME insets and (optionally) the `mCurrentFocus` line
+ * from adb `dumpsys window` — into a `systemUiKind` string consumed by
  * `BridgeScreenSnapshot`. The classification is intentionally split into two pure
  * helpers ([detectImeKind] and [detectFocusKind]) so branch logic is unit-testable
  * without Robolectric; only [detect] requires an activity reference.
@@ -24,12 +24,12 @@ internal object SystemUiDetector {
     /**
      * Inspect [activity] for IME insets, then fall back to the supplied
      * [currentFocusOutput] line (a single `mCurrentFocus=...` line from
-     * `adb shell dumpsys window windows`). Returns:
+     * `adb shell dumpsys window displays`, or `windows` before Android 10). Returns:
      *
      * - `"ime"` when IME insets are visible on the decor view.
      * - `"permission_dialog"` when the focus mentions either the AOSP or
      *   GMS PermissionController package.
-     * - `"notification_shade"` when the focus mentions the system StatusBar.
+     * - `"notification_shade"` when the focus is the expanded notification shade.
      * - `null` otherwise.
      */
     fun detect(activity: Activity, currentFocusOutput: String?): String? {
@@ -49,21 +49,22 @@ internal fun detectImeKind(insetsVisible: Boolean): String? = if (insetsVisible)
 
 /**
  * Pure-function form of the focus-output branch. Parses a single
- * `mCurrentFocus=...` line emitted by `adb shell dumpsys window windows` and maps
+ * `mCurrentFocus=...` line emitted by `adb shell dumpsys window` and maps
  * it to a `systemUiKind`. Returns null for empty or unrecognised input.
  *
  * Permission UI is matched on the substring `permissioncontroller` so that both
  * the AOSP (`com.android.permissioncontroller`) and GMS
  * (`com.google.android.permissioncontroller`) variants classify the same.
  *
- * The notification shade is matched on `StatusBar` (case-sensitive, matching the
- * dumpsys window-name convention).
+ * The notification shade is matched on its window name (case-sensitive, as dumpsys
+ * prints it): `NotificationShade` from Android 11, and `StatusBar` before that, when
+ * the status bar window itself expanded into the shade.
  */
 internal fun detectFocusKind(currentFocusOutput: String?): String? {
     val output = currentFocusOutput?.takeIf { it.isNotEmpty() } ?: return null
     return when {
         output.contains("permissioncontroller") -> "permission_dialog"
-        output.contains("StatusBar") -> "notification_shade"
+        output.contains("NotificationShade") || output.contains("StatusBar") -> "notification_shade"
         else -> null
     }
 }

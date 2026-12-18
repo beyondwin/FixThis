@@ -43,6 +43,47 @@ class AdbTest {
     }
 
     @Test
+    fun readsTheFocusedWindowFromTheDisplayDumpOnAndroid10AndLater() {
+        val dumps = mapOf(
+            "displays" to "Display: mDisplayId=0\n    mCurrentFocus=Window{4c1d2e0 u0 NotificationShade}\n",
+            "windows" to "WINDOW MANAGER WINDOWS (dumpsys window windows)\n",
+        )
+        val commands = mutableListOf<List<String>>()
+        val adb = Adb(adbExecutable = "adb", runner = { command ->
+            commands += command
+            dumpsysResult(dumps, command)
+        })
+
+        assertEquals("mCurrentFocus=Window{4c1d2e0 u0 NotificationShade}", adb.currentFocusOutput())
+        assertEquals(listOf(listOf("adb", "shell", "dumpsys", "window", "displays")), commands)
+    }
+
+    @Test
+    fun fallsBackToTheWindowDumpBeforeAndroid10() {
+        val dumps = mapOf(
+            "displays" to "Display: mDisplayId=0\n",
+            "windows" to "  mCurrentFocus=Window{abc u0 com.android.permissioncontroller/.GrantPermissionsActivity}\n",
+        )
+        val adb = Adb(adbExecutable = "adb", runner = { command -> dumpsysResult(dumps, command) })
+
+        assertEquals(
+            "mCurrentFocus=Window{abc u0 com.android.permissioncontroller/.GrantPermissionsActivity}",
+            adb.currentFocusOutput(),
+        )
+    }
+
+    @Test
+    fun focusIsEmptyWhenNoDumpHasItAndNullWhenTheLookupFails() {
+        val silent = Adb(adbExecutable = "adb", runner = { AdbResult(exitCode = 0, stdout = "", stderr = "") })
+        val failing = Adb(adbExecutable = "adb", runner = { AdbResult(exitCode = 1, stdout = "", stderr = "device offline") })
+
+        assertEquals("", silent.currentFocusOutput())
+        assertNull(failing.currentFocusOutput())
+    }
+
+    private fun dumpsysResult(dumps: Map<String, String>, command: List<String>): AdbResult = AdbResult(exitCode = 0, stdout = dumps[command.last()].orEmpty(), stderr = "")
+
+    @Test
     fun buildsAllowlistedAdbCommandsWithoutShellConcatenation() {
         val runner = RecordingAdbRunner()
         val adb = Adb(adbExecutable = "/sdk/platform-tools/adb", runner = runner)

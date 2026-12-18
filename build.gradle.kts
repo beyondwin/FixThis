@@ -228,3 +228,13 @@ subprojects {
         }
     }
 }
+
+// The Gradle plugin is an included build, so a task name on the command line
+// does not reach it. `./gradlew detekt` runs its detekt through this task.
+if (requestedDetekt) {
+    tasks.register("detekt") {
+        group = "verification"
+        description = "Runs detekt on the included Gradle plugin build."
+        dependsOn(gradle.includedBuild("fixthis-gradle-plugin").task(":detekt"))
+    }
+}
