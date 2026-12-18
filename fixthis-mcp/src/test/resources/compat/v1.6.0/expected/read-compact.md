@@ -21,6 +21,6 @@ activity: MainActivity
 ---
 agent_protocol:
   before_work: fixthis_claim_feedback({sessionId, itemId})
-  on_complete: fixthis_resolve_feedback({sessionId, itemId, status: resolved|wont_fix|needs_clarification, summary})
+  on_user_request: fixthis_resolve_feedback({sessionId, itemId, status: resolved|wont_fix|needs_clarification, summary})
   user_console_reflects_within: 2s
 session_id: event-replay
