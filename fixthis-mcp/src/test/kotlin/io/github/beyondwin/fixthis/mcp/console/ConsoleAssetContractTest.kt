@@ -1,4 +1,4 @@
-/**
+/*
  * Asset contract tests for the served console payload.
  *
  * These tests load the served HTML/JS via FeedbackConsoleAssets (the same path

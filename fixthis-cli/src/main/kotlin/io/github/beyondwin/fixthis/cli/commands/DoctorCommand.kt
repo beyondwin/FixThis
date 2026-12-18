@@ -83,16 +83,21 @@ internal fun readinessForDoctorCheck(
         cause = message ?: "Android project root was not found.",
         fix = fix,
     )
+
     "fixthis_project_metadata_found" -> readinessForProjectMetadata(name, message)
+
     "adb_found" -> FirstRunReadinessCatalog.envBlocker(
         cause = message ?: "ADB is unavailable.",
         fix = fix,
     )
+
     "device_connected" -> FirstRunReadinessCatalog.deviceBlocked(
         cause = message ?: "No ready Android device or emulator is connected.",
         fix = fix,
     )
+
     "sidekick_session_found" -> readinessForSidekickSession(message)
+
     else -> FirstRunReadinessFailureCatalog.unknown(
         cause = "Doctor check failed: $name",
         details = mapOf("check" to name),

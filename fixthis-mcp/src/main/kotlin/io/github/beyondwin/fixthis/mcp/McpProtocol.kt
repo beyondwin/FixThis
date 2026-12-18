@@ -64,7 +64,9 @@ class McpProtocol(private val tools: FixThisTools = FixThisTools()) {
         return try {
             val result = when (request.method) {
                 "initialize" -> initializeResult()
+
                 "tools/list" -> buildJsonObject { put("tools", tools.listTools()) }
+
                 "tools/call" -> {
                     val params = request.params
                     val name = params.stringParam("name")
@@ -73,14 +75,18 @@ class McpProtocol(private val tools: FixThisTools = FixThisTools()) {
                         ?: JsonObject(emptyMap())
                     tools.call(name, arguments)
                 }
+
                 "resources/list" -> buildJsonObject { put("resources", tools.listResources()) }
+
                 "resources/read" -> {
                     val params = request.params
                     val uri = params.stringParam("uri")
                         ?: throw McpInvalidParamsException("resources/read params.uri is required")
                     tools.readResource(uri)
                 }
+
                 "ping" -> JsonObject(emptyMap())
+
                 else -> return response(request.id, error = errorObject(-32601, "Method not found: ${request.method}"))
             }
             response(request.id, result = result)

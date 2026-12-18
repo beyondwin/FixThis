@@ -32,12 +32,15 @@ internal class SessionRoutes(
     override fun handle(exchange: HttpExchange) {
         when (exchange.requestURI.path) {
             "/" -> exchange.handleIndex()
+
             "/favicon.ico" -> exchange.requireMethod("GET") {
                 exchange.sendNoContent()
             }
+
             "/api/session" -> exchange.requireMethod("GET") {
                 exchange.currentSessionSnapshot()
             }
+
             "/api/sessions" -> exchange.requireMethod("GET") {
                 val list = service.listSessions(
                     packageNameOverride = exchange.queryParameter("packageName"),
@@ -52,6 +55,7 @@ internal class SessionRoutes(
                     exchange.sendJson(200, list)
                 }
             }
+
             "/api/session/open" -> exchange.requireMethod("POST") {
                 val request = exchange.decodeOpenSessionBody()
                 val opened = service.openSession(request.packageName, request.sessionId, request.newSession)
@@ -59,6 +63,7 @@ internal class SessionRoutes(
                 eventBus.emitSessionUpdated(session)
                 exchange.sendJson(200, session)
             }
+
             "/api/session/close" -> exchange.requireMethod("POST") {
                 val request = exchange.decodeOpenSessionBody()
                 val sessionId = request.sessionId ?: service.requireCurrentSession().sessionId
@@ -66,9 +71,11 @@ internal class SessionRoutes(
                 eventBus.emitSessionUpdated(session)
                 exchange.sendJson(200, session)
             }
+
             "/api/export/markdown" -> exchange.requireMethod("GET") {
                 exchange.sendText(200, FeedbackQueueFormatter.toMarkdown(service.requireCurrentSession()), "text/markdown; charset=utf-8")
             }
+
             else -> exchange.handleRuntimeEvidencePolicy()
         }
     }

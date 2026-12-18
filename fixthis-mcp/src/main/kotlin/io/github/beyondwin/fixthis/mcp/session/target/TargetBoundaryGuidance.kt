@@ -22,6 +22,7 @@ internal data class TargetBoundaryGuidance(
                         "- Boundary action: inspect-and-corroborate the Compose host first; verify native View/WebView ownership before editing.",
                     ),
                 )
+
                 item.target is AnnotationTargetDto.Area ||
                     TargetReliabilityWarning.VISUAL_AREA_ONLY in warnings -> TargetBoundaryGuidance(
                     compactToken = "visual-area",
@@ -29,12 +30,14 @@ internal data class TargetBoundaryGuidance(
                         "- Boundary: visual area target; do not infer an exact Compose owner from nearby labels.",
                     ),
                 )
+
                 TargetReliabilityWarning.NO_MEANINGFUL_COMPOSE_TARGET in warnings -> TargetBoundaryGuidance(
                     compactToken = "no-compose-target",
                     preciseLines = listOf(
                         "- Boundary: no meaningful Compose node covers this target; search from surrounding labels.",
                     ),
                 )
+
                 else -> NONE
             }
         }

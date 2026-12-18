@@ -152,12 +152,14 @@ internal class FeedbackVerificationCoordinator(
         val packageMismatch = returnedPackage != null && returnedPackage != expectedPackage
         when {
             packageMismatch -> add(failed("PACKAGE_MISMATCH", "Expected package $expectedPackage but reached $returnedPackage"))
+
             !statusAvailable || captureFailure != null || currentScreen?.activityName.isNullOrBlank() -> add(
                 failed(
                     "APP_UNAVAILABLE",
                     statusFailure?.message ?: captureFailure?.message ?: "Expected app activity is unavailable",
                 ),
             )
+
             else -> add(passed("APP_AVAILABLE", "Expected package is reachable"))
         }
         if (currentScreen != null) {
@@ -179,10 +181,12 @@ internal class FeedbackVerificationCoordinator(
             "SOURCE_INSTALL_STALE",
             freshness.reason ?: "Host source is newer than the installed APK",
         )
+
         freshness == null || installEpoch == null || freshness.reason != null -> warning(
             "INSTALL_FRESHNESS_UNKNOWN",
             freshness?.reason ?: "Source index or install epoch is unavailable",
         )
+
         else -> passed("SOURCE_INSTALL_FRESH", "Installed APK is not older than indexed host source")
     }
 
@@ -194,16 +198,20 @@ internal class FeedbackVerificationCoordinator(
             "SCREEN_CONTEXT_UNKNOWN",
             "Baseline or current activity identity is unavailable",
         )
+
         baselineActivity != currentActivity -> failed(
             "SCREEN_CONTEXT_MISMATCH",
             "Baseline activity $baselineActivity differs from current activity $currentActivity",
         )
+
         else -> passed("SCREEN_CONTEXT_MATCH", "Current activity matches the baseline activity")
     }
 
     private fun correspondenceCheck(result: FeedbackTargetCorrespondenceResult): FeedbackVerificationCheckDto = when (result.confidence) {
         FeedbackTargetCorrespondence.HIGH -> passed("TARGET_HIGH", "Current target has high correspondence")
+
         FeedbackTargetCorrespondence.MEDIUM -> passed("TARGET_MEDIUM", "Current target has medium correspondence")
+
         FeedbackTargetCorrespondence.LOW -> {
             val kind = if ("MANUAL_VISUAL_REVIEW_REQUIRED" in result.reasons) {
                 "MANUAL_VISUAL_REVIEW_REQUIRED"
@@ -212,6 +220,7 @@ internal class FeedbackVerificationCoordinator(
             }
             warning(kind, "Current target requires manual review")
         }
+
         FeedbackTargetCorrespondence.NONE -> failed("TARGET_NOT_FOUND", "No corresponding current target was found")
     }
 

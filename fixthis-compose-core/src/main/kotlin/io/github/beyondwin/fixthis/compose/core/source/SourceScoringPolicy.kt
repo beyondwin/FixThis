@@ -17,6 +17,7 @@ internal object SourceScoringPolicy {
                 SourceMatchReason.SELECTED_TEST_TAG_CONVENTION_COMPOSABLE,
                 SourceMatchReason.SELECTED_OWNER_FUNCTION,
             ) -> selectedTestTagRankingTier
+
             reasons.hasAny(
                 SourceMatchReason.SELECTED_TEXT,
                 SourceMatchReason.SELECTED_CONTENT_DESCRIPTION,
@@ -25,13 +26,16 @@ internal object SourceScoringPolicy {
                 SourceMatchReason.SELECTED_RESOLVED_STRING_RESOURCE,
                 SourceMatchReason.SELECTED_ROLE,
             ) -> selectedTextRankingTier
+
             reasons.hasAny(
                 SourceMatchReason.NEARBY_TEXT,
                 SourceMatchReason.NEARBY_CONTENT_DESCRIPTION,
                 SourceMatchReason.NEARBY_TEST_TAG,
                 SourceMatchReason.NEARBY_ROLE,
             ) -> nearbyContextRankingTier
+
             SourceMatchReason.ACTIVITY in reasons -> activityRankingTier
+
             else -> 0
         }
     }

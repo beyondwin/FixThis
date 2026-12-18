@@ -122,6 +122,7 @@ private fun String.matchingParenIndex(open: Int, ignoredRanges: List<IntRange>):
         if (ignoredRanges.none { i in it }) {
             when (this[i]) {
                 '(' -> depth += 1
+
                 ')' -> {
                     depth -= 1
                     if (depth == 0) return i

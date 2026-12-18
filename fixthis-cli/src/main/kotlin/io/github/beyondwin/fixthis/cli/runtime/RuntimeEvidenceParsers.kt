@@ -60,13 +60,17 @@ object RuntimeEvidenceParsers {
         val diagnostic = "${result.stderr}\n${result.stdout}"
         return when {
             result.timedOut -> RuntimeEvidenceFailure.TIMEOUT
+
             diagnostic.contains("permission denial", ignoreCase = true) ||
                 diagnostic.contains("permission denied", ignoreCase = true) ||
                 diagnostic.contains("not allowed", ignoreCase = true) -> RuntimeEvidenceFailure.PERMISSION_DENIED
+
             diagnostic.contains("unknown option", ignoreCase = true) ||
                 diagnostic.contains("unsupported", ignoreCase = true) ||
                 diagnostic.contains("not supported", ignoreCase = true) -> RuntimeEvidenceFailure.UNSUPPORTED
+
             result.exitCode == 0 -> RuntimeEvidenceFailure.NONE
+
             else -> RuntimeEvidenceFailure.COMMAND_FAILED
         }
     }

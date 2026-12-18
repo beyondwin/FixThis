@@ -23,10 +23,12 @@ internal object EditSurfaceCandidateService {
         val roleDecision = EditSurfaceRoleClassifier.classify(item, intent)
         val candidates = when {
             item.sourceCandidates.isEmpty() -> listOf(emptySourceCandidate(intent, roleDecision))
+
             intent.primaryKind == EditSurfaceKindDto.UNKNOWN &&
                 roleDecision.role != EditSurfaceRoleDto.COPY_OR_DATA &&
                 roleDecision.role != EditSurfaceRoleDto.LAYOUT_OR_STYLE &&
                 roleDecision.role != EditSurfaceRoleDto.COMPONENT_DEFINITION -> emptyList()
+
             else -> sourceCandidates(item, screen, intent, roleDecision, conventions)
         }
         return candidates.distinctBy { it.file to it.line }.take(2)

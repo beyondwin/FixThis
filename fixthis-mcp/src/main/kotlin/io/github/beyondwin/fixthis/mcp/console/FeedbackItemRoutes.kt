@@ -62,6 +62,7 @@ internal class FeedbackItemRoutes(
                 eventBus.emitSessionUpdated(service.getSession(sessionId))
                 exchange.sendJson(200, item)
             }
+
             "/api/items/batch" -> exchange.requireMethod("POST") {
                 val request = exchange.decodeSavePreviewFeedbackItemsBody()
                 val sessionId = requestSessionId(request.sessionId)
@@ -109,6 +110,7 @@ internal class FeedbackItemRoutes(
                 eventBus.emitSessionUpdated(result.session)
                 exchange.sendJson(200, result.session)
             }
+
             "/api/items/draft" -> exchange.requireMethod("DELETE") {
                 val sessionId = exchange.queryParameter("sessionId")?.takeIf { it.isNotBlank() }
                     ?: service.requireCurrentSession().sessionId
@@ -116,6 +118,7 @@ internal class FeedbackItemRoutes(
                 eventBus.emitSessionUpdated(session)
                 exchange.sendJson(200, session)
             }
+
             "/api/agent-handoffs" -> exchange.requireMethod("POST") {
                 val request = exchange.decodeAgentHandoffBody()
                 if (request.itemIds.isEmpty()) {
@@ -136,6 +139,7 @@ internal class FeedbackItemRoutes(
                     ),
                 )
             }
+
             else -> {
                 val path = exchange.requestURI.path
                 if (!path.startsWith("/api/items/")) return
@@ -223,6 +227,7 @@ internal class FeedbackItemRoutes(
                             eventBus.emitSessionUpdated(session)
                             exchange.sendJson(200, session)
                         }
+
                         "DELETE" -> {
                             val session = service.deleteDraftFeedback(
                                 sessionId = exchange.queryParameter("sessionId")?.takeIf { it.isNotBlank() }
@@ -235,6 +240,7 @@ internal class FeedbackItemRoutes(
                                 session,
                             )
                         }
+
                         else -> exchange.requireMethod("PUT") {}
                     }
                 }
@@ -326,10 +332,13 @@ private fun PreviewFeedbackRequestValidationException.toConsoleHttpException(): 
     val (statusCode, code, action) = when {
         text.startsWith("Cannot save annotation with empty comment") ->
             Triple(HTTP_UNPROCESSABLE_ENTITY, "empty-comment", null)
+
         text.startsWith("Selected node does not exist on preview:") ->
             Triple(HTTP_BAD_REQUEST, "selected_node_missing", "recapture_or_convert_to_area")
+
         text.startsWith("Selection bounds") ->
             Triple(HTTP_BAD_REQUEST, "invalid_selection_bounds", "recapture_or_select_area")
+
         else ->
             Triple(HTTP_BAD_REQUEST, "invalid_feedback_item", null)
     }

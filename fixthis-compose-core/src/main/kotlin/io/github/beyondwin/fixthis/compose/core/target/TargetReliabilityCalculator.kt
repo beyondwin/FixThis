@@ -122,18 +122,20 @@ object TargetReliabilityCalculator {
         warnings: List<TargetReliabilityWarning>,
     ): TargetConfidence = when {
         warnings.any { warning -> warning.reducesConfidence() } -> TargetConfidence.LOW
+
         TargetReliabilityReason.STRICT_COMPOSABLE_IDENTITY in reasons &&
             TargetReliabilityReason.STRONG_SOURCE_CANDIDATE in reasons
         -> TargetConfidence.HIGH
+
         TargetReliabilityReason.MEANINGFUL_COMPOSE_NODE in reasons ||
             input.sourceCandidates.isNotEmpty()
         -> TargetConfidence.MEDIUM
+
         else -> TargetConfidence.UNKNOWN
     }
 }
 
-private fun SourceCandidate.hasLowMargin(): Boolean = scoreMargin != null &&
-    scoreMargin < LOW_MARGIN_THRESHOLD ||
+private fun SourceCandidate.hasLowMargin(): Boolean = (scoreMargin != null && scoreMargin < LOW_MARGIN_THRESHOLD) ||
     SourceCandidateRisk.AMBIGUOUS in riskFlags
 
 private fun FixThisRect.containsCenterOf(other: FixThisRect): Boolean {

@@ -79,6 +79,7 @@ object FeedbackQueueFormatter {
                 appendTargetReliability(item.targetReliability)
                 appendLine("- Bounds: `${target.boundsInWindow.formatBounds()}`")
             }
+
             is AnnotationTargetDto.Area -> {
                 appendLine("- Type: Visual area")
                 appendLine("- Bounds: `${target.boundsInWindow.formatBounds()}`")
@@ -127,12 +128,16 @@ object FeedbackQueueFormatter {
     private fun TargetReliabilityWarning.actionLineText(): String? = when (this) {
         TargetReliabilityWarning.VISUAL_AREA_ONLY ->
             "use screenshot/bounds first, then check whether Compose source explains the pixels."
+
         TargetReliabilityWarning.POSSIBLE_VIEW_INTEROP ->
             "treat source candidates as hints only; AndroidView/WebView may own the pixels."
+
         TargetReliabilityWarning.NO_MEANINGFUL_COMPOSE_TARGET ->
             "no Compose semantics node covers this — search by surrounding labels."
+
         TargetReliabilityWarning.SENSITIVE_TEXT_REDACTED ->
             "source candidates were ranked without the redacted text — corroborate before editing."
+
         TargetReliabilityWarning.LOW_SOURCE_CANDIDATE_MARGIN,
         TargetReliabilityWarning.SOURCE_INDEX_STALE,
         TargetReliabilityWarning.SCREEN_FINGERPRINT_MISMATCH_FORCED,

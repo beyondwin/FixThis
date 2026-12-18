@@ -93,10 +93,13 @@ class SessionReplayEngine(
 
     private fun invalidCheckpointMessage(sessionId: String, checkpoint: EventLogCheckpoint?): String? = when {
         checkpoint == null -> null
+
         checkpoint.schemaVersion != 1 ->
             "Invalid event log checkpoint: unsupported schemaVersion ${checkpoint.schemaVersion}"
+
         checkpoint.sessionId != sessionId ->
             "Invalid event log checkpoint: sessionId ${checkpoint.sessionId} does not match $sessionId"
+
         else -> null
     }
 
@@ -196,17 +199,27 @@ class SessionReplayEngine(
     private fun applyEvent(session: SessionDto, event: SessionEvent): SessionDto? = try {
         when (event.type) {
             "addScreen" -> applyAddScreen(session, event)
+
             "addScreenWithItems" -> applyAddScreenWithItems(session, event)
+
             "deleteScreen" -> applyDeleteScreen(session, event)
+
             "addItem" -> applyAddItem(session, event)
+
             "updateDraftItem" -> applyUpdateDraftItem(session, event)
+
             "deleteDraftItem" -> applyDeleteDraftItem(session, event)
+
             "markSent" -> applyMarkSent(session, event)
+
             "clearDraftItems", "markItemsHandedOff", "updateItemStatus", "claimFeedback" ->
                 applyReplaceItems(session, event)
+
             "runtimeEvidenceCaptured", "runtimeEvidencePolicyUpdated" ->
                 RuntimeEvidenceEventReplayer.apply(session, event)
+
             "feedbackVerified" -> VerificationReceiptEventReplayer.apply(session, event)
+
             else -> null // Unknown event type — skip
         }
     } catch (e: Exception) {

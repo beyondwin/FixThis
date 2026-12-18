@@ -64,6 +64,7 @@ internal fun javascriptFunctionBody(html: String, functionName: String): String 
     for (index in bodyStart + 1 until html.length) {
         when (html[index]) {
             '{' -> depth++
+
             '}' -> {
                 depth--
                 if (depth == 0) return html.substring(bodyStart + 1, index)

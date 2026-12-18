@@ -48,7 +48,9 @@ class McpServer(private val protocol: McpProtocol = McpProtocol()) {
 
                 when (val message = protocol.decodeLine(line)) {
                     is McpIncoming.ImmediateResponse -> writeResponse(message.response)
+
                     is McpIncoming.Notification -> handleNotification(message, registry)
+
                     is McpRequest -> {
                         if (!message.method.isCancellableRequest()) {
                             protocol.handleRequest(message)?.let { response -> writeResponse(response) }
@@ -236,11 +238,13 @@ internal data class McpOptions(
                         consoleMode = true
                         index += 1
                     }
+
                     "--package" -> {
                         packageName = args.getOrNull(index + 1)
                             ?: throw IllegalArgumentException("--package requires a value")
                         index += 2
                     }
+
                     "--project-dir" -> {
                         projectDir = File(
                             args.getOrNull(index + 1)
@@ -248,6 +252,7 @@ internal data class McpOptions(
                         ).canonicalFile
                         index += 2
                     }
+
                     "--console-assets-dir" -> {
                         consoleAssetsDir = File(
                             args.getOrNull(index + 1)
@@ -255,6 +260,7 @@ internal data class McpOptions(
                         ).canonicalFile
                         index += 2
                     }
+
                     "--console-port" -> {
                         val rawPort = args.getOrNull(index + 1)
                             ?: throw IllegalArgumentException("--console-port requires a value")
@@ -263,6 +269,7 @@ internal data class McpOptions(
                             ?: throw IllegalArgumentException("--console-port must be between 0 and 65535")
                         index += 2
                     }
+
                     else -> throw IllegalArgumentException("Unknown fixthis-mcp argument: $arg")
                 }
             }

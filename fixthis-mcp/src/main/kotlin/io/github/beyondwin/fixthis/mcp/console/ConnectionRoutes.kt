@@ -26,11 +26,13 @@ internal class ConnectionRoutes(
                 eventBus.emitConnectionUpdated(status)
                 exchange.sendJson(200, status)
             }
+
             "/api/app/launch" -> exchange.requireMethod("POST") {
                 val status = runBlocking { service.launchAppForCurrentSession() }
                 eventBus.emitConnectionUpdated(status)
                 exchange.sendJson(200, status)
             }
+
             "/api/heartbeat" -> exchange.requireMethod("GET") {
                 val status = runBlocking { service.heartbeatForCurrentSession() }
                 eventBus.emit(

@@ -116,11 +116,14 @@ internal class RuntimeEvidenceSharedEntry(
         synchronized(this) {
             when (disposition) {
                 RuntimeEvidenceLinkDisposition.SUCCESS -> successfulLinks += 1
+
                 RuntimeEvidenceLinkDisposition.EXACT_REJECTION -> {
                     exactRejections += 1
                     if (deleteUnlinkedBundle != null) deleteAction = deleteUnlinkedBundle
                 }
+
                 RuntimeEvidenceLinkDisposition.PRESERVE -> preservationSignals += 1
+
                 RuntimeEvidenceLinkDisposition.NONE -> Unit
             }
             activeLeases -= 1

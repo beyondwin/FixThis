@@ -42,6 +42,7 @@ internal object FeedbackSessionHandoffMutation {
         val updatedItems = session.items.map { item ->
             when {
                 item.itemId !in selectedIds -> item
+
                 item.delivery == FeedbackDelivery.DRAFT -> item.copy(
                     delivery = FeedbackDelivery.SENT,
                     handoffBatchId = batch.batchId,
@@ -50,6 +51,7 @@ internal object FeedbackSessionHandoffMutation {
                     status = AnnotationStatusDto.READY,
                     updatedAtEpochMillis = now,
                 )
+
                 else -> item.copy(
                     handoffBatchId = batch.batchId,
                     lastHandedOffAtEpochMillis = now,

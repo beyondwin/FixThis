@@ -21,22 +21,27 @@ internal object SourceRiskClassifier {
                 flags.add(SourceCandidateRisk.ARBITRARY_LITERAL)
                 confidence = ceiling(confidence, SelectionConfidence.LOW)
             }
+
             profile.isUntypedFallbackOnly -> {
                 flags.add(SourceCandidateRisk.UNTYPED_FALLBACK)
                 confidence = ceiling(confidence, SelectionConfidence.LOW)
             }
+
             profile.isNearbyOnly -> {
                 flags.add(SourceCandidateRisk.NEARBY_ONLY)
                 confidence = ceiling(confidence, SelectionConfidence.LOW)
             }
+
             profile.isActivityOnly -> {
                 flags.add(SourceCandidateRisk.ACTIVITY_ONLY)
                 confidence = ceiling(confidence, SelectionConfidence.LOW)
             }
+
             profile.hasArbitraryLiteral && !profile.hasSelectedTestTag && !profile.hasStrictCompTag -> {
                 flags.add(SourceCandidateRisk.ARBITRARY_LITERAL)
                 confidence = ceiling(confidence, SelectionConfidence.MEDIUM)
             }
+
             profile.isTextOnly -> {
                 flags.add(SourceCandidateRisk.TEXT_ONLY)
                 confidence = ceiling(confidence, SelectionConfidence.MEDIUM)

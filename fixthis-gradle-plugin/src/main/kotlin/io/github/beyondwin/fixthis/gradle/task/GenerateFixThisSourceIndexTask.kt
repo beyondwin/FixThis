@@ -123,9 +123,11 @@ abstract class GenerateFixThisSourceIndexTask : DefaultTask() {
         val extensionSet = extensions.toSet()
         return when {
             isFile && extension in extensionSet -> listOf(this)
+
             isDirectory -> walkTopDown()
                 .filter { it.isFile && it.extension in extensionSet }
                 .toList()
+
             else -> emptyList()
         }
     }

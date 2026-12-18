@@ -12,6 +12,7 @@ pluginManagement {
                 "com.android.application",
                 "com.android.library",
                 -> overrideAgpVersion.orNull?.let { useVersion(it) }
+
                 "org.jetbrains.kotlin.android",
                 "org.jetbrains.kotlin.jvm",
                 "org.jetbrains.kotlin.plugin.compose",

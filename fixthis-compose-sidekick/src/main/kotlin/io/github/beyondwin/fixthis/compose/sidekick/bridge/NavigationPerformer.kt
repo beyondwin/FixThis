@@ -76,6 +76,7 @@ class AndroidNavigationPerformer(
 
         when (request.action) {
             BridgeNavigationAction.BACK -> dispatchBack(decorView)
+
             BridgeNavigationAction.TAP -> {
                 val x = request.x ?: error("Tap navigation requires x")
                 val y = request.y ?: error("Tap navigation requires y")
@@ -84,6 +85,7 @@ class AndroidNavigationPerformer(
                 }
                 dispatchTap(decorView, x, y)
             }
+
             BridgeNavigationAction.SWIPE -> {
                 val direction = request.direction ?: error("Swipe navigation requires direction")
                 val distance = request.distance ?: (minOf(width, height) * DefaultSwipeDistanceFraction)
@@ -131,14 +133,17 @@ class AndroidNavigationPerformer(
                 endX = startX
                 endY = startY - distance
             }
+
             BridgeSwipeDirection.DOWN -> {
                 endX = startX
                 endY = startY + distance
             }
+
             BridgeSwipeDirection.LEFT -> {
                 endX = startX - distance
                 endY = startY
             }
+
             BridgeSwipeDirection.RIGHT -> {
                 endX = startX + distance
                 endY = startY

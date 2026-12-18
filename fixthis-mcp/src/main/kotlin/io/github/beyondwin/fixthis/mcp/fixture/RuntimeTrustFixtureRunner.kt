@@ -175,6 +175,7 @@ class RuntimeTrustFixtureRunner(
         val areaTag = selector.visualAreaOfTestTag
         val resolved = when {
             selector.visualArea != null -> null
+
             else -> resolveTargetWithCaptureRetry(
                 runtime,
                 sessionId,

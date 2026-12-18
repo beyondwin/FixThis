@@ -316,6 +316,7 @@ internal fun String.commentRanges(): List<IntRange> {
                 ranges += index..lineEnd
                 index = lineEnd + 1
             }
+
             this[index] == '/' && this[index + 1] == '*' -> {
                 val commentStart = index
                 index += 2
@@ -326,10 +327,12 @@ internal fun String.commentRanges(): List<IntRange> {
                             depth += 1
                             index += 2
                         }
+
                         this[index] == '*' && this[index + 1] == '/' -> {
                             depth -= 1
                             index += 2
                         }
+
                         else -> index += 1
                     }
                 }
@@ -337,6 +340,7 @@ internal fun String.commentRanges(): List<IntRange> {
                 ranges += commentStart..commentEnd
                 index = commentEnd + 1
             }
+
             else -> index += 1
         }
     }

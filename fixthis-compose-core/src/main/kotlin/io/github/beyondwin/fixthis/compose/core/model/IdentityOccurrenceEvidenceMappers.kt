@@ -45,8 +45,11 @@ internal fun OccurrenceEvidence.toOccurrence(): Occurrence = Occurrence(
     signature = OccurrenceSignature(
         type = when (signatureType) {
             DomainOccurrenceSignatureType.IDENTITY_HINT -> OccurrenceSignatureType.IDENTITY_HINT
+
             DomainOccurrenceSignatureType.TEST_TAG -> OccurrenceSignatureType.TEST_TAG
+
             DomainOccurrenceSignatureType.ROLE_PLUS_TEXT -> OccurrenceSignatureType.ROLE_PLUS_TEXT
+
             DomainOccurrenceSignatureType.ROLE_PLUS_CONTENT_DESCRIPTION ->
                 OccurrenceSignatureType.ROLE_PLUS_CONTENT_DESCRIPTION
         },
@@ -60,8 +63,11 @@ internal fun Occurrence.toOccurrenceEvidence(): OccurrenceEvidence = OccurrenceE
     basis = basis,
     signatureType = when (signature.type) {
         OccurrenceSignatureType.IDENTITY_HINT -> DomainOccurrenceSignatureType.IDENTITY_HINT
+
         OccurrenceSignatureType.TEST_TAG -> DomainOccurrenceSignatureType.TEST_TAG
+
         OccurrenceSignatureType.ROLE_PLUS_TEXT -> DomainOccurrenceSignatureType.ROLE_PLUS_TEXT
+
         OccurrenceSignatureType.ROLE_PLUS_CONTENT_DESCRIPTION ->
             DomainOccurrenceSignatureType.ROLE_PLUS_CONTENT_DESCRIPTION
     },
