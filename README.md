@@ -74,7 +74,7 @@ Do not configure release builds. Do not commit .fixthis/.
 user-wide Codex configuration. To limit changes, choose `--target claude`,
 `--target codex` or `--target cursor`. Preview writes with `--dry-run`.
 
-Restart Claude Code or Codex if prompted. Run `fixthis doctor --project-dir . --json`
+Restart Claude Code, Codex, or Cursor if prompted. Run `fixthis doctor --project-dir . --json`
 to check the app and device. The [setup guide](docs/getting-started/add-to-your-app.md)
 covers missing metadata, build variants and manual installation.
 

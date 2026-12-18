@@ -309,7 +309,7 @@ const FirstHandoffFailureCatalog = Object.freeze({
     state: "RESTART_REQUIRED",
     cause: "Verify report says the current agent cannot call FixThis MCP tools yet.",
     verify: "fixthis install-agent --project-dir . --target all --verify --json",
-    fix: "Restart Claude Code or Codex so the new FixThis MCP config is loaded.",
+    fix: "Restart Claude Code, Codex, or Cursor so the new FixThis MCP config is loaded.",
     nextAction: "Restart agent",
   },
   mcp_transport_failure: {

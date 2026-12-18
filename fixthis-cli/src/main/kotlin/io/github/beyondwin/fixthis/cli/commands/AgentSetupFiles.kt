@@ -83,11 +83,12 @@ internal object AgentSetupFiles {
 
         1. Run `fixthis doctor --project-dir . --json`.
         2. Use the doctor JSON readiness result as the source of truth.
-        3. Restart Claude Code or Codex if MCP config was written.
+        3. Restart Claude Code, Codex, or Cursor if MCP config was written.
         4. Use MCP tool `fixthis_open_feedback_console`.
 
-        If doctor reports `NEEDS_INSTALL` or generated metadata is missing, run
-        `./gradlew fixthisSetup` and then rerun
+        If doctor reports `NEEDS_INSTALL`, follow its `fix`. If only the generated
+        metadata is missing and the FixThis Gradle plugin is applied, run
+        `./gradlew fixthisSetup` instead. Then rerun
         `fixthis doctor --project-dir . --json`.
 
         Never add FixThis to release builds. Do not commit `.fixthis/`.
@@ -151,7 +152,7 @@ internal object AgentSetupFiles {
             )
             put(
                 "restartGuidance",
-                "Restart Claude Code / Codex to reload MCP config before opening the feedback console.",
+                "Restart Claude Code, Codex, or Cursor to reload MCP config before opening the feedback console.",
             )
             put(
                 "recovery",

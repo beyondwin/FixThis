@@ -83,7 +83,7 @@ class InitAgentCommandTest {
         assertTrue(setupGuide.isFile)
         val setupText = setupGuide.readText()
         assertTrue(setupText.contains("fixthis doctor --project-dir . --json"))
-        assertTrue(setupText.contains("Restart Claude Code or Codex"))
+        assertTrue(setupText.contains("Restart Claude Code, Codex, or Cursor"))
         assertTrue(setupText.contains("fixthis_open_feedback_console"))
         assertTrue(setupText.contains("If doctor reports `NEEDS_INSTALL`"))
         assertFalse(setupText.contains("fixthis init --agent --project-dir ."))

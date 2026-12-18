@@ -19,6 +19,9 @@ import kotlinx.serialization.json.put
 import java.io.File
 import kotlin.system.exitProcess
 
+// Targets whose MCP config a running agent reads only at startup.
+private val McpConfigTargets = setOf("claude", "codex", "cursor")
+
 class SetupCommand : CoreCliktCommand(name = "setup") {
     private val packageName by option("--package", help = "Android application id for generated MCP config")
     private val projectDir by option("--project-dir", help = "Project root containing .fixthis/project.json").default(".")
@@ -152,7 +155,7 @@ private fun installAgentTopLevelReadiness(
         cause = "FixThis setup completed; verify the debug app before opening the console.",
     ).copy(
         verify = "fixthis doctor --project-dir ${root.absolutePath} --json",
-        fix = "Run doctor, restart Claude Code or Codex if MCP config changed, then open the feedback console.",
+        fix = "Run doctor, restart Claude Code, Codex, or Cursor if MCP config changed, then open the feedback console.",
         nextAction = "fixthis doctor --project-dir ${root.absolutePath} --json",
     )
 }
@@ -275,9 +278,7 @@ class InstallAgentCommand : CoreCliktCommand(name = "install-agent") {
             applied = report.applied,
             skipped = report.skipped,
             errors = report.errors,
-            mcpConfigChanged = report.applied.any {
-                it.target == "claude" || it.target == "codex" || it.target == "cursor"
-            },
+            mcpConfigChanged = report.applied.any { it.target in McpConfigTargets },
         )
         val doctorReport = if (verify && !dryRun && report.errors.isEmpty()) {
             DoctorService().run(packageName = packageName, projectRoot = root)
@@ -306,7 +307,7 @@ class InstallAgentCommand : CoreCliktCommand(name = "install-agent") {
                 val applied = report.applied
                 val errors = report.errors
                 val reportReadiness = installAgentTopLevelReadiness(root, skippedAll, errors)
-                val restartRequired = applied.any { it.target == "claude" || it.target == "codex" }
+                val restartRequired = applied.any { it.target in McpConfigTargets }
                 echo(
                     InstallAgentJsonReport.render(
                         applied = applied,
@@ -314,7 +315,7 @@ class InstallAgentCommand : CoreCliktCommand(name = "install-agent") {
                         errors = errors,
                         next = listOf(
                             "fixthis doctor --project-dir ${root.absolutePath} --json",
-                            "# Restart Claude Code / Codex to reload MCP config",
+                            "# Restart Claude Code, Codex, or Cursor to reload MCP config",
                             "fixthis_open_feedback_console",
                         ),
                         readiness = reportReadiness,

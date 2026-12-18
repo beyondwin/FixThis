@@ -107,7 +107,7 @@
     <ID>MaxLineLength:BridgeProtocolVersionSyncTest.kt$BridgeProtocolVersionSyncTest$"fixthis-compose-sidekick/src/main/kotlin/io/github/beyondwin/fixthis/compose/sidekick/bridge/BridgeProtocol.kt"</ID>
     <ID>MaxLineLength:CompactHandoffRenderer.kt$CompactHandoffRenderer$appendCompactItem(globalCounter, annotation, isOverlapGroup, label, isLeader, groupSize, dupRefMarker, sourceRoot)</ID>
     <ID>MaxLineLength:CompactHandoffRenderer.kt$CompactHandoffRenderer$appendLine(" note: $groupSize markers map to same call site — likely list-rendered; disambiguate by instance index")</ID>
-    <ID>MaxLineLength:CompactHandoffRenderer.kt$CompactHandoffRenderer$appendLine(" on_complete: fixthis_resolve_feedback({sessionId, itemId, status: resolved|wont_fix|needs_clarification, summary})")</ID>
+    <ID>MaxLineLength:CompactHandoffRenderer.kt$CompactHandoffRenderer$appendLine(" on_user_request: fixthis_resolve_feedback({sessionId, itemId, status: resolved|wont_fix|needs_clarification, summary})")</ID>
     <ID>MaxLineLength:CompactHandoffRendererTest.kt$CompactHandoffRendererTest$"Expected ' note: treat as low-confidence' immediately after candidate line but got: '$noteLine'\nFull output:\n$markdown"</ID>
     <ID>MaxLineLength:CompactHandoffRendererTest.kt$CompactHandoffRendererTest$"Expected canonical item's ui line to NOT have duplicate-of-marker suffix but got: '$canonicalUiLine'\nFull output:\n$markdown"</ID>
     <ID>MaxLineLength:CompactHandoffRendererTest.kt$CompactHandoffRendererTest$"Expected duplicate item's ui line to NOT contain 'instance ' (duplicate suppresses instance label) but got: '$dupUiLine'\nFull output:\n$markdown"</ID>

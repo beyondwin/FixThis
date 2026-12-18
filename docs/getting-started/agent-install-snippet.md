@@ -18,7 +18,7 @@ When asked to add FixThis, work from the Android project root.
 3. Run `fixthis install-agent --project-dir . --target all --verify --json`.
    Use `--skip-gradle-plugin` if the plugin is already applied.
 4. Check `readiness.state` and follow `actions[]` in order. For a blocking
-   user action, report the exact step. Restart Claude Code or Codex if
+   user action, report the exact step. Restart Claude Code, Codex, or Cursor if
    requested. Leave `agent_after_restart` actions for the new process.
 5. Call `fixthis_open_feedback_console` only when `readyForMcpTooling` is true.
    For a separate device check, run `fixthis doctor --project-dir . --json`.

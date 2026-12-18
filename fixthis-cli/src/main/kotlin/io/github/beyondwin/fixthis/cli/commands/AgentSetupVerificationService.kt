@@ -164,7 +164,7 @@ private object AgentSetupActionPlanner {
         id = "restart-agent",
         actor = AgentSetupActionContract.USER,
         kind = AgentSetupActionContract.MANUAL,
-        reason = "Restart Claude Code or Codex so the new FixThis MCP config is loaded.",
+        reason = "Restart Claude Code, Codex, or Cursor so the new FixThis MCP config is loaded.",
         blocksProgress = true,
     )
 

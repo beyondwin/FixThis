@@ -15,7 +15,7 @@ function indexOfCommand(text, command) {
 
 const canonicalInstall = 'fixthis install-agent --project-dir . --target all --verify --json';
 const canonicalDoctor = 'fixthis doctor --project-dir . --json';
-const restartLine = 'Restart Claude Code or Codex';
+const restartLine = 'Restart Claude Code, Codex, or Cursor';
 const consoleTool = 'fixthis_open_feedback_console';
 const actionContract = 'actions[]';
 const readinessGate = 'readyForMcpTooling';

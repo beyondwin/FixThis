@@ -1924,7 +1924,7 @@ class CompactHandoffRendererTest {
         val markdown = CompactHandoffRenderer.render(session)
         assertTrue(markdown.contains("agent_protocol:"), markdown)
         assertTrue(markdown.contains("before_work: fixthis_claim_feedback"), markdown)
-        assertTrue(markdown.contains("on_complete: fixthis_resolve_feedback"), markdown)
+        assertTrue(markdown.contains("on_user_request: fixthis_resolve_feedback"), markdown)
         assertTrue(markdown.contains("session_id: sess-123"), markdown)
     }
 

@@ -82,7 +82,7 @@ internal class SetupService(
         }
         emit("")
         emit("Next for agents:")
-        emit("  1. Restart Claude Code or Codex so the MCP config is reloaded.")
+        emit("  1. Restart Claude Code, Codex, or Cursor so the MCP config is reloaded.")
         emit("  2. Run `fixthis doctor --project-dir ${request.projectRoot.absolutePath}`.")
         emit("  3. Open the console with `fixthis_open_feedback_console`.")
     }

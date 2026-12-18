@@ -52,7 +52,7 @@ issue includes evidence for this path:
 README agent block
 -> fixthis install-agent --project-dir . --target all
 -> fixthis doctor --project-dir . --json
--> restart Claude Code or Codex when MCP config changed
+-> restart Claude Code, Codex, or Cursor when MCP config changed
 -> fixthis_open_feedback_console
 -> Save to MCP
 -> agent-readable sent feedback

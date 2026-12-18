@@ -5,9 +5,10 @@ Entry point for Claude Code in this repository. Follow [AGENTS.md](AGENTS.md).
 ## Pointers
 
 - **Build, test, console rebundle, lint commands** → [`CONTRIBUTING.md`](CONTRIBUTING.md)
-- **Final verification before PRs** → run the full Gradle matrix, console
-  asset check, console JS syntax check, console JS harnesses, and
-  `git diff --check` from [`CONTRIBUTING.md`](CONTRIBUTING.md#required-local-checks).
+- **Verification** → follow the routed checks in [`AGENTS.md`](AGENTS.md#verify).
+  Before pushing run `npm run prepush`; before a release PR run
+  `npm run release:check`, which is the full gate
+  ([`CONTRIBUTING.md`](CONTRIBUTING.md#required-local-checks)).
 - **Restart loop after Kotlin changes** → run `bash scripts/restart-console.sh`
   (add `--with-app` to also reinstall the sample APK). Kotlin server code is
   pinned in the JAR; the console JS is live-reloaded under
