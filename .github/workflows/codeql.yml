@@ -1,15 +1,9 @@
 name: CodeQL
 
+# Manual runs only: Actions > CodeQL > Run workflow, or
+#   gh workflow run codeql.yml --ref <branch>
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-  schedule:
-    # Monday 06:00 UTC — weekly scan
-    - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

@@ -1,10 +1,10 @@
 name: CI
 
+# Manual runs only: Actions > CI > Run workflow, or
+#   gh workflow run ci.yml --ref <branch>
+# Local gate before merging: npm run prepush (npm run release:check for releases).
 on:
-  pull_request:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

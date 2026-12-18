@@ -14,6 +14,9 @@ This tracker separates three states:
   changed. `admin action pending` means repo evidence is ready but the setting
   has not been recorded here as flipped.
 
+`CI` and `CodeQL` are `workflow_dispatch` only: pull requests and pushes do
+not start them, so observation counts grow only from runs started by hand.
+
 The observation script currently reports workflow-level observation. Rows for
 individual commands inside `.github/workflows/ci.yml` must not be promoted
 solely from aggregate workflow-level observation unless the maintainer also
@@ -21,10 +24,10 @@ confirms the exact GitHub status-check names to require.
 
 | Check | Workflow or status source | Observation evidence | Ready to require? | Enforcement status |
 |---|---|---|---|---|
-| `Gradle verification` | `.github/workflows/ci.yml` (`gradle-verification`) | live PR check | after 7 consecutive green runs | admin action pending |
-| `Console JavaScript` | `.github/workflows/ci.yml` (`console-js`) | live PR check | after 7 consecutive green runs | admin action pending |
-| `Analyze (java-kotlin)` | `.github/workflows/codeql.yml` | live PR check | after 7 consecutive green runs | admin action pending |
-| `Analyze (javascript-typescript)` | `.github/workflows/codeql.yml` | live PR check | after 7 consecutive green runs | admin action pending |
+| `Gradle verification` | `.github/workflows/ci.yml` (`gradle-verification`) | manual run only | after 7 consecutive green runs | admin action pending |
+| `Console JavaScript` | `.github/workflows/ci.yml` (`console-js`) | manual run only | after 7 consecutive green runs | admin action pending |
+| `Analyze (java-kotlin)` | `.github/workflows/codeql.yml` | manual run only | after 7 consecutive green runs | admin action pending |
+| `Analyze (javascript-typescript)` | `.github/workflows/codeql.yml` | manual run only | after 7 consecutive green runs | admin action pending |
 | Nightly connected tests | `.github/workflows/connected-tests.yml` | 0/14, counted from 2026-12-18 | no - scheduled device workflow still requires separate maintainer discussion before branch protection | informational only |
 | Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | 0/1, counted from 2026-12-18 | no - scheduled compatibility workflow still requires separate maintainer discussion before branch protection | informational only |
 

@@ -85,7 +85,7 @@ Before tagging:
 - [ ] Whitespace clean: `git diff --check`
 - [ ] Gradle help has no deprecation warnings when build logic changed: `./gradlew help --warning-mode all --no-daemon`
 - [ ] Connected smoke harness on a real device or unlocked emulator: `scripts/fixthis-smoke.sh --package io.github.beyondwin.fixthis.sample`
-- [ ] CI green on `main` for the commit you're about to tag: see `.github/workflows/ci.yml`
+- [ ] CI green on `main` for the commit you're about to tag. CI runs only by hand: `gh workflow run ci.yml --ref main`, then check the run (see `.github/workflows/ci.yml`)
 - [ ] `CHANGELOG.md` "Unreleased" section reviewed for accuracy
 - [ ] No `TODO` / `FIXME` / `// TEMP` markers in code paths shipped this release (`grep -rn TODO src/main`)
 - [ ] [`release-readiness.md`](release-readiness.md) blockers all checked
@@ -130,7 +130,7 @@ Before tagging:
    git commit -m "release: X.Y.Z"
    ```
 
-5. After the release PR is merged and the required checks are green,
+5. After the release PR is merged and a manually started CI run on `main` is green,
    synchronize local `main` with the protected remote branch and tag exactly
    the commit at `origin/main`:
 
