@@ -31,6 +31,12 @@ Canonical contract for PRs targeting `main`. GitHub does not enforce these
 yet. Live context names and enforcement status:
 [`docs/contributing/required-checks.md`](docs/contributing/required-checks.md).
 
+`CI` and `CodeQL` run only when started by hand (Actions > Run workflow, or
+`gh workflow run ci.yml --ref <branch>` / `gh workflow run codeql.yml --ref <branch>`).
+Pull requests and pushes do not start them. Before merging, run
+`npm run prepush` locally, or `npm run release:check` for a release, and start
+the workflows by hand when you want GitHub-hosted evidence.
+
 | Check | Workflow | Status |
 |---|---|---|
 | `Gradle verification` | `.github/workflows/ci.yml` (`gradle-verification`) | Required |

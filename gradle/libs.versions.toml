@@ -22,8 +22,24 @@ ktlint = "1.4.1"
 detekt = "1.23.7"
 versionsPlugin = "0.52.0"
 binaryCompatibility = "0.18.2"
+# Patched floors for vulnerable transitive build and test dependencies.
+# AGP, Spotless, and Robolectric pull older versions; see build.gradle.kts.
+pinBouncyCastle = "1.85"
+pinGuava = "33.7.2-jre"
+pinJose4j = "0.9.6"
+pinJdom2 = "2.0.6.1"
+pinCommonsLang3 = "3.18.0"
+pinJgit = "6.10.1.202505221210-r"
 
 [libraries]
+pin-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "pinBouncyCastle" }
+pin-bcpkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", version.ref = "pinBouncyCastle" }
+pin-bcutil = { group = "org.bouncycastle", name = "bcutil-jdk18on", version.ref = "pinBouncyCastle" }
+pin-guava = { group = "com.google.guava", name = "guava", version.ref = "pinGuava" }
+pin-jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "pinJose4j" }
+pin-jdom2 = { group = "org.jdom", name = "jdom2", version.ref = "pinJdom2" }
+pin-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "pinCommonsLang3" }
+pin-jgit = { group = "org.eclipse.jgit", name = "org.eclipse.jgit", version.ref = "pinJgit" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidxCore" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-startup = { group = "androidx.startup", name = "startup-runtime", version.ref = "startup" }
