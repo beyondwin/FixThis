@@ -99,6 +99,9 @@ allprojects {
                     "ktlint_standard_comment-wrapping" to "disabled",
                     // inline `/* name */` comments inside generic argument lists are kept
                     "ktlint_standard_type-argument-comment" to "disabled",
+                    // ktlint 1.8 would add a blank line between multi-line `when` branches;
+                    // keep branches compact as before (line budgets in ArchitectureHotspotBudgetTest)
+                    "ktlint_standard_blank-line-between-when-conditions" to "disabled",
                 ),
             )
         }
@@ -116,9 +119,34 @@ allprojects {
     }
 }
 
+val kotlinConsumerApi =
+    org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+        .fromVersion(libs.versions.kotlinConsumerApi.get())
+val kotlinConsumerStdlib = libs.versions.kotlinConsumerStdlib.get()
+
 subprojects {
     group = fixthisGroup.get()
     version = fixthisVersion.get()
+
+    // The repo builds with a newer Kotlin compiler than apps must use.
+    // Compiling for the documented minimum language and API level, and
+    // depending on that stdlib, keeps the published sidekick, core and Gradle
+    // plugin readable by Kotlin 2.2 apps and loadable on Gradle 9.0.
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
+        compilerOptions {
+            languageVersion.set(kotlinConsumerApi)
+            apiVersion.set(kotlinConsumerApi)
+        }
+    }
+    // AGP's built-in Kotlin registers the `kotlin` extension for library
+    // modules too, so the sidekick gets the same stdlib floor.
+    listOf("org.jetbrains.kotlin.jvm", "com.android.library").forEach { pluginId ->
+        pluginManager.withPlugin(pluginId) {
+            extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension> {
+                coreLibrariesVersion = kotlinConsumerStdlib
+            }
+        }
+    }
 
     plugins.withId("maven-publish") {
         apply(plugin = "signing")

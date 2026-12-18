@@ -63,8 +63,9 @@ this tracker as follows:
 - Connected and compatibility runs up to 2026-12-17 reported success even when
   the tests or builds failed. The observation script ignores them, and CI and
   CodeQL runs from before 2026-12-17.
-- Detekt 1.23.7 still hits a Gradle 10 deprecation in
-  `ReportingExtension.file(String)` during `:fixthis-mcp:detekt`. Re-check on
-  the next Detekt before Gradle 10.
+- Detekt 1.23.8 still hits a Gradle 10 deprecation in
+  `ReportingExtension.file(String)` and a Gradle 11 deprecation in
+  `Configuration.setVisible(boolean)` when it is applied. Both come from the
+  Detekt plugin; move to Detekt 2 before Gradle 10.
 - `npm run detekt:baseline:check` ratchets baselines. Lower the budget when
   a count drops. Raising a budget needs a review explanation.

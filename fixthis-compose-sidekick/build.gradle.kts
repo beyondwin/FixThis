@@ -64,9 +64,10 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.manifest)
 }
 
-val emptyJavadocJar by tasks.registering(Jar::class) {
-    archiveClassifier.set("javadoc")
-}
+val emptyJavadocJar =
+    tasks.register<Jar>("emptyJavadocJar") {
+        archiveClassifier.set("javadoc")
+    }
 
 abstract class GenerateSidekickBuildInfoResourcesTask : org.gradle.api.DefaultTask() {
     @get:org.gradle.api.tasks.OutputDirectory
@@ -185,21 +186,22 @@ val robolectricAndroidAll =
 
 val robolectricDependencyDir = layout.buildDirectory.dir("robolectric-android-all")
 
-val syncRobolectricAndroidAll by tasks.registering(Sync::class) {
-    val jarFiles = robolectricAndroidAllVersions.map { version -> "android-all-instrumented-$version.jar" }
-    val targetDir = robolectricDependencyDir
-    // Skip, without resolving anything, when a cache already restored every jar.
-    onlyIf("an android-all jar is missing") {
-        jarFiles.any { name ->
-            !targetDir
-                .get()
-                .file(name)
-                .asFile.isFile
+val syncRobolectricAndroidAll =
+    tasks.register<Sync>("syncRobolectricAndroidAll") {
+        val jarFiles = robolectricAndroidAllVersions.map { version -> "android-all-instrumented-$version.jar" }
+        val targetDir = robolectricDependencyDir
+        // Skip, without resolving anything, when a cache already restored every jar.
+        onlyIf("an android-all jar is missing") {
+            jarFiles.any { name ->
+                !targetDir
+                    .get()
+                    .file(name)
+                    .asFile.isFile
+            }
         }
+        from(robolectricAndroidAll)
+        into(robolectricDependencyDir)
     }
-    from(robolectricAndroidAll)
-    into(robolectricDependencyDir)
-}
 
 tasks.withType<Test>().configureEach {
     dependsOn(syncRobolectricAndroidAll)

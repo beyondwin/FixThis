@@ -1,4 +1,4 @@
-/**
+/*
  * JS-source contract tests for the sessions-polling subsystem.
  *
  * These tests read the bundled `console/app.js` resource as a UTF-8 string and

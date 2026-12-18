@@ -64,28 +64,29 @@ val resolvedBuildEpochMs: Long =
         (System.currentTimeMillis() / 60_000L) * 60_000L
     }
 
-val generateBuildInfo by tasks.registering {
-    val outputDir = layout.buildDirectory.dir("generated/source/buildinfo/main/kotlin")
-    val sha = resolvedGitSha
-    val epoch = resolvedBuildEpochMs
-    outputs.dir(outputDir)
-    inputs.property("gitSha", sha)
-    inputs.property("buildEpoch", epoch)
-    doLast {
-        outputDir.get().asFile.deleteRecursively()
-        val target = outputDir.get().file("io/github/beyondwin/fixthis/mcp/BuildInfo.kt").asFile
-        target.parentFile.mkdirs()
-        target.writeText(
-            """
-            package io.github.beyondwin.fixthis.mcp
-            object BuildInfo {
-                val BUILD_EPOCH_MS: Long = ${epoch}L
-                val GIT_SHA: String = "$sha"
-            }
-            """.trimIndent(),
-        )
+val generateBuildInfo =
+    tasks.register("generateBuildInfo") {
+        val outputDir = layout.buildDirectory.dir("generated/source/buildinfo/main/kotlin")
+        val sha = resolvedGitSha
+        val epoch = resolvedBuildEpochMs
+        outputs.dir(outputDir)
+        inputs.property("gitSha", sha)
+        inputs.property("buildEpoch", epoch)
+        doLast {
+            outputDir.get().asFile.deleteRecursively()
+            val target = outputDir.get().file("io/github/beyondwin/fixthis/mcp/BuildInfo.kt").asFile
+            target.parentFile.mkdirs()
+            target.writeText(
+                """
+                package io.github.beyondwin.fixthis.mcp
+                object BuildInfo {
+                    val BUILD_EPOCH_MS: Long = ${epoch}L
+                    val GIT_SHA: String = "$sha"
+                }
+                """.trimIndent(),
+            )
+        }
     }
-}
 
 kotlin.sourceSets.named("main") {
     kotlin.srcDir(generateBuildInfo.map { it.outputs.files })

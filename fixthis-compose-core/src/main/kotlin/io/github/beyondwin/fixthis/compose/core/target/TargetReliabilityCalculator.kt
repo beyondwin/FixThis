@@ -132,8 +132,7 @@ object TargetReliabilityCalculator {
     }
 }
 
-private fun SourceCandidate.hasLowMargin(): Boolean = scoreMargin != null &&
-    scoreMargin < LOW_MARGIN_THRESHOLD ||
+private fun SourceCandidate.hasLowMargin(): Boolean = (scoreMargin != null && scoreMargin < LOW_MARGIN_THRESHOLD) ||
     SourceCandidateRisk.AMBIGUOUS in riskFlags
 
 private fun FixThisRect.containsCenterOf(other: FixThisRect): Boolean {

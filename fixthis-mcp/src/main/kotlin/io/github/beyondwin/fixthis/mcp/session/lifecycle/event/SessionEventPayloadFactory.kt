@@ -11,7 +11,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.put
 
-/**
+/*
  * JSON configuration used to serialize every event-log payload.
  *
  * INVARIANT: the resulting JSON is a persisted compatibility contract — field

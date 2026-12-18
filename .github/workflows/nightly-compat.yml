@@ -1,7 +1,8 @@
 name: Scheduled compatibility matrix
 
-# Build the sample at the AGP and Kotlin minimums and probe newer Kotlin
-# and Compose versions documented in docs/reference/compatibility.md.
+# Build the sample at the AGP minimum and with a newer Compose BOM, and
+# build an app on older Kotlin versions against the published artifacts,
+# as documented in docs/reference/compatibility.md.
 # A failed assembly fails its job and prints dependency diagnostics. These
 # jobs do not block pull requests.
 
@@ -56,7 +57,7 @@ jobs:
           ./gradlew -PoverrideAgpVersion=9.0.0 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
   kotlin-lower-bound:
-    name: Kotlin lower bound (assembleDebug)
+    name: Kotlin lower bound consumer (assembleDebug)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -80,19 +81,29 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x ./gradlew
 
-      - name: Assemble debug against Kotlin lower bound
+      # This repository builds with a newer Kotlin than apps must use, and
+      # Gradle's own API needs that newer compiler. So publish the artifacts
+      # with the pinned toolchain and build an app that consumes them.
+      - name: Publish artifacts to a scratch repository
+        run: >-
+          ./gradlew :fixthis-compose-core:publishToMavenLocal
+          :fixthis-compose-sidekick:publishToMavenLocal
+          :fixthis-gradle-plugin:publishToMavenLocal
+          -PFIXTHIS_VERSION=0.0.0-compat -Dmaven.repo.local="$RUNNER_TEMP/compat-m2" --no-daemon
+
+      - name: Assemble the consumer fixture with Kotlin 2.2.0
         id: assemble
-        run: ./gradlew -PoverrideKotlinVersion=2.2.0 :app:assembleDebug --no-daemon
+        run: ./gradlew -p fixtures/kotlin-consumer -PfixthisRepo="$RUNNER_TEMP/compat-m2" -PfixthisVersion=0.0.0-compat -PkotlinVersion=2.2.0 :app:assembleDebug --no-daemon
 
       - name: Diagnostic on failure
         if: failure() && steps.assemble.outcome == 'failure'
         run: |
-          echo "::error::Kotlin lower-bound assembleDebug failed."
+          echo "::error::Kotlin lower-bound consumer assembleDebug failed."
           ./gradlew --version || true
-          ./gradlew -PoverrideKotlinVersion=2.2.0 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
+          ./gradlew -p fixtures/kotlin-consumer -PfixthisRepo="$RUNNER_TEMP/compat-m2" -PfixthisVersion=0.0.0-compat -PkotlinVersion=2.2.0 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
-  kotlin-forward-smoke:
-    name: Kotlin 2.3 forward smoke (assembleDebug)
+  kotlin-2-3-consumer:
+    name: Kotlin 2.3 consumer (assembleDebug)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -116,16 +127,26 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x ./gradlew
 
-      - name: Assemble debug against Kotlin 2.3.20
+      # This repository builds with a newer Kotlin than apps must use, and
+      # Gradle's own API needs that newer compiler. So publish the artifacts
+      # with the pinned toolchain and build an app that consumes them.
+      - name: Publish artifacts to a scratch repository
+        run: >-
+          ./gradlew :fixthis-compose-core:publishToMavenLocal
+          :fixthis-compose-sidekick:publishToMavenLocal
+          :fixthis-gradle-plugin:publishToMavenLocal
+          -PFIXTHIS_VERSION=0.0.0-compat -Dmaven.repo.local="$RUNNER_TEMP/compat-m2" --no-daemon
+
+      - name: Assemble the consumer fixture with Kotlin 2.3.20
         id: assemble
-        run: ./gradlew -PoverrideKotlinVersion=2.3.20 :app:assembleDebug --no-daemon
+        run: ./gradlew -p fixtures/kotlin-consumer -PfixthisRepo="$RUNNER_TEMP/compat-m2" -PfixthisVersion=0.0.0-compat -PkotlinVersion=2.3.20 :app:assembleDebug --no-daemon
 
       - name: Diagnostic on failure
         if: failure() && steps.assemble.outcome == 'failure'
         run: |
-          echo "::error::Kotlin 2.3.20 assembleDebug failed."
+          echo "::error::Kotlin 2.3.20 consumer assembleDebug failed."
           ./gradlew --version || true
-          ./gradlew -PoverrideKotlinVersion=2.3.20 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
+          ./gradlew -p fixtures/kotlin-consumer -PfixthisRepo="$RUNNER_TEMP/compat-m2" -PfixthisVersion=0.0.0-compat -PkotlinVersion=2.3.20 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
   compose-forward-smoke:
     name: Compose BOM forward smoke (assembleDebug)

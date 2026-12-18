@@ -153,7 +153,7 @@ object NodeSelector {
         val dx = bounds.centerX - tap.xInWindow
         val dy = bounds.centerY - tap.yInWindow
         val distance = kotlin.math.sqrt(dx * dx + dy * dy)
-        return (12.0 - (distance / 24.0)).coerceAtLeast(0.0).toDouble()
+        return (12.0 - (distance / 24.0)).coerceAtLeast(0.0)
     }
 
     private fun isRootLike(node: FixThisNode, largestAreaAtPoint: Float): Boolean {
