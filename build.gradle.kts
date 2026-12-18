@@ -116,9 +116,33 @@ allprojects {
     }
 }
 
+val kotlinConsumerApi =
+    org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+        .fromVersion(libs.versions.kotlinConsumerApi.get())
+val kotlinConsumerStdlib = libs.versions.kotlinConsumerStdlib.get()
+
 subprojects {
     group = fixthisGroup.get()
     version = fixthisVersion.get()
+
+    // The repo builds with a newer Kotlin compiler than apps must use.
+    // Compiling for the documented minimum language and API level, and
+    // depending on that stdlib, keeps the published sidekick, core and Gradle
+    // plugin readable by Kotlin 2.2 apps and loadable on Gradle 9.0.
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
+        compilerOptions {
+            languageVersion.set(kotlinConsumerApi)
+            apiVersion.set(kotlinConsumerApi)
+            // Kotlin 2.5 deprecates language version 2.2. Keep that warning out
+            // of every compile until the documented minimum moves to 2.3.
+            freeCompilerArgs.add("-Xsuppress-version-warnings")
+        }
+    }
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension> {
+            coreLibrariesVersion = kotlinConsumerStdlib
+        }
+    }
 
     plugins.withId("maven-publish") {
         apply(plugin = "signing")

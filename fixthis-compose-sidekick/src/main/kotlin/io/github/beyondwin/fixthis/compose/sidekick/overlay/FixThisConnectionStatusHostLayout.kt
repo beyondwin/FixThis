@@ -110,7 +110,7 @@ internal class FixThisConnectionStatusHostLayout(
 
     private fun pillBackground(color: Int): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        cornerRadius = resources.displayMetrics.density.times(999).toFloat()
+        cornerRadius = resources.displayMetrics.density.times(999)
         setColor(color)
     }
 

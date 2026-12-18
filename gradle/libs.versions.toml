@@ -2,25 +2,29 @@
 androidCompileSdk = "34"
 androidTargetSdk = "34"
 androidMinSdk = "23"
-agp = "9.1.1"
-kotlin = "2.2.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
+# Published modules compile for this Kotlin language/API level and depend
+# on this stdlib, so apps on the documented minimum Kotlin can read them.
+kotlinConsumerApi = "2.2"
+kotlinConsumerStdlib = "2.2.21"
 composeBom = "2025.01.01"
 androidxCore = "1.13.1"
 activityCompose = "1.9.0"
 startup = "1.2.0"
 serialization = "1.9.0"
 coroutines = "1.10.2"
-clikt = "5.0.3"
+clikt = "5.2.1"
 junit = "4.13.2"
 androidxJunit = "1.3.0"
 espresso = "3.7.0"
 lifecycle = "2.8.7"
-androidxTestCore = "1.6.1"
+androidxTestCore = "1.7.0"
 robolectric = "4.16.1"
-spotless = "7.0.2"
+spotless = "8.12.0"
 ktlint = "1.4.1"
-detekt = "1.23.7"
-versionsPlugin = "0.52.0"
+detekt = "1.23.8"
+versionsPlugin = "0.67.0"
 binaryCompatibility = "0.18.2"
 # Patched floors for vulnerable transitive build and test dependencies.
 # AGP, Spotless, and Robolectric pull older versions; see build.gradle.kts.
@@ -69,7 +73,7 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-gradle-plugin-publish = { id = "com.gradle.plugin-publish", version = "1.3.1" }
+gradle-plugin-publish = { id = "com.gradle.plugin-publish", version = "2.2.1" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 versions = { id = "com.github.ben-manes.versions", version.ref = "versionsPlugin" }
