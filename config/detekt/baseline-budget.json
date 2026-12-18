@@ -3,6 +3,6 @@
   "config/detekt/baseline-fixthis-cli.xml": 34,
   "config/detekt/baseline-fixthis-compose-core.xml": 30,
   "config/detekt/baseline-fixthis-compose-sidekick.xml": 29,
-  "config/detekt/baseline-fixthis-gradle-plugin.xml": 3,
+  "config/detekt/baseline-fixthis-gradle-plugin.xml": 22,
   "config/detekt/baseline-fixthis-mcp.xml": 109
 }

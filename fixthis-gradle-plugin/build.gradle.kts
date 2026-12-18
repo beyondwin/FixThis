@@ -119,7 +119,10 @@ fun requestedDetektTask(taskName: String): Boolean {
         task.startsWith("detekt", ignoreCase = true)
 }
 
-if (gradle.startParameter.taskNames.any(::requestedDetektTask)) {
+// The main build includes this one, and only the main build sees the requested task names.
+val requestedTaskNames = generateSequence(gradle) { it.parent }.flatMap { it.startParameter.taskNames }
+
+if (requestedTaskNames.any(::requestedDetektTask)) {
     apply(plugin = "io.gitlab.arturbosch.detekt")
     extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
         buildUponDefaultConfig = true
