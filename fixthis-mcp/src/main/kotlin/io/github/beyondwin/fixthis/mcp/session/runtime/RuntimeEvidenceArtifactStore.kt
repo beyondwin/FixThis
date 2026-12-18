@@ -1,6 +1,6 @@
 package io.github.beyondwin.fixthis.mcp.session.runtime
 
-import io.github.beyondwin.fixthis.cli.fixThisJson
+import io.github.beyondwin.fixthis.mcp.session.dto.sessionJson
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.nio.charset.StandardCharsets
@@ -232,7 +232,7 @@ internal class FileRuntimeEvidenceArtifactStore(
                 )
             },
         )
-        return fixThisJson.encodeToString(RuntimeEvidenceArtifactManifest.serializer(), manifest)
+        return sessionJson.encodeToString(RuntimeEvidenceArtifactManifest.serializer(), manifest)
             .toByteArray(StandardCharsets.UTF_8)
     }
 

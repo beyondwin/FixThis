@@ -1,15 +1,13 @@
 package io.github.beyondwin.fixthis.mcp.session
 
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
-import io.github.beyondwin.fixthis.mcp.session.dto.toDomainSnapshot
-import io.github.beyondwin.fixthis.mcp.session.dto.toSnapshotDto
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * Verifies that [SnapshotDto] supports the SIF-1 extension fields added in Bridge
+ * Verifies that [SnapshotDto] supports the screen fingerprint fields added in Bridge
  * protocol 1.3 while remaining backwards-compatible with 1.2 payloads.
  *
  * The eight new fields (orientation, widthPx, heightPx, densityDpi, windowMode,
@@ -77,34 +75,5 @@ class SnapshotDtoSerializationTest {
         assertEquals(true, decoded.systemUiVisible)
         assertEquals("STATUS_BAR", decoded.systemUiKind)
         assertEquals("abc123", decoded.fingerprint)
-    }
-
-    @Test
-    fun `domain mapper round-trips snapshot integrity fields`() {
-        val original = SnapshotDto(
-            screenId = "screen-3",
-            capturedAtEpochMillis = 3333L,
-            activityName = "io.github.beyondwin.fixthis.DetailActivity",
-            displayName = "DetailActivity",
-            orientation = "REVERSE_LANDSCAPE",
-            widthPx = 2400,
-            heightPx = 1080,
-            densityDpi = 440,
-            windowMode = "SPLIT_SCREEN",
-            systemUiVisible = false,
-            systemUiKind = "GESTURAL_NAV",
-            fingerprint = "fingerprint-123",
-        )
-
-        val roundTripped = original.toDomainSnapshot().toSnapshotDto()
-
-        assertEquals("REVERSE_LANDSCAPE", roundTripped.orientation)
-        assertEquals(2400, roundTripped.widthPx)
-        assertEquals(1080, roundTripped.heightPx)
-        assertEquals(440, roundTripped.densityDpi)
-        assertEquals("SPLIT_SCREEN", roundTripped.windowMode)
-        assertEquals(false, roundTripped.systemUiVisible)
-        assertEquals("GESTURAL_NAV", roundTripped.systemUiKind)
-        assertEquals("fingerprint-123", roundTripped.fingerprint)
     }
 }

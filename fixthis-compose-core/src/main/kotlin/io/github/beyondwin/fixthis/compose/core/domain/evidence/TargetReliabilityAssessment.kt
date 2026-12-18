@@ -1,11 +1,17 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.domain.evidence
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
+
+@Deprecated(UNUSED_BY_FIXTHIS)
 data class TargetReliabilityAssessment(
     val confidence: TargetConfidence = TargetConfidence.UNKNOWN,
     val reasons: List<TargetReliabilityReason> = emptyList(),
     val warnings: List<TargetReliabilityWarning> = emptyList(),
 )
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class TargetConfidence {
     HIGH,
     MEDIUM,
@@ -13,6 +19,7 @@ enum class TargetConfidence {
     UNKNOWN,
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class TargetReliabilityReason {
     STRICT_COMPOSABLE_IDENTITY,
     MEANINGFUL_COMPOSE_NODE,
@@ -23,6 +30,7 @@ enum class TargetReliabilityReason {
     REDACTED_TEXT_REDUCED_EVIDENCE,
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class TargetReliabilityWarning {
     VISUAL_AREA_ONLY,
     NO_MEANINGFUL_COMPOSE_TARGET,

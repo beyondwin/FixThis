@@ -2,7 +2,8 @@ name: Scheduled compatibility matrix
 
 # Build the sample at the AGP and Kotlin minimums and probe newer Kotlin
 # and Compose versions documented in docs/reference/compatibility.md.
-# Assembly failures are informational and trigger dependency diagnostics.
+# A failed assembly fails its job and prints dependency diagnostics. These
+# jobs do not block pull requests.
 
 on:
   schedule:
@@ -45,13 +46,12 @@ jobs:
 
       - name: Assemble debug against AGP lower bound
         id: assemble
-        continue-on-error: true
         run: ./gradlew -PoverrideAgpVersion=9.0.0 :app:assembleDebug --no-daemon
 
       - name: Diagnostic on failure
-        if: steps.assemble.outcome == 'failure'
+        if: failure() && steps.assemble.outcome == 'failure'
         run: |
-          echo "::warning::AGP lower-bound assembleDebug failed. Informational only."
+          echo "::error::AGP lower-bound assembleDebug failed."
           ./gradlew --version || true
           ./gradlew -PoverrideAgpVersion=9.0.0 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
@@ -82,13 +82,12 @@ jobs:
 
       - name: Assemble debug against Kotlin lower bound
         id: assemble
-        continue-on-error: true
         run: ./gradlew -PoverrideKotlinVersion=2.2.0 :app:assembleDebug --no-daemon
 
       - name: Diagnostic on failure
-        if: steps.assemble.outcome == 'failure'
+        if: failure() && steps.assemble.outcome == 'failure'
         run: |
-          echo "::warning::Kotlin lower-bound assembleDebug failed. Informational only."
+          echo "::error::Kotlin lower-bound assembleDebug failed."
           ./gradlew --version || true
           ./gradlew -PoverrideKotlinVersion=2.2.0 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
@@ -119,13 +118,12 @@ jobs:
 
       - name: Assemble debug against Kotlin 2.3.20
         id: assemble
-        continue-on-error: true
         run: ./gradlew -PoverrideKotlinVersion=2.3.20 :app:assembleDebug --no-daemon
 
       - name: Diagnostic on failure
-        if: steps.assemble.outcome == 'failure'
+        if: failure() && steps.assemble.outcome == 'failure'
         run: |
-          echo "::warning::Kotlin 2.3.20 assembleDebug failed. Informational only."
+          echo "::error::Kotlin 2.3.20 assembleDebug failed."
           ./gradlew --version || true
           ./gradlew -PoverrideKotlinVersion=2.3.20 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true
 
@@ -159,12 +157,11 @@ jobs:
 
       - name: Assemble debug against a newer Compose BOM with compileSdk 35
         id: assemble
-        continue-on-error: true
         run: ./gradlew -PoverrideComposeBomVersion=2026.01.00 -PoverrideAndroidCompileSdk=35 :app:assembleDebug --no-daemon
 
       - name: Diagnostic on failure
-        if: steps.assemble.outcome == 'failure'
+        if: failure() && steps.assemble.outcome == 'failure'
         run: |
-          echo "::warning::Compose BOM forward smoke failed. Informational only."
+          echo "::error::Compose BOM forward smoke failed."
           ./gradlew --version || true
           ./gradlew -PoverrideComposeBomVersion=2026.01.00 -PoverrideAndroidCompileSdk=35 :app:dependencies --configuration debugRuntimeClasspath --no-daemon || true

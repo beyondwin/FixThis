@@ -143,7 +143,7 @@ function createDraftApiAdapter({ fetchImpl = fetch, consoleToken = null } = {}) 
   };
 }
 
-// Stale-draft (HTTP 412) resolver. Spec S1.4.5: open `staleDraftConflict`
+// Stale-draft (HTTP 412) resolver: open `staleDraftConflict`
 // boundary dialog with three buttons. Result object shape:
 //   { action: 'overwrite', retry: () => Promise<saveResult> }
 //   { action: 'useServer', serverDraft: <SessionDto> }

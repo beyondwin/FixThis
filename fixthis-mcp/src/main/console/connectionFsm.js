@@ -5,7 +5,7 @@
 // previously held as module-level lets in state.js. No DOM, fetch, timers,
 // or globals here.
 //
-// Action set (per console-state-machine-expansion §3.2):
+// Action set:
 //   LAUNCH_REQUESTED       — user requested app launch
 //   LAUNCH_SUCCEEDED       — launch RPC returned a status
 //   LAUNCH_FAILED          — launch RPC failed
@@ -21,19 +21,6 @@
 // of truth from creation):
 //   STATUS_RECEIVED         — a full /api/connection status payload arrived
 //   POLLING_PAUSED_CHANGED  — sessions polling backed off / resumed
-//
-// MaxHeartbeatFailures is exposed as a constant; consumers may import via the
-// IIFE-shared lexical scope (no module object exists at runtime).
-
-const MaxHeartbeatFailures = 3;
-
-const ConnectionLifecycle = Object.freeze({
-  WELCOME: 'welcome',
-  STARTING: 'starting',
-  READY: 'ready',
-  RECONNECT: 'reconnect',
-  ERROR: 'error',
-});
 
 function createInitialConnectionState() {
   return Object.freeze({

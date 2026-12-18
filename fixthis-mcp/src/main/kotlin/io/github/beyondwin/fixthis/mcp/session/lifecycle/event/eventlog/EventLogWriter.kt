@@ -1,16 +1,10 @@
 package io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog
 
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-
-private val eventLogJson = Json {
-    encodeDefaults = true
-    ignoreUnknownKeys = true
-}
 
 enum class EventLogDurability {
     Durable,

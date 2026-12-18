@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadConsoleSymbols } from './console-test-loader.mjs';
 
-// Spec S1.4.5 / Task 4 (Design §5):
+// Stale draft contract:
 // - When saveDraftWorkspace returns 412 with body
 //   `{state:'STALE_PREVIEW', readiness, serverDraft}`, the client opens the
 //   `staleDraftConflict` boundary dialog with the three labelled buttons.

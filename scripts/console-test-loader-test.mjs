@@ -7,36 +7,26 @@ import {
 } from './console-test-loader.mjs';
 
 test('consoleModuleSourceOrder expands dependencies before requested modules', () => {
-  const order = consoleModuleSourceOrder(['domain/consoleReducer.js']);
-  const reducerIndex = order.indexOf('domain/consoleReducer.js');
-  assert.ok(reducerIndex >= 0, 'requested reducer module is present');
-  assert.ok(
-    order.indexOf('domain/workspaceState.js') >= 0 &&
-      order.indexOf('domain/workspaceState.js') < reducerIndex,
-    'workspaceState dependency precedes reducer',
-  );
-  assert.ok(
-    order.indexOf('domain/consoleAppState.js') >= 0 &&
-      order.indexOf('domain/consoleAppState.js') < reducerIndex,
-    'consoleAppState dependency precedes reducer',
-  );
+  const order = consoleModuleSourceOrder(['draftStorageAdapter.js']);
+  const requested = order.indexOf('draftStorageAdapter.js');
+  const dependency = order.indexOf('domain/consoleBoundary.js');
+  assert.ok(requested >= 0, 'requested module is present');
+  assert.ok(dependency >= 0 && dependency < requested, 'its dependency comes first');
 });
 
 test('loadConsoleSymbols returns requested symbols from evaluated modules', () => {
   const m = loadConsoleSymbols({
-    modules: ['undoRedo.js'],
-    symbols: ['createHistory', 'recordAdd', 'undo', 'redo'],
+    modules: ['draftWorkspaceHistory.js'],
+    symbols: ['createEmptyDraftHistory', 'recordDraftAdd', 'undoDraftHistory'],
   });
-  const history = m.createHistory();
-  m.recordAdd(history, { itemId: 'item-1' });
+  const history = m.recordDraftAdd(m.createEmptyDraftHistory(), { draftItemId: 'draft-1' });
   assert.equal(history.undoStack.length, 1);
-  assert.equal(typeof m.undo, 'function');
-  assert.equal(typeof m.redo, 'function');
+  assert.equal(typeof m.undoDraftHistory, 'function');
 });
 
 test('loadConsoleSymbols fails with a clear error for unknown symbols', () => {
   assert.throws(
-    () => loadConsoleSymbols({ modules: ['undoRedo.js'], symbols: ['doesNotExist'] }),
+    () => loadConsoleSymbols({ modules: ['draftWorkspaceHistory.js'], symbols: ['doesNotExist'] }),
     /Console symbol not found: doesNotExist/,
   );
 });

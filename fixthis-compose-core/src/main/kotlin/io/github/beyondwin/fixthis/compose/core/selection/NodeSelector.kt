@@ -1,5 +1,8 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.selection
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import io.github.beyondwin.fixthis.compose.core.model.FixThisNode
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.compose.core.model.ScopeCandidate
@@ -12,12 +15,14 @@ import io.github.beyondwin.fixthis.compose.core.model.TapPoint
 import io.github.beyondwin.fixthis.compose.core.model.TreeKind
 import kotlin.math.roundToInt
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 data class SelectionOptions(
     val maxCandidates: Int = 5,
     val maxNearbyNodes: Int = 12,
     val nearbyRadiusPx: Float = 480f,
 )
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 data class SelectionResult(
     val selectedNode: FixThisNode?,
     val candidatesAtPoint: List<ScoredFixThisNode>,
@@ -26,6 +31,7 @@ data class SelectionResult(
     val selection: SelectionInfo,
 )
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 object NodeSelector {
     fun select(
         nodes: List<FixThisNode>,

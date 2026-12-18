@@ -4,7 +4,7 @@ import com.github.ajalt.clikt.core.CliktError
 import java.io.File
 
 /**
- * Atomic two-phase commit transaction for [SetupWritePlan]s.
+ * Atomic two-phase commit transaction for [SetupWritePlan]s. See ADR-0010.
  *
  * Phase 1 stages every write to `<configFile>.fixthis-staging` (fsync'd), Phase 1.5 snapshots existing
  * targets into `<configFile>.fixthis-rollback`, and Phase 2 commits via `ATOMIC_MOVE` (falling back to
@@ -54,7 +54,7 @@ internal class TwoPhaseConfigCommit(
 
         // Phase 1.5: snapshot existing targets into rollback files BEFORE first move.
         // Wrapped to bound the failure surface — copyTo can fail mid-loop on permissions,
-        // disk-full, or symlink edge cases (impl-details §3).
+        // disk-full, or symlink edge cases.
         val rollbacks = mutableMapOf<SetupWritePlan, File?>()
         try {
             staged.forEach { (plan, _) ->

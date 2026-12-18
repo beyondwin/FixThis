@@ -63,6 +63,11 @@ interface AdbFacade {
     fun forDevice(serial: String?): AdbFacade = this
     fun execute(arguments: List<String>, limits: AdbExecutionLimits): AdbExecutionResult = error("Bounded ADB execution is unsupported")
     fun runAsCat(packageName: String, path: String): String
+
+    /**
+     * The focused window line, empty when the device prints none, or null when the lookup failed.
+     * Newer Android versions never print it here, so the preview does not have it either.
+     */
     fun currentFocusOutput(): String? = null
     fun forward(localPort: Int, socketAddress: String)
     fun removeForward(localPort: Int)
@@ -126,6 +131,7 @@ class Adb(
             .lineSequence()
             .firstOrNull { line -> line.contains("mCurrentFocus=") }
             ?.trim()
+            .orEmpty()
     }.getOrNull()
 
     override fun pull(androidPath: String, destination: File) {

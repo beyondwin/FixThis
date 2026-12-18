@@ -145,7 +145,7 @@ test("release docs use the current SemVer heading and no pre-1.0 exception", () 
   const processDoc = read("docs/contributing/release-process.md");
 
   assert.doesNotMatch(changelog, /Until the first `1\.0\.0` external release/);
-  assert.match(processDoc, /## v0\.2\.0 — 2026-MM-DD/);
+  assert.match(processDoc, /## vX\.Y\.Z — 2026-MM-DD/);
   assert.doesNotMatch(processDoc, /## \[0\.2\.0\] - 2026-MM-DD/);
 });
 

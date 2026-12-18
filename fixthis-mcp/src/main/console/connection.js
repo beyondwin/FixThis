@@ -244,7 +244,7 @@
               } else if (state.preview) {
                 state.preview.stale = false;
               }
-              // SIF-5: also evaluate time-based + disconnect-based staleness on every
+              // Also evaluate time-based + disconnect-based staleness on every
               // status tick. OR'd with the activity-drift result above so existing
               // semantics are preserved.
               if (state.preview) {
@@ -385,7 +385,7 @@
 
             async function captureScreen() {
               if (!state.session) {
-                showStatus('Connect to a session before capturing a screen.', { variant: 'warn', durationMs: 3000 });
+                showStatus('Connect to a session before capturing a screen.', { variant: 'warning', durationMs: 3000 });
                 return;
               }
               await refreshPreview();

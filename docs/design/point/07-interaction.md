@@ -14,7 +14,7 @@
 | 핀 또는 목록 선택 | 같은 항목을 펼치고 대응 핀을 강조한다. 작은 창은 편집 서랍을 연다. | 원래 선택자로 돌아갈 수 있게 한다. 새 핀이나 기기 탭 생성 금지 |
 | 작성 중 원격 갱신 | 현재 세션·항목을 확인하고 변경된 정보만 반영 | 텍스트 조합, 선택 범위, 스크롤을 보존한다. 잠금 전환 시 사유를 알린다. |
 
-노드 판정은 [annotations.js](../../../fixthis-mcp/src/main/console/annotations.js)의 merged / unmerged 노드 수집, UID 중복 제거, 면적과 기존 순서 비교를 따른다. 드래그 경계는 [기존 이벤트 처리](../../../fixthis-mcp/src/main/console/presentation/canonicalRenderingView.js)를 기준으로 한다. 8 × 8과 8 × 7은 각각 별도 테스트다.
+노드 판정은 [annotations.js](../../../fixthis-mcp/src/main/console/annotations.js)의 merged / unmerged 노드 수집, UID 중복 제거, 면적과 기존 순서 비교를 따른다. 드래그 경계는 [기존 이벤트 처리](../../../fixthis-mcp/src/main/console/rendering.js)를 기준으로 한다. 8 × 8과 8 × 7은 각각 별도 테스트다.
 
 ## 키보드
 

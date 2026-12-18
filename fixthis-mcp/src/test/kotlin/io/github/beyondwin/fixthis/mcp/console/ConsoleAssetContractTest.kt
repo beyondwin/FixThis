@@ -197,7 +197,6 @@ class ConsoleAssetContractTest {
         val persistSavedEvidenceItem = javascriptFunctionBody(html, "persistSavedEvidenceItem")
 
         assertTrue(toolbarAnnotationCounts.contains("const annotations = toolbarAnnotations();"))
-        assertFalse(toolbarAnnotationCounts.contains("const summary = selectedHistorySummary();"))
         assertFalse(html.contains("function focusCommentInputAtEnd(commentInput)"))
         assertFalse(renderAnnotationDetail.contains("focusCommentInputAtEnd(commentInput);"))
         assertFalse(renderAnnotationDetail.contains("commentInput.focus();"))
@@ -559,10 +558,7 @@ class ConsoleAssetContractTest {
         assertTrue(html.contains("historyOpenCount"))
         assertTrue(html.contains("historyDoneCount"))
         assertTrue(html.contains("renderHistoryStrip"))
-        assertTrue(html.contains("formatItemLabel"))
-        assertTrue(html.contains("function findScreen"))
         assertTrue(html.contains("function targetLabel"))
-        assertTrue(html.contains("function sourceHintLabel"))
         assertTrue(html.contains("function escapeHtmlValue(value)"))
         assertTrue(html.contains("escapeHtmlValue(item.comment)"))
         assertFalse(html.contains("id=\"modeSelect\""))
@@ -760,14 +756,12 @@ class ConsoleAssetContractTest {
         assertTrue(html.contains("deletePendingFeedbackItem"))
         assertTrue(html.contains("renderSavedEvidenceGroups"))
         assertTrue(html.contains("const DefaultLivePreviewIntervalMs = 1000"))
-        assertTrue(html.contains("const MinLivePreviewIntervalMs = 1000"))
         assertTrue(html.contains("<option value=\"1000\" selected>1s</option>"))
         assertTrue(html.contains("const PreviewIntervalStorageKey = 'fixthis.previewIntervalMs.v2'"))
         assertFalse(html.contains("id=\"sessionMeta\""))
         assertFalse(html.contains("function formatSessionHeader"))
         assertTrue(html.contains("startDraftAnnotationFlow"))
         assertTrue(html.contains("createAnnotationFromSelection"))
-        assertTrue(html.contains("savePendingFeedbackItems"))
         assertFalse(html.contains("modeSelect"))
         assertFalse(html.contains("modeNavigate"))
         assertFalse(html.contains("id=\"addFlowButton\""))
@@ -860,7 +854,6 @@ class ConsoleAssetContractTest {
         assertTrue(renderSavedEvidenceGroups.contains("firstLine(item.comment || 'No comment')"))
         assertFalse(renderSavedEvidenceGroups.contains("evidence-card"))
         assertFalse(renderSavedEvidenceGroups.contains("screenshot attached"))
-        assertFalse(renderSavedEvidenceGroups.contains("sourceHintLabel(item)"))
     }
 
     @Test
@@ -877,9 +870,7 @@ class ConsoleAssetContractTest {
         assertTrue(html.contains("class=\"ts-meta\""))
         assertTrue(html.contains("class=\"ts-hint\""))
         assertTrue(html.contains("sessionSummaries: []"))
-        assertTrue(html.contains("function selectedHistorySummary()"))
         assertTrue(html.contains("function toolbarAnnotationCounts()"))
-        assertFalse(toolbarAnnotationCounts.contains("const summary = selectedHistorySummary();"))
         assertFalse(toolbarAnnotationCounts.contains("open: historyOpenCount(summary)"))
         assertFalse(toolbarAnnotationCounts.contains("resolved: historyDoneCount(summary)"))
         assertTrue(html.contains("state.sessionSummaries = sessionSummaries;"))
@@ -955,9 +946,6 @@ class ConsoleAssetContractTest {
     fun consoleHtmlImplementsSnapshotSelectionModes() {
         val html = ConsoleSourceFixtures.readAll()
 
-        assertTrue(html.contains("let draftFlowState"))
-        assertTrue(html.contains("let draftPinsState"))
-        assertTrue(html.contains("let draftSelectionState"))
         assertTrue(html.contains("finishAreaSelection"))
         assertTrue(html.contains("selectNodeAtPoint"))
         assertTrue(html.contains("nodesForHitTest"))
@@ -1062,7 +1050,7 @@ class ConsoleAssetContractTest {
 
     @Test
     fun consoleHtmlDeclaresPollingGlobals() {
-        // Per console-state-machine-expansion Task 4, the polling-owned state
+        // The polling-owned state
         // (lastSessionsEtag, lastSessionEtag, pendingMutationCount,
         // consecutivePollFailures, promptActionInFlight, sessionMutationGeneration)
         // moved from module-level lets in state.js into pollingFsm /

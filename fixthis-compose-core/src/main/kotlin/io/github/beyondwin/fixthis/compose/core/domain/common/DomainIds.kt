@@ -1,5 +1,8 @@
 package io.github.beyondwin.fixthis.compose.core.domain.common
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
+
+@Deprecated(UNUSED_BY_FIXTHIS)
 @JvmInline
 value class AnnotationId(val value: String) {
     init {
@@ -7,6 +10,7 @@ value class AnnotationId(val value: String) {
     }
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 @JvmInline
 value class SessionId(val value: String) {
     init {
@@ -14,6 +18,7 @@ value class SessionId(val value: String) {
     }
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 @JvmInline
 value class SnapshotId(val value: String) {
     init {

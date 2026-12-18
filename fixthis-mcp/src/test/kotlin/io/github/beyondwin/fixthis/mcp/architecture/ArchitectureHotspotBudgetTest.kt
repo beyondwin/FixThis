@@ -40,7 +40,7 @@ class ArchitectureHotspotBudgetTest {
         "${sidekickBridge}BridgeServer.kt" to 180,
         "${sidekickBridge}BridgeModels.kt" to 220,
         "${sidekickBridge}AndroidBridgeEnvironment.kt" to 180,
-        // Budget reflects Task 2's composed-method decomposition of score() (value-identical).
+        // Budget reflects the split of score() into smaller methods.
         "fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/source/SourceMatcher.kt" to 681,
         "fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/BridgeClient.kt" to 260,
         "${gradlePlugin}task/GenerateFixThisSourceIndexTask.kt" to 139,
@@ -52,7 +52,6 @@ class ArchitectureHotspotBudgetTest {
         "fixthis-mcp/src/main/console/presentation/annotationDetailView.js" to 534,
         "fixthis-mcp/src/main/console/main.js" to 460,
         "fixthis-mcp/src/main/console/state.js" to 470,
-        "fixthis-mcp/src/main/console/domain/consoleReducer.js" to 410,
     )
     private val testBudgets = mapOf(
         "fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/session/CompactHandoffRendererTest.kt" to 2_618,
@@ -92,7 +91,7 @@ class ArchitectureHotspotBudgetTest {
                 appendLine("Architecture hotspot budget exceeded.")
                 appendLine("These budgets are ratchets. If a file shrinks, lower the matching budget in the same commit.")
                 appendLine("If a file grows, prefer splitting responsibilities or recording a justified architecture decision instead of silently raising the budget.")
-                appendLine("For task routing, read docs/architecture/agent-code-compass.md.")
+                appendLine("For task routing, read docs/guides/project-map.md.")
                 appendLine()
                 append(offenders.joinToString(separator = "\n") { "${it.path} has ${it.lines} lines, budget is ${it.budget}" })
             },

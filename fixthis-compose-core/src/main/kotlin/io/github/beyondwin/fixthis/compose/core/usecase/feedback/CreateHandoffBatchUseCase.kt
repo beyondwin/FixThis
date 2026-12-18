@@ -1,11 +1,15 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.usecase.feedback
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import io.github.beyondwin.fixthis.compose.core.domain.annotation.AnnotationDelivery
 import io.github.beyondwin.fixthis.compose.core.domain.session.Session
 import io.github.beyondwin.fixthis.compose.core.domain.session.SessionHandoffBatch
 import io.github.beyondwin.fixthis.compose.core.domain.session.SessionRepository
 import io.github.beyondwin.fixthis.compose.core.domain.session.SessionStatus
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 class CreateHandoffBatchUseCase(
     private val sessions: SessionRepository,
     private val clock: () -> Long,

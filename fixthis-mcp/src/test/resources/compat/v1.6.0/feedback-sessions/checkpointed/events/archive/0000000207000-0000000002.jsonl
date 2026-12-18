@@ -1,0 +1,1 @@
+{"version":1,"eventId":"checkpointed-gen-3","sequenceNumber":2,"epochMillis":207000,"actor":"mcp","type":"deleteDraftItem","payload":{"sessionId":"checkpointed","itemId":"check-item-3"},"parentEventId":null}

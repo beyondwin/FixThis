@@ -9,16 +9,11 @@ import io.github.beyondwin.fixthis.mcp.session.handoff.FeedbackHandoffBatch
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.EventLogCheckpoint
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.EventLogReader
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.SessionEvent
+import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.eventLogJson
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionPersistence
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonPrimitive
-
-private val eventLogJson = Json {
-    encodeDefaults = true
-    ignoreUnknownKeys = true
-}
 
 private data class ReplayCheckpointRead(
     val checkpoint: EventLogCheckpoint?,

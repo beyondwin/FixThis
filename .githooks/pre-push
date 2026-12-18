@@ -8,5 +8,11 @@ if [[ "${FIXTHIS_SKIP_PRE_PUSH:-}" == "1" ]]; then
     exit 0
 fi
 
+# Git exports the pushing repository to hooks in linked worktrees. Tests that
+# create temporary repositories would otherwise commit to this one.
+while IFS= read -r name; do
+    unset "$name"
+done < <(git rev-parse --local-env-vars)
+
 echo "[pre-push] running prepush gate; set FIXTHIS_SKIP_PRE_PUSH=1 to bypass intentionally"
 npm run prepush

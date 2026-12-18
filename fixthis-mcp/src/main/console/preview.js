@@ -7,10 +7,6 @@
               return requestJson('/api/preview');
             }
 
-            function requestCanonicalPreviewCapture() {
-              // Canonical preview effects are disabled while legacy draft freeze owns runtime capture.
-            }
-
             function clearPreview() {
               previewUseCases.contextChanged();
               setConsolePreview(null);
@@ -93,16 +89,6 @@
               const stored = localStorage.getItem(PreviewIntervalStorageKey);
               previewIntervalSelect.value = stored || String(DefaultLivePreviewIntervalMs);
               if (!previewIntervalSelect.value) previewIntervalSelect.value = String(DefaultLivePreviewIntervalMs);
-            }
-
-            function visibleScreenNodeUids(screen) {
-              const uids = new Set();
-              if (!screen) return uids;
-              (screen.roots || []).forEach(root => {
-                (root.mergedNodes || []).forEach(node => { if (node?.uid) uids.add(node.uid); });
-                (root.unmergedNodes || []).forEach(node => { if (node?.uid) uids.add(node.uid); });
-              });
-              return uids;
             }
 
             function latestPersistedScreen() {

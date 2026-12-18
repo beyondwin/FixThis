@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { connect } from 'node:net';
 import { startFakeBridge } from './fakeBridgeServer.mjs';
 
 test('startFakeBridge serves the console index and closes cleanly', async () => {
@@ -68,4 +70,23 @@ test('fake bridge records handoff request count', async () => {
   } finally {
     await fixture.close();
   }
+});
+
+test('close finishes while a browser is reconnecting to the event stream', async () => {
+  const fixture = await startFakeBridge({ scenario: 'happy-path' });
+  const { port } = new URL(fixture.url);
+  // EventSource reconnects as soon as its stream ends, so a new request can
+  // already be in flight when the server starts waiting for connections.
+  const reconnecting = connect(Number(port), '127.0.0.1');
+  reconnecting.on('error', () => {});
+  await once(reconnecting, 'connect');
+  reconnecting.write('GET /api/events HTTP/1.1\r\nHost: 127.0.0.1\r\n');
+  await new Promise((resolve) => setTimeout(resolve, 50));
+
+  const closed = await Promise.race([
+    fixture.close().then(() => true),
+    new Promise((resolve) => setTimeout(resolve, 2000, false)),
+  ]);
+  reconnecting.destroy();
+  assert.equal(closed, true, 'close() must not wait for clients that never disconnect');
 });

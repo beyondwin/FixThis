@@ -1,6 +1,6 @@
 # Required Checks Observation Snapshot
 
-Last refreshed: 2026-07-05
+Last refreshed: 2026-12-17
 
 Refresh command:
 
@@ -16,10 +16,10 @@ branch-protection status name.
 
 | Workflow | First green in sample | Consecutive green | Required | Ready | Latest run |
 | --- | --- | ---: | ---: | --- | --- |
-| `.github/workflows/ci.yml` | 2026-05-19T04:01:48Z | 12 | 7 | yes | https://github.com/beyondwin/FixThis/actions/runs/28699201895 |
-| `.github/workflows/codeql.yml` | 2026-05-25T09:53:31Z | 17 | 7 | yes | https://github.com/beyondwin/FixThis/actions/runs/28699201898 |
-| `.github/workflows/connected-tests.yml` | 2026-06-15T09:52:57Z | 20 | 14 | yes | https://github.com/beyondwin/FixThis/actions/runs/28698007108 |
-| `.github/workflows/nightly-compat.yml` | 2026-05-12T06:08:10Z | 8 | 1 | yes | https://github.com/beyondwin/FixThis/actions/runs/28425957564 |
+| `.github/workflows/ci.yml` | 2026-05-26T04:56:09Z | 20 | 7 | no, latest run is from 2026-09-12 | https://github.com/beyondwin/FixThis/actions/runs/34688956668 |
+| `.github/workflows/codeql.yml` | 2026-07-14T14:54:14Z | 20 | 7 | no, not observed since it was enabled again | https://github.com/beyondwin/FixThis/actions/runs/39246516583 |
+| `.github/workflows/connected-tests.yml` | none | 0 | 14 | no | https://github.com/beyondwin/FixThis/actions/runs/39230143677 |
+| `.github/workflows/nightly-compat.yml` | none | 0 | 1 | no | https://github.com/beyondwin/FixThis/actions/runs/39390816629 |
 
 Next action: update `docs/contributing/required-checks.md` only where the
 workflow-level observation is enough for the branch-protection decision. For

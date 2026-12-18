@@ -68,8 +68,11 @@ jobs:
       - name: Check console JavaScript syntax
         run: node --check fixthis-mcp/src/main/resources/console/app.js
 
-      - name: Run release evidence contract tests
-        run: npm run release:v06:evidence:test
+      - name: Check compatibility docs against the version catalog
+        run: npm run release:compat:test
+
+      - name: Check release version sites
+        run: npm run release:version:check
 
       - name: Run agent bootstrap contract tests
         run: npm run docs:agent-bootstrap:test
@@ -85,6 +88,9 @@ jobs:
 
       - name: Run console JavaScript tests
         run: npm run console:test:all
+
+      - name: Run repository script tests
+        run: npm run scripts:test
 
       - name: Run smoke script tests
         run: node --test scripts/fixthis-smoke-test.mjs
@@ -126,6 +132,7 @@ jobs:
           ./gradlew \
             spotlessCheck \
             detekt \
+            :fixthis-compose-core:apiCheck \
             :fixthis-compose-core:test \
             :fixthis-cli:test \
             :fixthis-mcp:test \

@@ -60,7 +60,7 @@ class SourceCandidateSerializationTest {
         assertEquals(candidate, round)
         assertTrue(text.contains("\"ranking\""))
         assertTrue(text.contains("\"riskFlags\""))
-        // §12: stale=null must not appear in serialized output (encodeDefaults=false)
+        // stale=null must not appear in serialized output (encodeDefaults=false)
         assertTrue("stale=null should be omitted from JSON", !text.contains("\"stale\""))
         assertTrue("staleReason=null should be omitted from JSON", !text.contains("\"staleReason\""))
     }

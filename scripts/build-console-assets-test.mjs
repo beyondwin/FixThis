@@ -1,20 +1,40 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createConsoleBuildWorkspace } from './console-build-workspace.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const script = resolve(root, 'scripts/build-console-assets.mjs');
-const targetJs = resolve(root, 'fixthis-mcp/src/main/resources/console/app.js');
-const targetMeta = resolve(root, 'fixthis-mcp/src/main/resources/console/console-build-meta.json');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const trackedDirs = ['fixthis-mcp/src/main/console', 'fixthis-mcp/src/main/resources/console'];
+const trackedBefore = snapshotTrackedFiles();
+const { root, script, outputDir, dispose } = createConsoleBuildWorkspace();
+const targetJs = resolve(outputDir, 'app.js');
+const targetMeta = resolve(outputDir, 'console-build-meta.json');
+
+function snapshotTrackedFiles() {
+  const files = {};
+  for (const dir of trackedDirs) {
+    for (const entry of readdirSync(resolve(repoRoot, dir), { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const path = resolve(entry.parentPath ?? entry.path, entry.name);
+      files[path] = readFileSync(path).toString('base64');
+    }
+  }
+  return files;
+}
+
+after(() => {
+  dispose();
+  assert.deepEqual(snapshotTrackedFiles(), trackedBefore, 'build tests must not change tracked console files');
+});
 
 // Runtime diagnostics plus receipt reflection add bounded local evidence UI,
 // with narrow feature headroom.
-const RAW_BUDGET = 247_000;
-const GZIP_BUDGET = 62_500;
+const RAW_BUDGET = 195_000;
+const GZIP_BUDGET = 59_500;
 
 test('build script runs without arguments and produces app.js', () => {
   execFileSync('node', [script], { cwd: root, stdio: 'pipe' });
@@ -90,7 +110,7 @@ test('cycle in @requires aborts the build', async () => {
 
 test('build graph can include nested console modules', async () => {
   const { consoleSourceFiles } = await import('../scripts/build-console-assets.mjs');
-  const files = consoleSourceFiles(resolve(root, 'fixthis-mcp/src/main/console'));
+  const files = consoleSourceFiles(resolve(repoRoot, 'fixthis-mcp/src/main/console'));
   assert.ok(files.includes('main.js'), 'main.js should be discovered');
   assert.ok(
     files.some((name) => name.includes('/')) || files.every((name) => !name.includes('/')),
@@ -100,13 +120,13 @@ test('build graph can include nested console modules', async () => {
 
 test('parseRequires accepts nested module paths', async () => {
   const { parseRequires } = await import('../scripts/build-console-assets.mjs');
-  const deps = parseRequires('// @requires domain/consoleReducer.js, adapters/browserPorts.js\n');
-  assert.deepEqual(deps, ['domain/consoleReducer.js', 'adapters/browserPorts.js']);
+  const deps = parseRequires('// @requires domain/consoleBoundary.js, presentation/pinRail.js\n');
+  assert.deepEqual(deps, ['domain/consoleBoundary.js', 'presentation/pinRail.js']);
 });
 
 test('every console module except entry point carries a // @requires header', async () => {
   const { consoleSourceFiles } = await import('../scripts/build-console-assets.mjs');
-  const sourceDir = resolve(root, 'fixthis-mcp/src/main/console');
+  const sourceDir = resolve(repoRoot, 'fixthis-mcp/src/main/console');
   const files = consoleSourceFiles(sourceDir).filter((name) => name !== 'main.js');
   assert.ok(files.length >= 40, `expected >=40 non-entry modules, found ${files.length}`);
   const missing = [];
@@ -137,4 +157,24 @@ test('bundled JS parses as valid es2020 module', () => {
   const code = readFileSync(targetJs, 'utf8');
   // Pass through Node's parser via new Function (sloppy mode parse)
   assert.doesNotThrow(() => new Function(code), 'bundle has syntax error');
+});
+
+test('documented build commands produce the committed bundle', () => {
+  const guides = [
+    'AGENTS.md',
+    'CLAUDE.md',
+    'CONTRIBUTING.md',
+    'docs/reference/bridge-protocol.md',
+    'fixthis-mcp/AGENTS.md',
+  ];
+  for (const guide of guides) {
+    const text = readFileSync(resolve(repoRoot, guide), 'utf8');
+    assert.match(text, /FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts\/build-console-assets\.mjs/, guide);
+    // Without the flag, --check rejects the metadata written by a plain build.
+    assert.doesNotMatch(
+      text,
+      /(?<!FIXTHIS_BUNDLE_REPRODUCIBLE=1 )node scripts\/build-console-assets\.mjs(?! --(?:check|watch))/,
+      `${guide} must show the reproducible build command`,
+    );
+  }
 });

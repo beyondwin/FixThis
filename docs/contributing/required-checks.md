@@ -21,12 +21,12 @@ confirms the exact GitHub status-check names to require.
 
 | Check | Workflow or status source | Observation evidence | Ready to require? | Enforcement status |
 |---|---|---|---|---|
-| `Gradle verification` | `.github/workflows/ci.yml` (`gradle-verification`) | live PR check | yes | required |
-| `Console JavaScript` | `.github/workflows/ci.yml` (`console-js`) | live PR check | yes | required |
-| `Analyze (java-kotlin)` | `.github/workflows/codeql.yml` | live PR check | yes | required |
-| `Analyze (javascript-typescript)` | `.github/workflows/codeql.yml` | live PR check | yes | required |
-| Nightly connected tests | `.github/workflows/connected-tests.yml` | workflow observation ready: 20/14 green | no - scheduled device workflow still requires separate maintainer discussion before branch protection | informational only |
-| Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | workflow observation ready: 8/1 green | no - scheduled compatibility workflow still requires separate maintainer discussion before branch protection | informational only |
+| `Gradle verification` | `.github/workflows/ci.yml` (`gradle-verification`) | live PR check | after 7 consecutive green runs | admin action pending |
+| `Console JavaScript` | `.github/workflows/ci.yml` (`console-js`) | live PR check | after 7 consecutive green runs | admin action pending |
+| `Analyze (java-kotlin)` | `.github/workflows/codeql.yml` | live PR check | after 7 consecutive green runs | admin action pending |
+| `Analyze (javascript-typescript)` | `.github/workflows/codeql.yml` | live PR check | after 7 consecutive green runs | admin action pending |
+| Nightly connected tests | `.github/workflows/connected-tests.yml` | 0/14, counted from 2026-12-18 | no - scheduled device workflow still requires separate maintainer discussion before branch protection | informational only |
+| Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | 0/1, counted from 2026-12-18 | no - scheduled compatibility workflow still requires separate maintainer discussion before branch protection | informational only |
 
 ## How to Update This Table
 
@@ -52,8 +52,14 @@ this tracker as follows:
 - Observation comes from `scripts/required-checks-observation.mjs` on `main`.
 - PR-time window: 7 consecutive green runs. Scheduled workflows have longer
   windows and are not auto-promoted to branch protection.
-- Live required checks: `Gradle verification`, `Console JavaScript`,
-  `Analyze (java-kotlin)`, `Analyze (javascript-typescript)`.
+- Checks to require: `Gradle verification`, `Console JavaScript`,
+  `Analyze (java-kotlin)`, `Analyze (javascript-typescript)`. GitHub enforced
+  no status checks on `main` when last verified on 2026-12-17.
+- `CI` and `CodeQL` were disabled until 2026-12-17. `CI` had last run on
+  2026-09-12. Count the seven runs from the day they were enabled again.
+- Connected and compatibility runs up to 2026-12-17 reported success even when
+  the tests or builds failed. The observation script ignores them, and CI and
+  CodeQL runs from before 2026-12-17.
 - Detekt 1.23.7 still hits a Gradle 10 deprecation in
   `ReportingExtension.file(String)` during `:fixthis-mcp:detekt`. Re-check on
   the next Detekt before Gradle 10.

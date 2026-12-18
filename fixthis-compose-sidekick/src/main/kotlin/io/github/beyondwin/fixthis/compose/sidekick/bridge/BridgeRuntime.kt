@@ -72,7 +72,7 @@ internal object FixThisBridgeRuntime {
     }
 
     fun stopForTest() {
-        // stopForTest: runBlocking is permitted only here per spec §6.1.
+        // stopForTest: runBlocking is permitted only here.
         runBlocking(Dispatchers.IO) {
             // stopForTest
             mutex.withLock {

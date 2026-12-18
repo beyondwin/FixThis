@@ -2,10 +2,10 @@ package io.github.beyondwin.fixthis.mcp.session
 
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.compose.core.model.TargetReliabilityWarning
-import io.github.beyondwin.fixthis.mcp.console.AnnotationDraftDto
-import io.github.beyondwin.fixthis.mcp.console.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.draft.FeedbackDraftService
 import io.github.beyondwin.fixthis.mcp.session.draft.PreviewSaveFingerprintCheck
+import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDraftDto
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.EventLogReader
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.EventLogWriter
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore

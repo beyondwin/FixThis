@@ -9,8 +9,6 @@ const src = readFileSync(resolve(root, 'fixthis-mcp/src/main/console/connectionF
 const factory = new Function(`${src}; return {
   createInitialConnectionState,
   reduceConnection,
-  ConnectionLifecycle,
-  MaxHeartbeatFailures,
 };`);
 const m = factory();
 
@@ -175,10 +173,6 @@ test('reducer returns frozen state', () => {
   const s = m.createInitialConnectionState();
   const next = m.reduceConnection(s, { type: 'LAUNCH_REQUESTED' });
   assert.equal(Object.isFrozen(next), true);
-});
-
-test('MaxHeartbeatFailures is the spec constant 3', () => {
-  assert.equal(m.MaxHeartbeatFailures, 3);
 });
 
 test('HEARTBEAT_FAILED tracks lastHeartbeatError', () => {

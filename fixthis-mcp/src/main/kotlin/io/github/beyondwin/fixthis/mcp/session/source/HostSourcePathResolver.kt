@@ -32,6 +32,8 @@ class HostSourcePathResolver(projectRoot: File) {
                 val path = if (prefix == null) entry.file else "$prefix/${entry.file}"
                 add(path to HostSourcePathResolutionReason.SOURCE_ROOT)
             }
+            // Source indexes from plugins before v0.2.0 have no source root. Keep this
+            // while apps built with them must resolve.
             add(entry.file to HostSourcePathResolutionReason.LEGACY_ROOT)
         }
 

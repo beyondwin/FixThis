@@ -163,7 +163,6 @@ class ConsoleConnectionRoutesTest {
         assertTrue(friendlyErrorMessageBody.contains("DEVICE_NOT_AVAILABLE"))
         assertTrue(friendlyErrorMessageBody.contains("Check your phone, then try again."))
         assertTrue(showErrorBody.contains("friendlyErrorMessage"))
-        assertTrue(html.contains("draftPinsState = [];"))
         assertDoesNotClearDraftOrPreview("refreshPreview", refreshPreviewBody)
         assertDoesNotClearDraftOrPreview("friendlyErrorMessage", friendlyErrorMessageBody)
         assertDoesNotClearDraftOrPreview("showError", showErrorBody)

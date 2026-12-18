@@ -1,9 +1,9 @@
 package io.github.beyondwin.fixthis.mcp.session.runtime
 
 import io.github.beyondwin.fixthis.cli.runtime.CliRuntimeEvidenceContext
+import io.github.beyondwin.fixthis.mcp.session.bridge.RuntimeEvidenceBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
-import io.github.beyondwin.fixthis.mcp.tools.RuntimeEvidenceBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible

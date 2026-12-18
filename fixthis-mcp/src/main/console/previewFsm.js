@@ -7,7 +7,7 @@
 // previewRequestInFlightContextGeneration, previewZoom). No DOM,
 // fetch, timers, or globals here.
 //
-// Action set (per console-state-machine-expansion §3.3):
+// Action set:
 //   REQUEST_STARTED      — bump requestGeneration; capture (generation,
 //                          contextGeneration) into inFlight; lifecycle → REQUESTING
 //   REQUEST_SUCCEEDED    — applied only if BOTH action.generation and

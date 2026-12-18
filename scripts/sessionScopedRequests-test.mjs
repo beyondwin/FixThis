@@ -14,7 +14,7 @@ const draftRuntimeSource = readFileSync(resolve(root, 'fixthis-mcp/src/main/cons
 const pollingBrowserAdapterSource = readFileSync(resolve(root, 'fixthis-mcp/src/main/console/pollingBrowserAdapter.js'), 'utf8');
 const renderingSource = [
   'fixthis-mcp/src/main/console/presentation/previewRegionView.js',
-  'fixthis-mcp/src/main/console/presentation/canonicalRenderingView.js',
+  'fixthis-mcp/src/main/console/rendering.js',
 ].map(file => readFileSync(resolve(root, file), 'utf8')).join('\n');
 
 function body(source, signature) {

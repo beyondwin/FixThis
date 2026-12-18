@@ -2,17 +2,12 @@ package io.github.beyondwin.fixthis.mcp.session.lifecycle.event
 
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.SessionEvent
+import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.eventLogJson
 import io.github.beyondwin.fixthis.mcp.session.runtime.RuntimeEvidenceAttachment
 import io.github.beyondwin.fixthis.mcp.session.runtime.RuntimeEvidencePolicy
 import io.github.beyondwin.fixthis.mcp.session.runtime.RuntimeEvidenceStatus
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
-
-private val runtimeEvidenceReplayJson = Json {
-    encodeDefaults = true
-    ignoreUnknownKeys = true
-}
 
 internal object RuntimeEvidenceEventReplayer {
     fun apply(session: SessionDto, event: SessionEvent): SessionDto = when (event.type) {
@@ -22,7 +17,7 @@ internal object RuntimeEvidenceEventReplayer {
     }
 
     private fun applyCaptured(session: SessionDto, event: SessionEvent): SessionDto {
-        val payload = runtimeEvidenceReplayJson.decodeFromJsonElement(
+        val payload = eventLogJson.decodeFromJsonElement(
             RuntimeEvidenceCapturedPayload.serializer(),
             event.payload,
         )
@@ -39,7 +34,7 @@ internal object RuntimeEvidenceEventReplayer {
     }
 
     private fun applyPolicy(session: SessionDto, event: SessionEvent): SessionDto {
-        val payload = runtimeEvidenceReplayJson.decodeFromJsonElement(
+        val payload = eventLogJson.decodeFromJsonElement(
             RuntimeEvidencePolicyPayload.serializer(),
             event.payload,
         )

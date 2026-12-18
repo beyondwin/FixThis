@@ -1,5 +1,8 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.usecase.annotation
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import io.github.beyondwin.fixthis.compose.core.domain.annotation.Annotation
 import io.github.beyondwin.fixthis.compose.core.domain.annotation.AnnotationRepository
 import io.github.beyondwin.fixthis.compose.core.domain.annotation.AnnotationStatus
@@ -9,6 +12,7 @@ import io.github.beyondwin.fixthis.compose.core.domain.common.SessionId
 import io.github.beyondwin.fixthis.compose.core.domain.common.SnapshotId
 import io.github.beyondwin.fixthis.compose.core.domain.session.SessionRepository
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 class CreateAnnotationUseCase(
     private val sessions: SessionRepository,
     private val annotations: AnnotationRepository,

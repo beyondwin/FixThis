@@ -8,13 +8,13 @@ import { selectConsoleTests } from "./run-console-tests.mjs";
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const groups = JSON.parse(readFileSync(path.join(repoRoot, "scripts/console-tests.json"), "utf8"));
 
-test("all includes notification, reliability, FSM and canonical regressions", () => {
+test("all includes notification, reliability, FSM and Studio regressions", () => {
   const files = selectConsoleTests(["all"]);
   for (const file of [
     "scripts/notificationCenter-test.mjs",
     "scripts/draftRecoveryMatrix-test.mjs",
     "scripts/connectionFsm-test.mjs",
-    "scripts/consoleCanonicalRuntimeContract-test.mjs",
+    "scripts/consoleRuntimeContract-test.mjs",
   ]) {
     assert.ok(files.includes(file), "all omitted " + file);
   }

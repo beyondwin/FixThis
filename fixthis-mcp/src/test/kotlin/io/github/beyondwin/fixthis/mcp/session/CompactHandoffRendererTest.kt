@@ -474,7 +474,7 @@ class CompactHandoffRendererTest {
         assertTrue(markdown.contains("Screen "))
     }
 
-    // ---- Task 1.5: ui line tests ----
+    // ---- ui line tests ----
 
     private fun makeNode(
         uid: String = "uid-1",
@@ -569,7 +569,7 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 1.6: severity prefix tests ----
+    // ---- severity prefix tests ----
 
     private fun makeSessionWithSeverity(
         severity: AnnotationSeverityDto,
@@ -675,9 +675,9 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 2.1: candidates block tests ----
+    // ---- candidates block tests ----
 
-    // ---- Task 2.2: rank-1 enrichment (margin + matched) ----
+    // ---- rank-1 enrichment (margin + matched) ----
 
     private fun makeSessionWith2Candidates(
         rank1ScoreMargin: Double?,
@@ -817,7 +817,7 @@ class CompactHandoffRendererTest {
         val markdown = CompactHandoffRenderer.render(session)
         val lines = markdown.lines()
 
-        // After Task 2.4: margin is computed from score difference (0.95 - 0.75 = 0.20) when scoreMargin is null
+        // The margin is computed from score difference (0.95 - 0.75 = 0.20) when scoreMargin is null
         assertTrue(
             lines.any { it == "  AppPrimaryButton.kt:42  conf=high  margin=0.20  matched=[compTag]" },
             "Expected '  AppPrimaryButton.kt:42  conf=high  margin=0.20  matched=[compTag]' but got:\n$markdown",
@@ -832,7 +832,7 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 2.3: cap candidates at 3 ----
+    // ---- cap candidates at 3 ----
 
     private fun makeSourceCandidate(file: String, line: Int, rank: Int = 1) = SourceCandidate(
         file = file,
@@ -900,7 +900,7 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 2.4: prefer wire scoreMargin, else compute ----
+    // ---- prefer wire scoreMargin, else compute ----
 
     @Test
     fun renderEmitsWireMarginWhenNonNull() {
@@ -1046,7 +1046,7 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 2.5: candidate caution → note line ----
+    // ---- candidate caution → note line ----
 
     private fun makeSessionWithRank1Caution(caution: String?): SessionDto = SessionDto(
         sessionId = "session-caution",
@@ -1113,7 +1113,7 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 3.2: instance i/N on grouped ui lines ----
+    // ---- instance i/N on grouped ui lines ----
 
     private fun makeNode3(
         uid: String,
@@ -1224,7 +1224,7 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 3.3: collision note on instance-group leader ----
+    // ---- collision note on instance-group leader ----
 
     private fun makeGroupedCandidateWithSource() = SourceCandidate(
         file = "HomeScreen.kt",
@@ -1425,7 +1425,7 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 4.2: duplicate-of-marker-N suffix ----
+    // ---- duplicate-of-marker-N suffix ----
 
     /**
      * Builds a 4-item session where items 1 and 4 share the same duplicate key
@@ -1585,7 +1585,7 @@ class CompactHandoffRendererTest {
         val lines = markdown.lines()
 
         // item 4 (marker 2) is a duplicate — its ui line must NOT contain "instance "
-        // (duplicate-of-marker token suppresses the instance label per spec Appendix worked example)
+        // (duplicate-of-marker token suppresses the instance label)
         val dupItemMarkerLine = "[2] Fix MetricCard 4"
         val dupUiLine = lines
             .dropWhile { it != dupItemMarkerLine }
@@ -1601,7 +1601,7 @@ class CompactHandoffRendererTest {
         )
     }
 
-    // ---- Task 6.4: backward-compat smoke against v1 fixture ----
+    // ---- backward-compat smoke against v1 fixture ----
 
     /**
      * Runs the v2 renderer against the existing v1 parity fixture (session.json), which contains
@@ -1847,7 +1847,7 @@ class CompactHandoffRendererTest {
         assertTrue(markdown.contains("id: item-bbb"), markdown)
     }
 
-    // ---- Task 3 (C6): stale marker rendering ----
+    // ---- stale marker rendering ----
 
     private fun sessionWithStaleCandidate(stale: Boolean?, staleReason: String?): SessionDto = SessionDto(
         sessionId = "session-stale",
@@ -1928,7 +1928,7 @@ class CompactHandoffRendererTest {
         assertTrue(markdown.contains("session_id: sess-123"), markdown)
     }
 
-    // ---- Task 1 (this plan): itemIds filter ----
+    // ---- itemIds filter ----
 
     @Test
     fun renderFiltersItemsByItemIdsWhenProvided() {

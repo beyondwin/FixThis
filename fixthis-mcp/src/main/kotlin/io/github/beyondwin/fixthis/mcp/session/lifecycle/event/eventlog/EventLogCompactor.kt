@@ -1,13 +1,7 @@
 package io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog
 
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
-import kotlinx.serialization.json.Json
 import java.io.File
-
-private val compactorJson = Json {
-    encodeDefaults = true
-    ignoreUnknownKeys = true
-}
 
 private const val DEFAULT_COMPACTION_THRESHOLD = 1000
 
@@ -53,6 +47,6 @@ class EventLogCompactor(
 
     private fun readEvent(file: File): SessionEvent {
         val line = file.readText(Charsets.UTF_8).trimEnd()
-        return compactorJson.decodeFromString(SessionEvent.serializer(), line)
+        return eventLogJson.decodeFromString(SessionEvent.serializer(), line)
     }
 }

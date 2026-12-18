@@ -63,7 +63,6 @@ function loadInitHistory() {
     var renderCurrentSessionList = () => {};
     var renderInspectorRegion = () => {};
     var renderPreviewOnly = () => {};
-    var requestCanonicalPreviewCapture = () => {};
     var startDraftAnnotationFlow = async () => {};
     var newSession = async () => {};
     var requestJson = async () => ({});
@@ -92,6 +91,9 @@ function loadInitHistory() {
     var store = { dispatch: () => {} };
     var historyToggleButton = null;
     var historyDrawerScrim = null;
+    var openHistoryDrawer = () => {};
+    var closeHistoryDrawer = () => {};
+    var syncHistoryDrawerState = () => {};
     var toolMode = { getState: () => ({ historyDrawerOpen: false }), setHistoryDrawer: () => {}, focusSavedItem: () => {}, setHoveredTarget: () => {}, enterAnnotate: () => {}, setNewHistoryAnnotateModeStarting: () => {}, setAnnotationSequenceAtLeast: () => {} };
   `;
   const factory = new Function(

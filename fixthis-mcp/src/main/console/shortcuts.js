@@ -1,4 +1,4 @@
-// @requires state.js, undoRedo.js, boundaryTriggers.js, draftUseCases.js, editorState.js
+// @requires state.js, boundaryTriggers.js, draftUseCases.js, editorState.js
             function isTextInputFocused(target = document.activeElement) {
               const element = target?.nodeType === Node.ELEMENT_NODE ? target : target?.parentElement || document.activeElement;
               const tag = element?.tagName;

@@ -67,11 +67,15 @@ fixthis-gradle-plugin/       debug wiring and source-index generation
 
 Pure Kotlin. No MCP, CLI, Android UI, or `.fixthis/` layout.
 
-- Domain models and use cases for annotations, snapshots, sessions.
-- Selection scoring (`NodeSelector`) and nearby context.
-- Source matching and target reliability.
-- Markdown / JSON formatters. `detailMode` only changes Markdown density.
+- Source matching, target evidence, and target reliability.
+- Shared contract models for nodes, bounds, and source candidates.
+- Screen fingerprints.
+- `DetailMode`. It only changes Markdown density. MCP renders the Markdown.
 - Redaction policy for editable / password semantics text.
+
+The annotation, snapshot, and session domain models, their use cases,
+`NodeSelector`, and the core Markdown and JSON formatters are deprecated.
+FixThis does not use them. The next major version removes them.
 
 ### `:fixthis-compose-sidekick`
 
@@ -226,8 +230,7 @@ Compose discovery. See
 
 ## Read Next
 
-1. [Project map](../guides/project-map.md) — modules, first files, checks
-2. [Agent code compass](agent-code-compass.md) — task routes and boundaries
-3. [ADRs](adr/README.md) — decisions that still constrain the code
-4. [MCP tools](../reference/mcp-tools.md)
-5. [README](../../README.md)
+1. [Project map](../guides/project-map.md) — modules, task routes, boundaries, checks
+2. [ADRs](adr/README.md) — decisions that still constrain the code
+3. [MCP tools](../reference/mcp-tools.md)
+4. [README](../../README.md)

@@ -119,7 +119,6 @@ const CONTRACT_SYMBOLS = [
   'deletePendingFeedbackItem',
   'startDraftAnnotationFlow',
   'createAnnotationFromSelection',
-  'savePendingFeedbackItems',
   // Canvas selection (ConsoleFeedbackItemRoutesTest)
   'finishAreaSelection',
   'selectNodeAtPoint',
@@ -131,7 +130,6 @@ const CONTRACT_SYMBOLS = [
   'historyOpenCount',
   'historyDoneCount',
   'renderHistoryStrip',
-  'formatItemLabel',
   'sessionOrdinalLookup',
   'stableHistorySessions',
   'renderSessionsList',
@@ -236,8 +234,8 @@ async function buildOnce({ reproducible } = {}) {
 
   // Runtime diagnostics plus receipt reflection add bounded local evidence UI,
   // with narrow headroom for the canonical generated bundle.
-  const RAW_BUDGET_BYTES = 247_000;
-  const GZIP_BUDGET_BYTES = 62_500;
+  const RAW_BUDGET_BYTES = 195_000;
+  const GZIP_BUDGET_BYTES = 59_500;
   if (jsBytes.byteLength > RAW_BUDGET_BYTES) {
     throw new Error(`Bundle (raw) is ${jsBytes.byteLength} bytes, exceeds raw budget of ${RAW_BUDGET_BYTES} bytes.`);
   }
@@ -265,15 +263,15 @@ function commitArtifacts({ target, mapPath, metaPath, jsBytes, mapBytes, metaSer
 function runCheck(built) {
   const { target, mapPath, metaPath, jsBytes, mapBytes, metaSerialized } = built;
   if (!existsSync(target)) {
-    console.error('Generated console app.js is missing. Run node scripts/build-console-assets.mjs.');
+    console.error('Generated console app.js is missing. Run FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs.');
     process.exit(1);
   }
   if (!Buffer.from(jsBytes).equals(readFileSync(target))) {
-    console.error('Generated console app.js is out of date. Run node scripts/build-console-assets.mjs.');
+    console.error('Generated console app.js is out of date. Run FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs.');
     process.exit(1);
   }
   if (!existsSync(mapPath) || !Buffer.from(mapBytes).equals(readFileSync(mapPath))) {
-    console.error('Generated console app.js.map is out of date. Run node scripts/build-console-assets.mjs.');
+    console.error('Generated console app.js.map is out of date. Run FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs.');
     process.exit(1);
   }
   if (!existsSync(metaPath) || readFileSync(metaPath, 'utf8') !== metaSerialized) {

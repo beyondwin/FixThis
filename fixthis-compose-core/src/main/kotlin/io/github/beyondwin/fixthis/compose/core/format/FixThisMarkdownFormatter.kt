@@ -1,5 +1,8 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.format
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import io.github.beyondwin.fixthis.compose.core.model.FixThisAnnotation
 import io.github.beyondwin.fixthis.compose.core.model.FixThisNode
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
@@ -9,6 +12,7 @@ import io.github.beyondwin.fixthis.compose.core.model.TargetConfidence
 import io.github.beyondwin.fixthis.compose.core.model.TargetReliability
 import io.github.beyondwin.fixthis.compose.core.model.handoffMessage
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 object FixThisMarkdownFormatter {
     fun format(annotation: FixThisAnnotation): String = format(annotation, DetailMode.FULL)
 

@@ -38,6 +38,8 @@ export const REPOSITORY_ONLY_COMMAND_PREFIXES = Object.freeze([
 export const ROUTES = Object.freeze([
   {
     id: "core-source",
+    title: "Source matching and target reliability",
+    boundary: "Keep scoring pure. Do not move MCP DTOs or `.fixthis/` storage into `compose-core`.",
     tasks: ["core", "source-matching", "target-reliability"],
     pathPrefixes: ["fixthis-compose-core/"],
     docs: [
@@ -49,7 +51,7 @@ export const ROUTES = Object.freeze([
       "fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/target/TargetReliabilityCalculator.kt",
     ],
     focusedChecks: [
-      "./gradlew :fixthis-compose-core:test --no-daemon",
+      "./gradlew :fixthis-compose-core:apiCheck :fixthis-compose-core:test --no-daemon",
       "npm run source-matching:fixtures:test",
     ],
     broadGate: SAFE_FALLBACK_COMMAND,
@@ -57,6 +59,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "mcp-session",
+    title: "MCP tools, sessions, persistence, and queue",
+    boundary: "Keep persisted JSON names and the ADR-0008 package direction. A new `session` dependency needs a rule and an ADR update.",
     tasks: ["mcp", "session", "queue"],
     pathPrefixes: ["fixthis-mcp/"],
     docs: [
@@ -67,6 +71,7 @@ export const ROUTES = Object.freeze([
     sources: [
       "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/FeedbackSessionService.kt",
       "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/lifecycle/store/FeedbackSessionStore.kt",
+      "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/tools/McpToolRegistry.kt",
     ],
     focusedChecks: [
       "./gradlew :fixthis-compose-core:test --tests '*TargetEvidenceModelTest' --tests '*SourceCandidateSerializationTest' --no-daemon",
@@ -78,6 +83,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "handoff",
+    title: "Copy Prompt and agent handoff output",
+    boundary: "Keep JSON complete and Markdown compact. Copy Prompt and Save to MCP share one format.",
     tasks: ["handoff", "prompt", "output-schema"],
     pathPrefixes: [
       "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/",
@@ -89,7 +96,7 @@ export const ROUTES = Object.freeze([
     ],
     sources: [
       "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/CompactHandoffRenderer.kt",
-      "fixthis-compose-core/src/main/kotlin/io/github/beyondwin/fixthis/compose/core/format/FixThisMarkdownFormatter.kt",
+      "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/session/handoff/FeedbackQueueFormatter.kt",
     ],
     focusedChecks: [
       "npm run handoff:eval:test",
@@ -100,6 +107,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "console",
+    title: "Studio console and state sync",
+    boundary: "Keep `/api/events` primary and polling as the fallback. Change browser DTOs together with route tests and the contract.",
     tasks: ["console", "browser", "sse"],
     pathPrefixes: [
       "fixthis-mcp/src/main/console/",
@@ -119,6 +128,8 @@ export const ROUTES = Object.freeze([
     sources: [
       "fixthis-mcp/src/main/console/consoleApp.js",
       "fixthis-mcp/src/main/console/events.js",
+      "fixthis-mcp/src/main/console/state.js",
+      "fixthis-mcp/src/main/kotlin/io/github/beyondwin/fixthis/mcp/console/FeedbackConsoleServer.kt",
     ],
     focusedChecks: [
       "npm run console:test:fast",
@@ -130,6 +141,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "cli-setup",
+    title: "CLI setup and external app installation",
+    boundary: "Keep CLI help, docs, and the install-agent JSON schema aligned. Setup reports must show required user action.",
     tasks: ["cli", "setup", "install-agent", "doctor"],
     pathPrefixes: ["fixthis-cli/", "scripts/bootstrap-mcp.sh"],
     docs: [
@@ -151,6 +164,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "runtime-evidence",
+    title: "Runtime evidence and diagnostics policy",
+    boundary: "Keep collection bounded and local. Never report deferred evidence as a pass.",
     tasks: ["runtime-evidence", "runtime-proof", "diagnostics"],
     pathPrefixes: [
       "fixthis-cli/src/main/kotlin/io/github/beyondwin/fixthis/cli/runtime/",
@@ -178,6 +193,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "sample",
+    title: "Sample app",
+    boundary: "The sample validates FixThis. Do not add shortcuts that external apps cannot use. The focused check only builds the APKs.",
     tasks: ["sample", "app"],
     pathPrefixes: ["sample/"],
     docs: [
@@ -196,6 +213,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "android-runtime",
+    title: "Android bridge and sidekick",
+    boundary: "Debug builds only. Change both ends of the bridge together and keep changes additive when possible.",
     tasks: ["android-runtime", "sidekick", "bridge", "connected-proof"],
     pathPrefixes: ["fixthis-compose-sidekick/"],
     docs: [
@@ -215,6 +234,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "android-toolchain",
+    title: "Android toolchain",
+    boundary: "Keep the version catalog, compatibility docs, and nightly matrix equal.",
     tasks: ["android-toolchain", "toolchain"],
     pathPrefixes: [
       "settings.gradle.kts",
@@ -235,6 +256,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "gradle-plugin",
+    title: "Gradle plugin and source index",
+    boundary: "Wire debug variants only. Keep generated assets in build output and device state out of the plugin.",
     tasks: ["gradle-plugin", "source-index"],
     pathPrefixes: ["fixthis-gradle-plugin/"],
     docs: [
@@ -254,6 +277,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "release-docs",
+    title: "Release notes and readiness docs",
+    boundary: "Tagged release notes are frozen.",
     tasks: ["release-docs"],
     pathPrefixes: [
       "docs/contributing/release",
@@ -278,6 +303,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "release",
+    title: "Release readiness and publication",
+    boundary: "Separate pass, deferred, and admin action pending. Repository evidence cannot prove branch protection.",
     tasks: ["release", "publication", "compatibility"],
     pathPrefixes: [
       ".github/workflows/publish-",
@@ -292,6 +319,7 @@ export const ROUTES = Object.freeze([
     sources: [
       "scripts/check-release-readiness.mjs",
       "scripts/release-reality-check.mjs",
+      "scripts/evidence-runner.mjs",
       "scripts/release-gate.mjs",
     ],
     focusedChecks: RELEASE_FOCUSED_CHECKS,
@@ -300,6 +328,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "architecture",
+    title: "Architecture rules and ADRs",
+    boundary: "Tighten a rule when a cleanup removes its exception. Write the ADR before allowing a new direction.",
     tasks: ["architecture", "boundary", "adr"],
     pathPrefixes: [
       "docs/architecture/",
@@ -308,11 +338,12 @@ export const ROUTES = Object.freeze([
     docs: [
       "docs/architecture/overview.md",
       "docs/architecture/adr/README.md",
-      "docs/architecture/agent-code-compass.md",
+      "docs/architecture/adr/0008-session-package-decomposition.md",
     ],
     sources: [
       "fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/ModuleBoundaryTest.kt",
       "fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/SessionPackageBoundaryTest.kt",
+      "fixthis-mcp/src/test/kotlin/io/github/beyondwin/fixthis/mcp/architecture/ArchitectureHotspotBudgetTest.kt",
     ],
     focusedChecks: [
       "./gradlew :fixthis-mcp:test --tests '*architecture*' --no-daemon",
@@ -323,6 +354,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "agent-guidance",
+    title: "Agent guidance, routing, and CI scripts",
+    boundary: "Do not modify `~/.codex` or project `.codex`. Keep the plugin and repository skill audiences separate.",
     tasks: ["agent", "agent-guidance", "agent-kit"],
     pathPrefixes: [
       ".agents/",
@@ -343,7 +376,6 @@ export const ROUTES = Object.freeze([
     docs: [
       "AGENTS.md",
       "docs/guides/project-map.md",
-      "docs/architecture/agent-code-compass.md",
     ],
     sources: [
       "scripts/agent-route-registry.mjs",
@@ -360,6 +392,8 @@ export const ROUTES = Object.freeze([
   },
   {
     id: "docs",
+    title: "Documentation",
+    boundary: "Reference pages describe current behavior. Finished plans do not stay in the repository.",
     tasks: ["docs", "documentation"],
     pathPrefixes: [
       "docs/",

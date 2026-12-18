@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-05-06
+- Amended: 2026-12-18
 
 ## In short
 
@@ -15,14 +16,19 @@ Domain rules must not depend on MCP JSON, Android UI, or `.fixthis/` layout.
 
 ## Decision
 
-`compose-core` owns pure domain models, repository contracts, and use cases.
-Outer modules own DTOs, UI state, persistence, bridge, and presentation.
+`compose-core` owns pure rules and the models they need: source matching,
+target evidence, target reliability, redaction, and fingerprints. Outer
+modules own DTOs, UI state, persistence, bridge, and presentation.
+
+Amendment: the original decision also put repository contracts and use cases
+in `compose-core`. MCP never called them. It works on its session DTOs
+directly. They are deprecated and the next major version removes them.
 
 ## Consequences
 
 - Domain behavior is unit-testable on the JVM.
-- MCP JSON changes need explicit mapper changes.
-- More mapper code exists at module boundaries.
+- MCP JSON can change without changing core rules.
+- Rules take core models. Session DTOs do not enter `compose-core`.
 
 ## Alternatives Considered
 

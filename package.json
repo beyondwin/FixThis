@@ -14,7 +14,11 @@
     "ci:local:test": "node --test scripts/verify-ci-local-test.mjs",
     "agent:route": "node scripts/agent-task-router.mjs",
     "agent:route:test": "node --test scripts/agent-task-router-test.mjs",
+    "docs:routes": "node scripts/generate-route-table.mjs",
     "docs:agent-guidance:test": "node --test scripts/agent-guidance-contract-test.mjs",
+    "scripts:test": "node --test scripts/ci-test-coverage-test.mjs scripts/bootstrap-mcp-test.mjs scripts/check-detekt-baseline-budget-test.mjs scripts/check-whitespace-test.mjs scripts/mcp-json-rpc-client-test.mjs scripts/release-reality-check-test.mjs && npm run smoke:contracts:test && npm run release:contracts:test",
+    "smoke:contracts:test": "npm run agent-loop:smoke:test && npm run android:proof:test && npm run external-fixture:matrix:test && npm run real-copy-prompt:smoke:test && npm run runtime-evidence:smoke:test && npm run source-matching:fixtures:test && npm run verification-receipt:smoke:test",
+    "release:contracts:test": "npm run release:npm:test && npm run release:drift:test && npm run release:gate:test",
     "evidence": "node scripts/evidence-runner.mjs",
     "evidence:fast": "node scripts/evidence-runner.mjs --profile fast",
     "evidence:trust": "node scripts/evidence-runner.mjs --profile trust",
@@ -86,12 +90,12 @@
     "release:package:test": "node --test scripts/package-cli-release-test.mjs scripts/release-publish-workflow-test.mjs && node --test scripts/install-fixthis-test.mjs",
     "release:npm:test": "node --test scripts/npm-wrapper-test.mjs scripts/mcp-registry-metadata-test.mjs",
     "release:compat:test": "node --test scripts/android-compatibility-docs-test.mjs",
-    "release:v06:claims:test": "node --test scripts/v06-release-claims-test.mjs",
-    "release:v06:evidence:test": "node scripts/check-v06-release-evidence.mjs && npm run release:v06:claims:test && npm run release:compat:test && npm run release:version:check",
     "docs:links:test": "node --test scripts/check-doc-links-test.mjs"
   },
   "devDependencies": {
+    "acorn": "^8.19.2",
     "esbuild": "^0.28.0",
+    "eslint-scope": "^9.1.3",
     "github-slugger": "^2.0.0",
     "marked": "^18.1.2",
     "playwright": "^1.61.1"

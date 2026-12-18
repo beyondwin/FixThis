@@ -3,20 +3,11 @@ package io.github.beyondwin.fixthis.mcp.console
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationSeverityDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationStatusDto
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.runtime.RuntimeEvidencePolicy
 import io.github.beyondwin.fixthis.mcp.session.runtime.RuntimeEvidencePreset
 import io.github.beyondwin.fixthis.mcp.session.runtime.RuntimeEvidenceType
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-
-@Serializable
-enum class FeedbackTargetType {
-    @SerialName("area")
-    AREA,
-
-    @SerialName("node")
-    NODE,
-}
 
 @Serializable
 data class AddAnnotationRequest(

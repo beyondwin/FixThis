@@ -1,5 +1,5 @@
 // @requires state.js
-// activityDrift.js — SIF-6: pure decision helper that decides whether the
+// activityDrift.js — pure decision helper that decides whether the
 // currently foregrounded activity differs from the activity captured when
 // the draft freeze was taken. Returning drift=true tells the caller
 // to surface the inline warning + "Start new freeze" button on the

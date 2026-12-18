@@ -1,13 +1,9 @@
 // @requires draftWorkspace.js
-// draftRuntimeState.js - owns draft compatibility holders while callers migrate
-// from state.js helpers to canonical store/selectors.
+// draftRuntimeState.js - owns the draft workspace. The flow, items, focus, and
+// selection on screen are read from it and written to it, so an edit cannot
+// leave them pointing at another item.
 
 function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) {
-  let draftFlowState = null;
-  let draftPinsState = [];
-  let draftFocusIndexState = null;
-  let draftSelectionState = null;
-  let undoRedoHistory = createHistory();
   let draftWorkspace = createEmptyDraftWorkspace();
   let draftCommandQueue = null;
 
@@ -16,35 +12,37 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
   }
 
   function draftFlow() {
-    return draftFlowState;
+    if (draftWorkspace.lifecycle === DraftLifecycle.EMPTY) return null;
+    return {
+      context: draftWorkspace.context,
+      previewId: draftWorkspace.context?.previewId || null,
+      screen: draftWorkspace.screen,
+      screenshotUrl: draftWorkspace.screenshotUrl,
+      frozenAtEpochMillis: draftWorkspace.context?.frozenAtEpochMillis || null,
+      activity: draftWorkspace.context?.activityName || null,
+      activityDriftWarning: draftWorkspace.activityDriftWarning || null,
+    };
   }
 
   function draftItemList() {
-    return draftPinsState;
+    return draftWorkspaceItems(draftWorkspace);
   }
 
   function draftFocusIndex() {
-    return draftFocusIndexState;
+    const index = draftItemList().findIndex((item) => item.draftItemId === draftWorkspace.focusedItemId);
+    return index < 0 ? null : index;
   }
 
   function setDraftFocusIndex(index) {
-    draftFocusIndexState = index;
+    draftWorkspace = { ...draftWorkspace, focusedItemId: draftItemList()[index]?.draftItemId || null };
   }
 
   function draftSelection() {
-    return draftSelectionState;
+    return draftWorkspace.currentSelection || null;
   }
 
   function setDraftSelection(selection) {
-    draftSelectionState = selection;
-  }
-
-  function currentUndoRedoHistory() {
-    return undoRedoHistory;
-  }
-
-  function replaceUndoRedoHistory(nextHistory) {
-    undoRedoHistory = nextHistory || createHistory();
+    draftWorkspace = { ...draftWorkspace, currentSelection: selection || null };
   }
 
   function currentDraftCommandQueue() {
@@ -55,39 +53,18 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
     draftCommandQueue = nextQueue || null;
   }
 
+  // The user may move to another annotation while a save is in flight.
+  function withCurrentDraftFocus(workspace) {
+    if (workspace?.workspaceId !== draftWorkspace.workspaceId) return workspace;
+    const { focusedItemId, currentSelection } = draftWorkspace;
+    return { ...workspace, focusedItemId, currentSelection };
+  }
+
   function replaceDraftWorkspace(nextWorkspace) {
     draftWorkspace = nextWorkspace || createEmptyDraftWorkspace();
-    syncDraftWorkspaceCompatibility();
     if (typeof persistCurrentDraftWorkspaceIfNeeded === 'function') {
       persistCurrentDraftWorkspaceIfNeeded();
     }
-  }
-
-  function syncDraftWorkspaceCompatibility() {
-    if (draftWorkspace.lifecycle === DraftLifecycle.EMPTY) {
-      draftFlowState = null;
-      draftPinsState = [];
-      draftFocusIndexState = null;
-      draftSelectionState = null;
-      replaceUndoRedoHistory();
-      return;
-    }
-    draftFlowState = {
-      context: draftWorkspace.context,
-      previewId: draftWorkspace.context?.previewId || null,
-      screen: draftWorkspace.screen,
-      screenshotUrl: draftWorkspace.screenshotUrl,
-      frozenAtEpochMillis: draftWorkspace.context?.frozenAtEpochMillis || null,
-      activity: draftWorkspace.context?.activityName || null,
-      activityDriftWarning: draftWorkspace.activityDriftWarning || null,
-    };
-    draftPinsState = draftWorkspace.items || [];
-    draftFocusIndexState = draftWorkspace.focusedItemId
-      ? draftPinsState.findIndex((item) => item.draftItemId === draftWorkspace.focusedItemId)
-      : null;
-    if (draftFocusIndexState < 0) draftFocusIndexState = null;
-    draftSelectionState = draftWorkspace.currentSelection;
-    replaceUndoRedoHistory(draftWorkspace.history || createHistory(draftWorkspace.context));
   }
 
   return {
@@ -98,11 +75,9 @@ function createDraftRuntimeState({ persistCurrentDraftWorkspaceIfNeeded } = {}) 
     setDraftFocusIndex,
     draftSelection,
     setDraftSelection,
-    currentUndoRedoHistory,
-    replaceUndoRedoHistory,
     currentDraftCommandQueue,
     replaceDraftCommandQueue,
+    withCurrentDraftFocus,
     replaceDraftWorkspace,
-    syncDraftWorkspaceCompatibility,
   };
 }

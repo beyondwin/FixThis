@@ -1,4 +1,4 @@
-@file:Suppress("MaxLineLength")
+@file:Suppress("DEPRECATION", "MaxLineLength")
 
 package io.github.beyondwin.fixthis.compose.core.model
 

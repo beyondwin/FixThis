@@ -1,0 +1,2261 @@
+public final class io/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget;Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;Ljava/lang/String;Ljava/lang/Long;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget;Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;Ljava/lang/String;Ljava/lang/Long;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Xx3THn4 ()Ljava/lang/String;
+	public final fun component10 ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/Integer;
+	public final fun component13 ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/lang/Long;
+	public final fun component16 ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+	public final fun component17 ()Ljava/lang/String;
+	public final fun component18 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;
+	public final fun component19 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;
+	public final fun component2-mQJ7oeo ()Ljava/lang/String;
+	public final fun component3-spg_8Dc ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget;
+	public final fun component7 ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy-RmUhVKE (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget;Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;Ljava/lang/String;Ljava/lang/Long;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;
+	public static synthetic fun copy-RmUhVKE$default (Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget;Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;Ljava/lang/String;Ljava/lang/Long;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAgentSummary ()Ljava/lang/String;
+	public final fun getComment ()Ljava/lang/String;
+	public final fun getCreatedAtEpochMillis ()J
+	public final fun getDelivery ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;
+	public final fun getHandoffBatchId ()Ljava/lang/String;
+	public final fun getId-Xx3THn4 ()Ljava/lang/String;
+	public final fun getNearbyNodes ()Ljava/util/List;
+	public final fun getScreenshotCrop ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;
+	public final fun getSelectedNode ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;
+	public final fun getSentAtEpochMillis ()Ljava/lang/Long;
+	public final fun getSequenceNumber ()Ljava/lang/Integer;
+	public final fun getSessionId-mQJ7oeo ()Ljava/lang/String;
+	public final fun getSnapshotId-spg_8Dc ()Ljava/lang/String;
+	public final fun getSourceCandidates ()Ljava/util/List;
+	public final fun getStatus ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+	public final fun getTarget ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget;
+	public final fun getTargetEvidence ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;
+	public final fun getTargetReliability ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;
+	public final fun getUpdatedAtEpochMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery : java/lang/Enum {
+	public static final field DRAFT Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;
+	public static final field SENT Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationDelivery;
+}
+
+public abstract interface class io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationRepository {
+	public abstract fun save (Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus : java/lang/Enum {
+	public static final field IN_PROGRESS Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+	public static final field NEEDS_CLARIFICATION Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+	public static final field OPEN Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+	public static final field RESOLVED Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+	public static final field WONT_FIX Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getGroup ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus$Group;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus$Group : java/lang/Enum {
+	public static final field IN_PROGRESS Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus$Group;
+	public static final field OPEN Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus$Group;
+	public static final field RESOLVED Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus$Group;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus$Group;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationStatus$Group;
+}
+
+public abstract interface class io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget {
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget$Area : io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget$Area;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget$Area;Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget$Area;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBoundsInWindow ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget$Node : io/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget {
+	public fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public final fun copy (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget$Node;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget$Node;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget$Node;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBoundsInWindow ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public final fun getNodeUid ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Ljava/lang/Integer;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCaptureFailedReason ()Ljava/lang/String;
+	public final fun getCropPath ()Ljava/lang/String;
+	public final fun getDesktopCropPath ()Ljava/lang/String;
+	public final fun getDesktopFullPath ()Ljava/lang/String;
+	public final fun getFullPath ()Ljava/lang/String;
+	public final fun getHeight ()Ljava/lang/Integer;
+	public final fun getWidth ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/common/AnnotationId {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/common/AnnotationId;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/common/SessionId {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/common/SessionId;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/common/SnapshotId {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/common/SnapshotId;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence {
+	public fun <init> ()V
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;
+	public final fun component3 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;
+	public final fun component4 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;Ljava/util/List;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIdentity ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;
+	public final fun getOccurrence ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;
+	public final fun getQuality ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;
+	public final fun getScreenshotKinds ()Ljava/util/List;
+	public final fun getSource ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;
+	public final fun getWarnings ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality : java/lang/Enum {
+	public static final field BASIC Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;
+	public static final field STRUCTURED Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/EvidenceQuality;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidence;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getComposableNameHint ()Ljava/lang/String;
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;
+	public final fun getSource ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;
+	public final fun getStableLabel ()Ljava/lang/String;
+	public final fun getVariantHint ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence : java/lang/Enum {
+	public static final field HIGH Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;
+	public static final field LOW Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;
+	public static final field MEDIUM Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceConfidence;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource : java/lang/Enum {
+	public static final field NONE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;
+	public static final field SEMANTICS Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;
+	public static final field TEST_TAG_CONVENTION Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/IdentityEvidenceSource;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence {
+	public fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;Ljava/lang/String;II)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;Ljava/lang/String;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun copy (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;Ljava/lang/String;II)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;Ljava/lang/String;IIILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceEvidence;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasis ()Ljava/lang/String;
+	public final fun getCount ()I
+	public final fun getSelectedOrdinal ()I
+	public final fun getSignatureType ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;
+	public final fun getSignatureValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType : java/lang/Enum {
+	public static final field IDENTITY_HINT Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;
+	public static final field ROLE_PLUS_CONTENT_DESCRIPTION Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;
+	public static final field ROLE_PLUS_TEXT Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;
+	public static final field TEST_TAG Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/OccurrenceSignatureType;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence {
+	public fun <init> ()V
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;Ljava/util/List;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceEvidence;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCaution ()Ljava/lang/String;
+	public final fun getReasonSummary ()Ljava/util/List;
+	public final fun getTopCandidate ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHint {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;DLjava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;Ljava/lang/Integer;Ljava/lang/Double;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;DLjava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;Ljava/lang/Integer;Ljava/lang/Double;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;
+	public final fun component11 ()Ljava/util/List;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/Boolean;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()D
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public final fun component8 ()Ljava/lang/Integer;
+	public final fun component9 ()Ljava/lang/Double;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;DLjava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;Ljava/lang/Integer;Ljava/lang/Double;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHint;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHint;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;DLjava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;Ljava/lang/Integer;Ljava/lang/Double;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCallSites ()Ljava/util/List;
+	public final fun getCaution ()Ljava/lang/String;
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public final fun getEvidenceStrength ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;
+	public final fun getFile ()Ljava/lang/String;
+	public final fun getLine ()Ljava/lang/Integer;
+	public final fun getMatchReasons ()Ljava/util/List;
+	public final fun getMatchedTerms ()Ljava/util/List;
+	public final fun getOwnerComposable ()Ljava/lang/String;
+	public final fun getRanking ()Ljava/lang/Integer;
+	public final fun getRepoFile ()Ljava/lang/String;
+	public final fun getRiskFlags ()Ljava/util/List;
+	public final fun getScore ()D
+	public final fun getScoreMargin ()Ljava/lang/Double;
+	public final fun getStale ()Ljava/lang/Boolean;
+	public final fun getStaleReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence : java/lang/Enum {
+	public static final field HIGH Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public static final field LOW Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public static final field MEDIUM Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public static final field NONE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintLocation {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;ZZ)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintLocation;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintLocation;Ljava/lang/String;Ljava/lang/Integer;ZZILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintLocation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Ljava/lang/String;
+	public final fun getLine ()Ljava/lang/Integer;
+	public final fun getMostLikely ()Z
+	public final fun getRecommendedEditSite ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk : java/lang/Enum {
+	public static final field ACTIVITY_ONLY Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static final field AMBIGUOUS Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static final field ARBITRARY_LITERAL Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static final field AREA_SELECTION Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static final field NEARBY_ONLY Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static final field SHARED_COMPONENT Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static final field TEXT_ONLY Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static final field UNTYPED_FALLBACK Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintRisk;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength : java/lang/Enum {
+	public static final field MEDIUM Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;
+	public static final field STRONG Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;
+	public static final field WEAK Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintStrength;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintSummary;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHintConfidence;
+	public final fun getFile ()Ljava/lang/String;
+	public final fun getLine ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence : java/lang/Enum {
+	public static final field HIGH Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;
+	public static final field LOW Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;
+	public static final field MEDIUM Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;
+	public static final field UNKNOWN Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment {
+	public fun <init> ()V
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;Ljava/util/List;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetConfidence;
+	public final fun getReasons ()Ljava/util/List;
+	public final fun getWarnings ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason : java/lang/Enum {
+	public static final field LEGACY_OR_MISSING_EVIDENCE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+	public static final field MEANINGFUL_COMPOSE_NODE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+	public static final field MEDIUM_SOURCE_CANDIDATE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+	public static final field REDACTED_TEXT_REDUCED_EVIDENCE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+	public static final field STRICT_COMPOSABLE_IDENTITY Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+	public static final field STRONG_SOURCE_CANDIDATE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+	public static final field VISUAL_AREA_SELECTION Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityReason;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning : java/lang/Enum {
+	public static final field LOW_SOURCE_CANDIDATE_MARGIN Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static final field NO_MEANINGFUL_COMPOSE_TARGET Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static final field POSSIBLE_VIEW_INTEROP Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static final field SCREEN_FINGERPRINT_MISMATCH_FORCED Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static final field SCREEN_FINGERPRINT_UNAVAILABLE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static final field SENSITIVE_TEXT_REDACTED Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static final field SOURCE_INDEX_STALE Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static final field VISUAL_AREA_ONLY Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityWarning;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/session/Session {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-mQJ7oeo ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;
+	public final fun copy-CnmwPk4 (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;)Lio/github/beyondwin/fixthis/compose/core/domain/session/Session;
+	public static synthetic fun copy-CnmwPk4$default (Lio/github/beyondwin/fixthis/compose/core/domain/session/Session;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/session/Session;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnnotations ()Ljava/util/List;
+	public final fun getCreatedAtEpochMillis ()J
+	public final fun getHandoffBatches ()Ljava/util/List;
+	public final fun getId-mQJ7oeo ()Ljava/lang/String;
+	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getProjectRoot ()Ljava/lang/String;
+	public final fun getSnapshots ()Ljava/util/List;
+	public final fun getStatus ()Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;
+	public final fun getUpdatedAtEpochMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/session/SessionHandoffBatch {
+	public fun <init> (Ljava/lang/String;IJLjava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;IJLjava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;IJLjava/util/List;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionHandoffBatch;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionHandoffBatch;Ljava/lang/String;IJLjava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionHandoffBatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnnotationIds ()Ljava/util/List;
+	public final fun getCreatedAtEpochMillis ()J
+	public final fun getId ()Ljava/lang/String;
+	public final fun getMarkdownSnapshot ()Ljava/lang/String;
+	public final fun getSequenceNumber ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/beyondwin/fixthis/compose/core/domain/session/SessionRepository {
+	public abstract fun find-do8PBpo (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun save (Lio/github/beyondwin/fixthis/compose/core/domain/session/Session;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus : java/lang/Enum {
+	public static final field ACTIVE Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;
+	public static final field CLOSED Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;
+	public static final field READY_FOR_AGENT Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionStatus;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/snapshot/DomainError {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/DomainError;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/DomainError;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/DomainError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getDetails ()Ljava/util/Map;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation : java/lang/Enum {
+	public static final field LANDSCAPE Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;
+	public static final field PORTRAIT Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;
+	public static final field REVERSE_LANDSCAPE Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;
+	public static final field REVERSE_PORTRAIT Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot {
+	public synthetic fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/util/List;ZLjava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/util/List;ZLjava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-spg_8Dc ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/Integer;
+	public final fun component11 ()Ljava/lang/Integer;
+	public final fun component12 ()Ljava/lang/Integer;
+	public final fun component13 ()Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;
+	public final fun component14 ()Ljava/lang/Boolean;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;
+	public final fun copy-8P4AwqA (Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/util/List;ZLjava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;
+	public static synthetic fun copy-8P4AwqA$default (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;Ljava/lang/String;JLjava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;Ljava/util/List;ZLjava/util/List;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActivityName ()Ljava/lang/String;
+	public final fun getCapturedAtEpochMillis ()J
+	public final fun getDensityDpi ()Ljava/lang/Integer;
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getErrors ()Ljava/util/List;
+	public final fun getFingerprint ()Ljava/lang/String;
+	public final fun getHeightPx ()Ljava/lang/Integer;
+	public final fun getId-spg_8Dc ()Ljava/lang/String;
+	public final fun getOrientation ()Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/ScreenOrientation;
+	public final fun getRoots ()Ljava/util/List;
+	public final fun getScreenshot ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/SnapshotScreenshot;
+	public final fun getSourceIndexAvailable ()Z
+	public final fun getSystemUiKind ()Ljava/lang/String;
+	public final fun getSystemUiVisible ()Ljava/lang/Boolean;
+	public final fun getWidthPx ()Ljava/lang/Integer;
+	public final fun getWindowMode ()Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotFingerprint {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotFingerprint;
+	public final fun compute (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;)Ljava/lang/String;
+	public final fun fromCapture (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class io/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotRepository {
+	public abstract fun find-iATjEww (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun save (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotRoot {
+	public fun <init> (ILio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (ILio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (ILio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;Ljava/util/List;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotRoot;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotRoot;ILio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotRoot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBoundsInWindow ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public final fun getMergedNodes ()Ljava/util/List;
+	public final fun getRootIndex ()I
+	public final fun getUnmergedNodes ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode : java/lang/Enum {
+	public static final field FREEFORM Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;
+	public static final field FULLSCREEN Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;
+	public static final field PIP Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;
+	public static final field SPLIT_SCREEN Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/WindowMode;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect {
+	public fun <init> (FFFF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun component3 ()F
+	public final fun component4 ()F
+	public final fun contains (FF)Z
+	public final fun copy (FFFF)Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;FFFFILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArea ()F
+	public final fun getBottom ()F
+	public final fun getHeight ()F
+	public final fun getLeft ()F
+	public final fun getRight ()F
+	public final fun getTop ()F
+	public final fun getWidth ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot {
+	public fun <init> (Ljava/lang/String;IILio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ZLjava/util/List;ZZLjava/util/List;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;IILio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ZLjava/util/List;ZZLjava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/Boolean;
+	public final fun component13 ()Z
+	public final fun component14 ()Ljava/util/List;
+	public final fun component15 ()Z
+	public final fun component16 ()Z
+	public final fun component17 ()Ljava/util/List;
+	public final fun component18 ()Ljava/util/Map;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;IILio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ZLjava/util/List;ZZLjava/util/List;Ljava/util/Map;)Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;Ljava/lang/String;IILio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ZLjava/util/List;ZZLjava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActions ()Ljava/util/List;
+	public final fun getBoundsInWindow ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public final fun getComposeNodeId ()I
+	public final fun getContentDescription ()Ljava/util/List;
+	public final fun getEditableText ()Ljava/lang/String;
+	public final fun getEnabled ()Z
+	public final fun getPath ()Ljava/util/List;
+	public final fun getRawProperties ()Ljava/util/Map;
+	public final fun getRole ()Ljava/lang/String;
+	public final fun getRootIndex ()I
+	public final fun getSelected ()Ljava/lang/Boolean;
+	public final fun getStateDescription ()Ljava/lang/String;
+	public final fun getTestTag ()Ljava/lang/String;
+	public final fun getText ()Ljava/util/List;
+	public final fun getTreeKind ()Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;
+	public final fun getUid ()Ljava/lang/String;
+	public final fun hasMeaningfulSemantic ()Z
+	public fun hashCode ()I
+	public final fun isPassword ()Z
+	public final fun isSensitive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind : java/lang/Enum {
+	public static final field MERGED Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;
+	public static final field UNMERGED Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsTreeKind;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/format/DetailMode : java/lang/Enum {
+	public static final field COMPACT Lio/github/beyondwin/fixthis/compose/core/format/DetailMode;
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/format/DetailMode$Companion;
+	public static final field FULL Lio/github/beyondwin/fixthis/compose/core/format/DetailMode;
+	public static final field PRECISE Lio/github/beyondwin/fixthis/compose/core/format/DetailMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/format/DetailMode;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/format/DetailMode;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/format/DetailMode$Companion {
+	public final fun fromWire (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/format/DetailMode;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/format/FixThisJsonFormatter {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/format/FixThisJsonFormatter;
+	public final fun format (Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation;)Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/format/FixThisMarkdownFormatter {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/format/FixThisMarkdownFormatter;
+	public final fun format (Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation;)Ljava/lang/String;
+	public final fun format (Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation;Lio/github/beyondwin/fixthis/compose/core/format/DetailMode;)Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/IdentityHintFactory {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/identity/IdentityHintFactory;
+	public final fun from (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;)Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/OccurrenceCalculator {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/identity/OccurrenceCalculator;
+	public final fun calculate (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;)Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/TestTagConvention {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConvention;
+	public final fun parse (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConvention$Parsed;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/TestTagConvention$Parsed {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConvention$Parsed;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConvention$Parsed;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConvention$Parsed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getComposableName ()Ljava/lang/String;
+	public final fun getVariant ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet$Companion;
+	public final fun parse (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet$Parsed;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet$Companion {
+	public final fun fromPatternStrings (Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet;
+	public final fun getDefault ()Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet$Parsed {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet$Parsed;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet$Parsed;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionSet$Parsed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getComposableName ()Ljava/lang/String;
+	public final fun getVariant ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/TestTagConventionValidation {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionValidation;
+	public final fun validate (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionValidation$Result;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/identity/TestTagConventionValidation$Result {
+	public fun <init> (ZLjava/lang/String;)V
+	public synthetic fun <init> (ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ZLjava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionValidation$Result;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionValidation$Result;ZLjava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/identity/TestTagConventionValidation$Result;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isValid ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ActivityInfo {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClassName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/ActivityInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ActivityInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/AppInfo {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/AppInfo$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Z)Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ZILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDebuggable ()Z
+	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getVersionCode ()Ljava/lang/Long;
+	public final fun getVersionName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/AppInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/AppInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/AppInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/DomainContractMappersKt {
+	public static final fun toDomainError (Lio/github/beyondwin/fixthis/compose/core/model/FixThisError;)Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/DomainError;
+	public static final fun toDomainRect (Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;)Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;
+	public static final fun toDomainSemanticsNode (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;)Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;
+	public static final fun toFixThisError (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/DomainError;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisError;
+	public static final fun toFixThisNode (Lio/github/beyondwin/fixthis/compose/core/domain/ui/SemanticsNodeSnapshot;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public static final fun toFixThisRect (Lio/github/beyondwin/fixthis/compose/core/domain/ui/DomainRect;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/EvidenceQuality : java/lang/Enum {
+	public static final field BASIC Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality$Companion;
+	public static final field STRUCTURED Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/EvidenceQuality$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;Ljava/lang/String;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;Ljava/lang/String;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component11 ()Ljava/util/List;
+	public final fun component12 ()Ljava/util/List;
+	public final fun component13 ()Ljava/util/List;
+	public final fun component14 ()Ljava/util/List;
+	public final fun component15 ()Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()Ljava/util/List;
+	public final fun component18 ()Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+	public final fun component19 ()Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;
+	public final fun component6 ()Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;
+	public final fun component7 ()Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;
+	public final fun component8 ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;
+	public final fun component9 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;Ljava/lang/String;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;Ljava/lang/String;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActivity ()Lio/github/beyondwin/fixthis/compose/core/model/ActivityInfo;
+	public final fun getApp ()Lio/github/beyondwin/fixthis/compose/core/model/AppInfo;
+	public final fun getCandidatesAtPoint ()Ljava/util/List;
+	public final fun getCreatedAtEpochMillis ()J
+	public final fun getErrors ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getNearbyNodes ()Ljava/util/List;
+	public final fun getPlatform ()Ljava/lang/String;
+	public final fun getSchemaVersion ()Ljava/lang/String;
+	public final fun getScopeCandidates ()Ljava/util/List;
+	public final fun getScreenshot ()Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;
+	public final fun getSearchHints ()Ljava/util/List;
+	public final fun getSelectedNode ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun getSelection ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;
+	public final fun getSourceCandidates ()Ljava/util/List;
+	public final fun getTap ()Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;
+	public final fun getTargetEvidence ()Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+	public final fun getTargetReliability ()Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+	public final fun getUserComment ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/FixThisAnnotation$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/FixThisError {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/FixThisError$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisError;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/FixThisError;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getDetails ()Ljava/util/Map;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/FixThisError$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/FixThisError$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisError;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/FixThisError;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/FixThisError$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/FixThisNode {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode$Companion;
+	public fun <init> (Ljava/lang/String;IILio/github/beyondwin/fixthis/compose/core/model/TreeKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ZLjava/util/List;ZZLjava/util/List;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;IILio/github/beyondwin/fixthis/compose/core/model/TreeKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ZLjava/util/List;ZZLjava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/Boolean;
+	public final fun component13 ()Z
+	public final fun component14 ()Ljava/util/List;
+	public final fun component15 ()Z
+	public final fun component16 ()Z
+	public final fun component17 ()Ljava/util/List;
+	public final fun component18 ()Ljava/util/Map;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Lio/github/beyondwin/fixthis/compose/core/model/TreeKind;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;IILio/github/beyondwin/fixthis/compose/core/model/TreeKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ZLjava/util/List;ZZLjava/util/List;Ljava/util/Map;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/lang/String;IILio/github/beyondwin/fixthis/compose/core/model/TreeKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;ZLjava/util/List;ZZLjava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActions ()Ljava/util/List;
+	public final fun getBoundsInWindow ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public final fun getComposeNodeId ()I
+	public final fun getContentDescription ()Ljava/util/List;
+	public final fun getEditableText ()Ljava/lang/String;
+	public final fun getEnabled ()Z
+	public final fun getPath ()Ljava/util/List;
+	public final fun getRawProperties ()Ljava/util/Map;
+	public final fun getRole ()Ljava/lang/String;
+	public final fun getRootIndex ()I
+	public final fun getSelected ()Ljava/lang/Boolean;
+	public final fun getStateDescription ()Ljava/lang/String;
+	public final fun getTestTag ()Ljava/lang/String;
+	public final fun getText ()Ljava/util/List;
+	public final fun getTreeKind ()Lio/github/beyondwin/fixthis/compose/core/model/TreeKind;
+	public final fun getUid ()Ljava/lang/String;
+	public final fun hasMeaningfulSemantic ()Z
+	public fun hashCode ()I
+	public final fun isPassword ()Z
+	public final fun isSensitive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/FixThisNode$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/FixThisNode$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/FixThisRect {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect$Companion;
+	public fun <init> (FFFF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun component3 ()F
+	public final fun component4 ()F
+	public final fun contains (FF)Z
+	public final fun copy (FFFF)Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;FFFFILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArea ()F
+	public final fun getBottom ()F
+	public final fun getHeight ()F
+	public final fun getLeft ()F
+	public final fun getRight ()F
+	public final fun getTop ()F
+	public final fun getWidth ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/FixThisRect$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/FixThisRect$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/IdentityHint {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;)Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getComposableNameHint ()Ljava/lang/String;
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;
+	public final fun getSource ()Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;
+	public final fun getStableLabel ()Ljava/lang/String;
+	public final fun getVariantHint ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/IdentityHint$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/IdentityHint$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence$Companion;
+	public static final field HIGH Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;
+	public static final field LOW Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;
+	public static final field MEDIUM Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/IdentityHintConfidence$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/IdentityHintSource : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource$Companion;
+	public static final field NONE Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;
+	public static final field SEMANTICS Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;
+	public static final field TEST_TAG_CONVENTION Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/IdentityHintSource;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/IdentityHintSource$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ModelsKt {
+	public static final fun handoffMessage (Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;)Ljava/lang/String;
+	public static final fun reducesConfidence (Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;)Z
+	public static final fun withWarnings (Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;Ljava/util/Collection;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/Occurrence {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/Occurrence$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;II)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;II)Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;IIILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBasis ()Ljava/lang/String;
+	public final fun getCount ()I
+	public final fun getSelectedOrdinal ()I
+	public final fun getSignature ()Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/Occurrence$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/Occurrence$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/Occurrence$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature$Companion;
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;Ljava/lang/String;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getType ()Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/OccurrenceSignature$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType$Companion;
+	public static final field IDENTITY_HINT Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;
+	public static final field ROLE_PLUS_CONTENT_DESCRIPTION Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;
+	public static final field ROLE_PLUS_TEXT Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;
+	public static final field TEST_TAG Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/OccurrenceSignatureType$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ScopeCandidate {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/ScopeCandidate$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;D)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public final fun component4 ()D
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;D)Lio/github/beyondwin/fixthis/compose/core/model/ScopeCandidate;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/ScopeCandidate;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;DILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/ScopeCandidate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBoundsInWindow ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getNodeUid ()Ljava/lang/String;
+	public final fun getScore ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/ScopeCandidate$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/ScopeCandidate$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/ScopeCandidate;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/ScopeCandidate;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ScopeCandidate$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode$Companion;
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;DLjava/util/Map;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun component2 ()D
+	public final fun component3 ()Ljava/util/Map;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;DLjava/util/Map;)Lio/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;DLjava/util/Map;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBreakdown ()Ljava/util/Map;
+	public final fun getNode ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun getScore ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ScoredFixThisNode$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Ljava/lang/Integer;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCaptureFailedReason ()Ljava/lang/String;
+	public final fun getCropPath ()Ljava/lang/String;
+	public final fun getDesktopCropPath ()Ljava/lang/String;
+	public final fun getDesktopFullPath ()Ljava/lang/String;
+	public final fun getFullPath ()Ljava/lang/String;
+	public final fun getHeight ()Ljava/lang/Integer;
+	public final fun getWidth ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/ScreenshotInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SelectionConfidence : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence$Companion;
+	public static final field HIGH Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public static final field LOW Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public static final field MEDIUM Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public static final field NONE Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SelectionConfidence$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SelectionInfo {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo$Companion;
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;)Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAreaBoundsInWindow ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public final fun getKind ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;
+	public final fun getSelectedUid ()Ljava/lang/String;
+	public final fun getSource ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/SelectionInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SelectionInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SelectionKind : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind$Companion;
+	public static final field SEMANTICS_NODE Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;
+	public static final field TAP_POINT Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;
+	public static final field VISUAL_AREA Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/SelectionKind;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SelectionKind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SelectionSource : java/lang/Enum {
+	public static final field AREA_SELECT Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource$Companion;
+	public static final field FALLBACK Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;
+	public static final field SCOPE_CHIP Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;
+	public static final field TAP_SELECT Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/SelectionSource;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SelectionSource$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SemanticCoverage {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;ILjava/lang/Float;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;ILjava/lang/Float;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/Float;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;ILjava/lang/Float;)Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;ILjava/lang/Float;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNearestMeaningfulNodeDistancePx ()Ljava/lang/Float;
+	public final fun getOverlappingMeaningfulNodeCount ()I
+	public final fun getRootBounds ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/SemanticCoverage$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SemanticCoverage$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceCandidate {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;DLjava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;Ljava/lang/Integer;Ljava/lang/Double;Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;DLjava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;Ljava/lang/Integer;Ljava/lang/Double;Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;
+	public final fun component11 ()Ljava/util/List;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/Boolean;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()D
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public final fun component8 ()Ljava/lang/Integer;
+	public final fun component9 ()Ljava/lang/Double;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;DLjava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;Ljava/lang/Integer;Ljava/lang/Double;Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;DLjava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;Ljava/lang/Integer;Ljava/lang/Double;Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;Ljava/util/List;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCallSites ()Ljava/util/List;
+	public final fun getCaution ()Ljava/lang/String;
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public final fun getEvidenceStrength ()Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;
+	public final fun getFile ()Ljava/lang/String;
+	public final fun getLine ()Ljava/lang/Integer;
+	public final fun getMatchReasons ()Ljava/util/List;
+	public final fun getMatchedTerms ()Ljava/util/List;
+	public final fun getOwnerComposable ()Ljava/lang/String;
+	public final fun getRanking ()Ljava/lang/Integer;
+	public final fun getRepoFile ()Ljava/lang/String;
+	public final fun getRiskFlags ()Ljava/util/List;
+	public final fun getScore ()D
+	public final fun getScoreMargin ()Ljava/lang/Double;
+	public final fun getStale ()Ljava/lang/Boolean;
+	public final fun getStaleReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/SourceCandidate$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceCandidate$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceCandidateMappersKt {
+	public static final fun toSourceCandidate (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHint;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate;
+	public static final fun toSourceHint (Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidate;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/SourceHint;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk : java/lang/Enum {
+	public static final field ACTIVITY_ONLY Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static final field AMBIGUOUS Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static final field ARBITRARY_LITERAL Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static final field AREA_SELECTION Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk$Companion;
+	public static final field NEARBY_ONLY Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static final field SHARED_COMPONENT Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static final field TEXT_ONLY Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static final field UNTYPED_FALLBACK Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;Ljava/lang/String;Ljava/lang/Integer;Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionConfidence;
+	public final fun getFile ()Ljava/lang/String;
+	public final fun getLine ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength$Companion;
+	public static final field MEDIUM Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;
+	public static final field STRONG Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;
+	public static final field WEAK Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceEvidenceStrength$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceInterpretation {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;Ljava/util/List;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCaution ()Ljava/lang/String;
+	public final fun getReasonSummary ()Ljava/util/List;
+	public final fun getTopCandidate ()Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateSummary;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/SourceInterpretation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceInterpretation$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceLocationRef {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/SourceLocationRef$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/Integer;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Integer;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Integer;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/Integer;ZZ)Lio/github/beyondwin/fixthis/compose/core/model/SourceLocationRef;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/SourceLocationRef;Ljava/lang/String;Ljava/lang/Integer;ZZILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/SourceLocationRef;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Ljava/lang/String;
+	public final fun getLine ()Ljava/lang/Integer;
+	public final fun getMostLikely ()Z
+	public final fun getRecommendedEditSite ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/SourceLocationRef$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/SourceLocationRef$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/SourceLocationRef;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/SourceLocationRef;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/SourceLocationRef$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TapPoint {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TapPoint$Companion;
+	public fun <init> (FF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun copy (FF)Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;FFILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getXInWindow ()F
+	public final fun getYInWindow ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/TapPoint$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/TapPoint$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TapPoint$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetConfidence : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence$Companion;
+	public static final field HIGH Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;
+	public static final field LOW Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;
+	public static final field MEDIUM Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;
+	public static final field UNKNOWN Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetConfidence$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetEvidence {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;
+	public final fun component3 ()Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;
+	public final fun component4 ()Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;Ljava/util/List;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvidenceQuality ()Lio/github/beyondwin/fixthis/compose/core/model/EvidenceQuality;
+	public final fun getIdentityHint ()Lio/github/beyondwin/fixthis/compose/core/model/IdentityHint;
+	public final fun getOccurrence ()Lio/github/beyondwin/fixthis/compose/core/model/Occurrence;
+	public final fun getScreenshotKinds ()Ljava/util/List;
+	public final fun getSourceInterpretation ()Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;
+	public final fun getWarnings ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/TargetEvidence$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetEvidence$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetEvidenceMappersKt {
+	public static final fun toAnnotationEvidence (Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;
+	public static final fun toTargetEvidence (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/AnnotationEvidence;)Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+	public static final fun toTargetReliability (Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+	public static final fun toTargetReliabilityAssessment (Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;)Lio/github/beyondwin/fixthis/compose/core/domain/evidence/TargetReliabilityAssessment;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetKind : java/lang/Enum {
+	public static final field AREA Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TargetKind$Companion;
+	public static final field NODE Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetKind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetReliability {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;Ljava/util/List;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfidence ()Lio/github/beyondwin/fixthis/compose/core/model/TargetConfidence;
+	public final fun getReasons ()Ljava/util/List;
+	public final fun getWarnings ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/TargetReliability$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetReliability$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput$Companion;
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;ZZ)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+	public final fun component6 ()Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;
+	public final fun component7 ()Z
+	public final fun component8 ()Z
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;ZZ)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput;Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;ZZILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getForcedFingerprintMismatch ()Z
+	public final fun getNearbyNodes ()Ljava/util/List;
+	public final fun getScreenFingerprintAvailable ()Z
+	public final fun getSelectedNode ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun getSemanticCoverage ()Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;
+	public final fun getSourceCandidates ()Ljava/util/List;
+	public final fun getTargetEvidence ()Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+	public final fun getTargetKind ()Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason$Companion;
+	public static final field LEGACY_OR_MISSING_EVIDENCE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+	public static final field MEANINGFUL_COMPOSE_NODE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+	public static final field MEDIUM_SOURCE_CANDIDATE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+	public static final field REDACTED_TEXT_REDUCED_EVIDENCE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+	public static final field STRICT_COMPOSABLE_IDENTITY Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+	public static final field STRONG_SOURCE_CANDIDATE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+	public static final field VISUAL_AREA_SELECTION Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetReliabilityReason$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning$Companion;
+	public static final field LOW_SOURCE_CANDIDATE_MARGIN Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static final field NO_MEANINGFUL_COMPOSE_TARGET Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static final field POSSIBLE_VIEW_INTEROP Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static final field SCREEN_FINGERPRINT_MISMATCH_FORCED Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static final field SCREEN_FINGERPRINT_UNAVAILABLE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static final field SENSITIVE_TEXT_REDACTED Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static final field SOURCE_INDEX_STALE Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static final field VISUAL_AREA_ONLY Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TargetReliabilityWarning$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TreeKind : java/lang/Enum {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/model/TreeKind$Companion;
+	public static final field MERGED Lio/github/beyondwin/fixthis/compose/core/model/TreeKind;
+	public static final field UNMERGED Lio/github/beyondwin/fixthis/compose/core/model/TreeKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/model/TreeKind;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/model/TreeKind;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/model/TreeKind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/redaction/RedactedText {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/util/List;Ljava/lang/String;Z)Lio/github/beyondwin/fixthis/compose/core/redaction/RedactedText;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/redaction/RedactedText;Ljava/util/List;Ljava/lang/String;ZILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/redaction/RedactedText;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEditableText ()Ljava/lang/String;
+	public final fun getRedacted ()Z
+	public final fun getText ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/redaction/RedactionPolicy {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/redaction/RedactionPolicy;
+	public final fun apply (ZLjava/lang/String;Ljava/util/List;Z)Lio/github/beyondwin/fixthis/compose/core/redaction/RedactedText;
+	public static synthetic fun apply$default (Lio/github/beyondwin/fixthis/compose/core/redaction/RedactionPolicy;ZLjava/lang/String;Ljava/util/List;ZILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/redaction/RedactedText;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/selection/NearbyNodeCollector {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/selection/NearbyNodeCollector;
+	public final fun collect (Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;IF)Ljava/util/List;
+	public static synthetic fun collect$default (Lio/github/beyondwin/fixthis/compose/core/selection/NearbyNodeCollector;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;IFILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/selection/NodeSelector {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/selection/NodeSelector;
+	public final fun select (Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;Lio/github/beyondwin/fixthis/compose/core/selection/SelectionOptions;)Lio/github/beyondwin/fixthis/compose/core/selection/SelectionResult;
+	public static synthetic fun select$default (Lio/github/beyondwin/fixthis/compose/core/selection/NodeSelector;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/TapPoint;Lio/github/beyondwin/fixthis/compose/core/selection/SelectionOptions;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/selection/SelectionResult;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/selection/SelectionOptions {
+	public fun <init> ()V
+	public fun <init> (IIF)V
+	public synthetic fun <init> (IIFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()F
+	public final fun copy (IIF)Lio/github/beyondwin/fixthis/compose/core/selection/SelectionOptions;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/selection/SelectionOptions;IIFILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/selection/SelectionOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxCandidates ()I
+	public final fun getMaxNearbyNodes ()I
+	public final fun getNearbyRadiusPx ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/selection/SelectionResult {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;)Lio/github/beyondwin/fixthis/compose/core/selection/SelectionResult;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/selection/SelectionResult;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/selection/SelectionResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCandidatesAtPoint ()Ljava/util/List;
+	public final fun getNearbyNodes ()Ljava/util/List;
+	public final fun getScopeCandidates ()Ljava/util/List;
+	public final fun getSelectedNode ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun getSelection ()Lio/github/beyondwin/fixthis/compose/core/model/SelectionInfo;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceCandidateRiskPrecedence {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/source/SourceCandidateRiskPrecedence;
+	public final fun getOrderedHighestFirst ()Ljava/util/List;
+	public final fun highest (Ljava/util/Collection;)Lio/github/beyondwin/fixthis/compose/core/model/SourceCandidateRisk;
+	public final fun ordered (Ljava/util/Collection;)Ljava/util/List;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceIndex {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;Ljava/util/List;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getSchemaVersion ()Ljava/lang/String;
+	public final fun getSourceRoot ()Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;
+	public final fun getTestTagConventions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/source/SourceIndex$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceIndex$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/util/List;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActivityNames ()Ljava/util/List;
+	public final fun getClassName ()Ljava/lang/String;
+	public final fun getContentDescriptions ()Ljava/util/List;
+	public final fun getExcerpt ()Ljava/lang/String;
+	public final fun getFile ()Ljava/lang/String;
+	public final fun getLine ()Ljava/lang/Integer;
+	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getRepoFile ()Ljava/lang/String;
+	public final fun getRoles ()Ljava/util/List;
+	public final fun getSignals ()Ljava/util/List;
+	public final fun getStringResources ()Ljava/util/List;
+	public final fun getSymbols ()Ljava/util/List;
+	public final fun getTestTags ()Ljava/util/List;
+	public final fun getText ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceIndexEntry$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceInterpretationFactory {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/source/SourceInterpretationFactory;
+	public final fun from (Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/model/SourceInterpretation;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceMatcher {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/source/SourceMatcher$Companion;
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex;)V
+	public final fun match (Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceMatcher$Companion {
+	public final fun match (Lio/github/beyondwin/fixthis/compose/core/source/SourceIndex;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceRoot {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGradlePath ()Ljava/lang/String;
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getProjectDir ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/source/SourceRoot$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/source/SourceRoot;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceRoot$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceSignal {
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/source/SourceSignal$Companion;
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;Ljava/lang/String;D)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;Ljava/lang/String;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()D
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;Ljava/lang/String;D)Lio/github/beyondwin/fixthis/compose/core/source/SourceSignal;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/source/SourceSignal;Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;Ljava/lang/String;DILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/source/SourceSignal;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfidenceWeight ()D
+	public final fun getKind ()Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/beyondwin/fixthis/compose/core/source/SourceSignal$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/source/SourceSignal$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/beyondwin/fixthis/compose/core/source/SourceSignal;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/beyondwin/fixthis/compose/core/source/SourceSignal;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceSignal$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceSignalKind : java/lang/Enum {
+	public static final field ACTIVITY_NAME Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field ARBITRARY_STRING_LITERAL Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field COMPOSABLE_SYMBOL Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field CONTENT_DESCRIPTION Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field Companion Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind$Companion;
+	public static final field LAMBDA_OWNER_FUNCTION Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field LAYOUT_RENDERER Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field LAZY_ITEM_OWNER Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field MODIFIER_TARGET Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field NAV_DESTINATION_OWNER Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field ROLE Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field SHARED_COMPONENT Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field SHARED_COMPONENT_CALL_SITE Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field STRICT_COMP_TEST_TAG Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field STRING_RESOURCE Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field STRING_RESOURCE_RESOLVED Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field TEST_TAG Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static final field UI_TEXT Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public final fun getBaseMatchWeight ()D
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+	public static fun values ()[Lio/github/beyondwin/fixthis/compose/core/source/SourceSignalKind;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/source/SourceSignalKind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/target/TargetEvidenceFactory {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/target/TargetEvidenceFactory;
+	public final fun build (Lio/github/beyondwin/fixthis/compose/core/target/TargetEvidenceInput;)Lio/github/beyondwin/fixthis/compose/core/model/TargetEvidence;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/target/TargetEvidenceInput {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lio/github/beyondwin/fixthis/compose/core/target/TargetEvidenceInput;
+	public static synthetic fun copy$default (Lio/github/beyondwin/fixthis/compose/core/target/TargetEvidenceInput;Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/target/TargetEvidenceInput;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMergedNodes ()Ljava/util/List;
+	public final fun getScreenshotKinds ()Ljava/util/List;
+	public final fun getSelectedNode ()Lio/github/beyondwin/fixthis/compose/core/model/FixThisNode;
+	public final fun getSourceCandidates ()Ljava/util/List;
+	public final fun getTargetKind ()Lio/github/beyondwin/fixthis/compose/core/model/TargetKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/target/TargetReliabilityCalculator {
+	public static final field INSTANCE Lio/github/beyondwin/fixthis/compose/core/target/TargetReliabilityCalculator;
+	public final fun addWarnings (Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;Ljava/util/Collection;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+	public final fun calculate (Lio/github/beyondwin/fixthis/compose/core/model/TargetReliabilityInput;)Lio/github/beyondwin/fixthis/compose/core/model/TargetReliability;
+	public final fun coverageFor (Ljava/util/List;Ljava/util/List;Lio/github/beyondwin/fixthis/compose/core/model/FixThisRect;)Lio/github/beyondwin/fixthis/compose/core/model/SemanticCoverage;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/annotation/CreateAnnotationUseCase {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionRepository;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationRepository;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+	public final fun invoke-W7e0HJA (Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/AnnotationTarget;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateFeedbackAnnotationCommand {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-mQJ7oeo ()Ljava/lang/String;
+	public final fun component2-spg_8Dc ()Ljava/lang/String;
+	public final fun component3 ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;
+	public final fun copy-eEWF-Bg (Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;)Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateFeedbackAnnotationCommand;
+	public static synthetic fun copy-eEWF-Bg$default (Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateFeedbackAnnotationCommand;Ljava/lang/String;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateFeedbackAnnotationCommand;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDraft ()Lio/github/beyondwin/fixthis/compose/core/domain/annotation/Annotation;
+	public final fun getSessionId-mQJ7oeo ()Ljava/lang/String;
+	public final fun getSnapshotId-spg_8Dc ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateFeedbackAnnotationUseCase {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionRepository;Lkotlin/jvm/functions/Function0;)V
+	public final fun invoke (Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateFeedbackAnnotationCommand;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateHandoffBatchCommand {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-mQJ7oeo ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy-IDoR-_c (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateHandoffBatchCommand;
+	public static synthetic fun copy-IDoR-_c$default (Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateHandoffBatchCommand;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateHandoffBatchCommand;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnnotationIds ()Ljava/util/List;
+	public final fun getMarkdownSnapshot ()Ljava/lang/String;
+	public final fun getSessionId-mQJ7oeo ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateHandoffBatchUseCase {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionRepository;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)V
+	public final fun invoke (Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/CreateHandoffBatchCommand;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/feedback/SaveCapturedSnapshotCommand {
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-mQJ7oeo ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;
+	public final fun copy-do8PBpo (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;)Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/SaveCapturedSnapshotCommand;
+	public static synthetic fun copy-do8PBpo$default (Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/SaveCapturedSnapshotCommand;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;ILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/SaveCapturedSnapshotCommand;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSessionId-mQJ7oeo ()Ljava/lang/String;
+	public final fun getSnapshot ()Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/feedback/SaveCapturedSnapshotUseCase {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionRepository;Lkotlin/jvm/functions/Function0;)V
+	public final fun invoke (Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/SaveCapturedSnapshotCommand;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/feedback/SavePreviewFeedbackCommand {
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;Ljava/util/List;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-mQJ7oeo ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Z
+	public final fun copy-BoWuwXU (Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;Ljava/util/List;Z)Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/SavePreviewFeedbackCommand;
+	public static synthetic fun copy-BoWuwXU$default (Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/SavePreviewFeedbackCommand;Ljava/lang/String;Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;Ljava/util/List;ZILjava/lang/Object;)Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/SavePreviewFeedbackCommand;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllowBlankComments ()Z
+	public final fun getDrafts ()Ljava/util/List;
+	public final fun getSessionId-mQJ7oeo ()Ljava/lang/String;
+	public final fun getSnapshot ()Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/feedback/SavePreviewFeedbackUseCase {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/session/SessionRepository;Lkotlin/jvm/functions/Function0;)V
+	public final fun invoke (Lio/github/beyondwin/fixthis/compose/core/usecase/feedback/SavePreviewFeedbackCommand;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/beyondwin/fixthis/compose/core/usecase/snapshot/SaveSnapshotUseCase {
+	public fun <init> (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/SnapshotRepository;)V
+	public final fun invoke (Lio/github/beyondwin/fixthis/compose/core/domain/snapshot/Snapshot;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

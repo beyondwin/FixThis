@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.domain.snapshot
 
 import io.github.beyondwin.fixthis.compose.core.domain.common.SnapshotId

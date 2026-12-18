@@ -28,6 +28,28 @@ required before publishing any release.
 
 ## Unreleased
 
+### Deprecated
+
+- `fixthis-compose-core`: the annotation, snapshot, and session domain models,
+  their repositories, use cases, and mappers, `NodeSelector`,
+  `NearbyNodeCollector`, `FixThisMarkdownFormatter`, `FixThisJsonFormatter`,
+  and `SnapshotFingerprint.compute`. FixThis does not use them. They still work
+  and will be removed in the next major version.
+
+### Fixed
+
+- Studio keeps the bar that says the screen is locked, and keeps the toolbar
+  usable, after Copy Prompt or Save to MCP.
+
+- Runtime evidence now reports `context_changed` when the screen was rotated or
+  another Activity was opened after the note was saved. An open keyboard also
+  counts, so such a capture is `partial`. Changes inside one Activity are still
+  not detected.
+- Studio shows blocked actions, such as annotating without a preview, as
+  warnings instead of plain information.
+- Editing an earlier annotation and then selecting another one no longer copies
+  the edited text over the other annotation.
+
 ## v1.6.0 — 2026-12-13
 
 ### Added

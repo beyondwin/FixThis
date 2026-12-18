@@ -1,8 +1,8 @@
 package io.github.beyondwin.fixthis.mcp.session.lifecycle.store
 
-import io.github.beyondwin.fixthis.cli.fixThisJson
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionStatusDto
+import io.github.beyondwin.fixthis.mcp.session.dto.sessionJson
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
@@ -30,7 +30,7 @@ class FeedbackSessionPersistence(
             val sessionFile = paths.sessionFile(session.sessionId)
             val sessionTemp = File.createTempFile("session-", ".json.tmp", sessionDirectory)
             tempSessionFile = sessionTemp
-            sessionTemp.writeText(fixThisJson.encodeToString(SessionDto.serializer(), session))
+            sessionTemp.writeText(sessionJson.encodeToString(SessionDto.serializer(), session))
             val indexTemp = File.createTempFile("index-", ".json.tmp", paths.rootDirectory)
             tempIndexFile = indexTemp
             indexTemp.writeText(indexJson(session))
@@ -69,7 +69,7 @@ class FeedbackSessionPersistence(
             throw FeedbackSessionException("SESSION_NOT_FOUND: Feedback session does not exist: $sessionId")
         }
         return runCatching {
-            fixThisJson.decodeFromString(SessionDto.serializer(), sessionFile.readText())
+            sessionJson.decodeFromString(SessionDto.serializer(), sessionFile.readText())
         }.getOrElse { error ->
             throw FeedbackSessionException(
                 "SESSION_LOAD_FAILED: Could not load feedback session $sessionId from ${sessionFile.absolutePath}: ${error.message}",
@@ -101,7 +101,7 @@ class FeedbackSessionPersistence(
         val summaries = loadAll().sessions
             .map(FeedbackSessionSummary.Companion::from)
             .sortedByDescending { it.updatedAtEpochMillis }
-        val payload = fixThisJson.encodeToString(
+        val payload = sessionJson.encodeToString(
             FeedbackSessionIndex.serializer(),
             FeedbackSessionIndex(updatedAtEpochMillis = clock(), sessions = summaries),
         )
@@ -121,7 +121,7 @@ class FeedbackSessionPersistence(
         // Falls back to a full directory scan when the index is missing or unreadable.
         val existing = paths.indexFile.takeIf { it.isFile }?.let { indexFile ->
             runCatching {
-                fixThisJson.decodeFromString(FeedbackSessionIndex.serializer(), indexFile.readText()).sessions
+                sessionJson.decodeFromString(FeedbackSessionIndex.serializer(), indexFile.readText()).sessions
             }.getOrNull()
         }
         val others = existing
@@ -134,7 +134,7 @@ class FeedbackSessionPersistence(
                 .map(FeedbackSessionSummary.Companion::from)
         val listed = (others + FeedbackSessionSummary.from(candidate))
             .sortedByDescending { it.updatedAtEpochMillis }
-        return fixThisJson.encodeToString(
+        return sessionJson.encodeToString(
             FeedbackSessionIndex.serializer(),
             FeedbackSessionIndex(updatedAtEpochMillis = clock(), sessions = listed),
         )
@@ -191,7 +191,7 @@ class FeedbackSessionPersistence(
                 val file = File(directory, "session.json")
                 if (file.isFile) {
                     runCatching {
-                        fixThisJson.decodeFromString(SessionDto.serializer(), file.readText())
+                        sessionJson.decodeFromString(SessionDto.serializer(), file.readText())
                     }.onSuccess { session ->
                         sessions += session
                     }.onFailure { error ->

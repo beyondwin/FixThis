@@ -3,7 +3,7 @@
 Use the pinned toolchain for new projects. Pull requests build the sample
 with these versions. The [scheduled workflow](#scheduled-validation) also
 tries older AGP and Kotlin versions and newer Kotlin and Compose versions.
-Those builds are informational.
+Those builds do not block pull requests.
 
 ## Axes
 
@@ -34,8 +34,8 @@ Those builds are informational.
 
 The [compatibility workflow](../../.github/workflows/nightly-compat.yml)
 runs Tuesdays at 03:00 UTC and on manual dispatch. Each job runs
-`:app:assembleDebug`. Inspect the assemble step and its
-warnings because the workflow can finish green after an assembly failure.
+`:app:assembleDebug`, and a failed assembly fails the workflow. GitHub only
+runs the schedule while the workflow is enabled.
 
 | Check | Version | Gradle property |
 | --- | --- | --- |

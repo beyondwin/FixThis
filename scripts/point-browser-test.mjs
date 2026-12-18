@@ -410,3 +410,30 @@ test('ready agent loop requests a missing first image and keeps a loaded preview
   await waitForReadyConsole(page);
   assert.equal(await page.evaluate(() => window.captures), 1);
 });
+
+test('a blocked annotation start is shown as a warning, not as information', async t => {
+  const fixture = await startFakeBridge({scenario:'happy-path'});
+  t.after(() => fixture.close());
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:1440,height:900}, reducedMotion:'reduce'});
+  page.setDefaultTimeout(10000);
+  await page.route(/\/api\/preview(\?|$)/, route => route.fulfill({
+    json:{previewAvailable:false, readiness:{verify:'Unlock the device.'}},
+  }));
+  await page.goto(fixture.url);
+  await page.waitForFunction(() => document.getElementById('sessionCount').textContent === '1');
+
+  await page.click('#annotateToolButton');
+
+  const status = page.locator('#error.status-warning');
+  await status.waitFor();
+  assert.equal(await status.textContent(),'Unlock the device.');
+  const [warning,info] = await status.evaluate(el => {
+    const plain = el.cloneNode(true);
+    plain.className = 'global-status status-info';
+    el.after(plain);
+    return [el,plain].map(node => getComputedStyle(node).backgroundColor);
+  });
+  assert.notEqual(warning,info);
+});

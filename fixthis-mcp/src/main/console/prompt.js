@@ -110,7 +110,6 @@
             }
 
             async function copyPrompt() {
-                store.dispatch({ type: 'COPY_PROMPT_CLICKED' });
                 if (pollingUseCases.getState().promptActionInFlight) return;
                 const decision = decideCurrentStudioWorkflow(StudioWorkflowAction.COPY_PROMPT_CLICKED);
                 if (surfaceStudioWorkflowDecision(decision)) return;
@@ -131,7 +130,7 @@
                         if (!itemIds || !handoffContextMatches(context)) return;
                         const markdown = await fetchHandoffPreview(sessionId, itemIds);
                         if (!handoffContextMatches(context)) return;
-                        // Spec S1.4.2: clipboard failure routes through
+                        // Clipboard failure routes through
                         // NotificationCenter (warning banner) instead of the
                         // legacy showError path, then short-circuits so we do
                         // not mark items handed off or flip `copied`.
@@ -222,7 +221,6 @@
             }
 
             async function sendAgentPrompt() {
-                store.dispatch({ type: 'SAVE_TO_MCP_CLICKED' });
                 if (pollingUseCases.getState().promptActionInFlight) return;
                 const decision = decideCurrentStudioWorkflow(StudioWorkflowAction.SAVE_TO_MCP_CLICKED);
                 if (surfaceStudioWorkflowDecision(decision)) return;

@@ -1,10 +1,16 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.domain.ui
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
+
+@Deprecated(UNUSED_BY_FIXTHIS)
 enum class SemanticsTreeKind {
     MERGED,
     UNMERGED,
 }
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 data class SemanticsNodeSnapshot(
     val uid: String,
     val composeNodeId: Int,

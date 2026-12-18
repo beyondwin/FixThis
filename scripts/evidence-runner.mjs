@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -22,7 +22,9 @@ const profileDefinitions = {
     step("Handoff evaluation", "npm run handoff:eval:test"),
     step("Source fixture contracts", "npm run source-matching:fixtures:test"),
     step("External fixture matrix contracts", "npm run external-fixture:matrix:test"),
-    step("Runtime evidence attachment", "npm run runtime-evidence:smoke"),
+    step("Runtime evidence attachment", "npm run runtime-evidence:smoke", {
+      reportPath: "build/reports/fixthis-runtime-evidence/report.json",
+    }),
     step("External trust matrix v2 strict", "npm run external-fixture:matrix -- --strict", {
       deferrable: true,
       requiresAndroid: true,
@@ -51,7 +53,9 @@ const profileDefinitions = {
     step("Browser reliability", "npm run console:browser:reliability"),
   ],
   release: [
-    step("Release reality", "npm run release:reality"),
+    step("Release reality", "npm run release:reality", {
+      reportPath: "build/reports/fixthis-release-reality/report.json",
+    }),
     step("Release drift", "npm run release:drift"),
     step("Agent loop smoke contracts", "npm run agent-loop:smoke:test"),
     step("Runtime evidence attachment strict", "npm run runtime-evidence:smoke -- --strict"),
@@ -63,7 +67,9 @@ const profileDefinitions = {
     step("npm and MCP registry tests", "npm run release:npm:test"),
   ],
   gate: [
-    step("Release reality", "npm run release:reality"),
+    step("Release reality", "npm run release:reality", {
+      reportPath: "build/reports/fixthis-release-reality/report.json",
+    }),
     step("Release drift strict", "npm run release:drift -- --strict"),
     step("ADB discovery tests", "./gradlew :fixthis-cli:test --tests \"*AdbTest\" --no-daemon"),
     step("Compose core source trust", "./gradlew :fixthis-compose-core:test --tests \"*SourceMatcherTest\" --no-daemon"),
@@ -72,7 +78,9 @@ const profileDefinitions = {
       "./gradlew :fixthis-mcp:test --tests \"*TargetBoundaryContextFormatterTest\" --tests \"*TargetBoundaryGuidanceTest\" --tests \"*CompactHandoffRendererTest.compactHandoffRendersInteropBoundaryContextFromNearbyComposeHost\" --no-daemon",
     ),
     step("Handoff evaluation", "npm run handoff:eval:test"),
-    step("Runtime evidence attachment", "npm run runtime-evidence:smoke"),
+    step("Runtime evidence attachment", "npm run runtime-evidence:smoke", {
+      reportPath: "build/reports/fixthis-runtime-evidence/report.json",
+    }),
     step("Plugin contract", "npm run plugin:contract:test"),
     step("Connected Android proof", "npm run android:proof -- --strict --continue", {
       deferrable: true,
@@ -210,6 +218,30 @@ export function resolveAndroidEnvironment({
   };
 }
 
+/** A command can exit 0 after it deferred its check. Its report says so. */
+export function applyReportStatus(entry, result, root = repoRoot) {
+  if (result.status !== "passed" || !entry.reportPath) return result;
+  let report;
+  try {
+    report = JSON.parse(readFileSync(join(root, entry.reportPath), "utf8"));
+  } catch {
+    return { ...result, status: "failed", reason: `The command passed without a readable report: ${entry.reportPath}` };
+  }
+  if (report?.status === "pass") return result;
+  const deferred = report?.status === "deferred" || report?.status === "pass_with_deferred";
+  return {
+    ...result,
+    status: deferred ? "deferred" : "failed",
+    reason: report?.reason || `The command passed, but its report says ${report?.status ?? "nothing"}: ${entry.reportPath}`,
+  };
+}
+
+function runStepCommand(entry, envPatch) {
+  // A report left by an earlier run must not speak for this one.
+  if (entry.reportPath) rmSync(join(repoRoot, entry.reportPath), { force: true });
+  return applyReportStatus(entry, runCommand(entry.command, envPatch));
+}
+
 function runCommand(command, envPatch = {}) {
   const started = Date.now();
   const result = spawnSync("bash", ["-lc", command], {
@@ -286,7 +318,6 @@ export function runPlan(plan, options = {}) {
   const steps = [];
   let status = "passed";
   const androidEnvironment = options.androidEnvironment ?? resolveAndroidEnvironment();
-  const runStep = options.runCommandFn ?? runCommand;
 
   for (const entry of plan.steps) {
     if (entry.requiresAndroid && !androidEnvironment.ready && !plan.strictRuntime) {
@@ -298,7 +329,10 @@ export function runPlan(plan, options = {}) {
       });
       continue;
     }
-    const result = runStep(entry.command, entry.requiresAndroid ? androidEnvironment.envPatch : {});
+    const envPatch = entry.requiresAndroid ? androidEnvironment.envPatch : {};
+    const result = options.runCommandFn
+      ? options.runCommandFn(entry.command, envPatch)
+      : runStepCommand(entry, envPatch);
     steps.push({ ...entry, ...result });
     if (result.status === "failed") {
       status = "failed";

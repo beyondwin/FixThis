@@ -98,8 +98,16 @@ export function normalizeEvidenceStep(step, options = {}) {
   };
 }
 
-function gateStatus(steps, strict) {
+function findMissingSteps(steps) {
+  return releaseGateSteps()
+    .filter((required) => !steps.some((step) => step.name === required.name && step.command === required.command))
+    .map((required) => required.name);
+}
+
+function gateStatus({ steps, claims, missingSteps, strict }) {
+  if (missingSteps.length > 0) return 'fail';
   if (steps.some((step) => step.status === 'fail')) return 'fail';
+  if (claims.some((claim) => claim.status === 'fail')) return 'fail';
   if (strict && steps.some((step) => step.status === 'deferred')) return 'fail';
   if (steps.some((step) => step.status === 'deferred')) return 'pass_with_deferred';
   return 'pass';
@@ -147,12 +155,15 @@ export function buildReleaseGateReport({
   normalizeOptions = {},
 } = {}) {
   const normalizedSteps = (steps || []).map((step) => normalizeEvidenceStep(step, normalizeOptions));
+  const claims = buildReleaseClaims(normalizedSteps);
+  const missingSteps = findMissingSteps(normalizedSteps);
   return {
     schemaVersion: '1.0',
-    status: gateStatus(normalizedSteps, strict),
+    status: gateStatus({ steps: normalizedSteps, claims, missingSteps, strict }),
     strict,
     generatedAt,
-    claims: buildReleaseClaims(normalizedSteps),
+    missingSteps,
+    claims,
     steps: normalizedSteps,
   };
 }
@@ -171,6 +182,11 @@ export function renderReleaseGateMarkdown(report) {
     `- Generated: ${report.generatedAt}`,
     '',
   ];
+  if ((report.missingSteps || []).length > 0) {
+    lines.push('## Missing Required Steps', '');
+    for (const name of report.missingSteps) lines.push(`- ${name}`);
+    lines.push('');
+  }
   if ((report.claims || []).length > 0) {
     lines.push('## Release Claims', '');
     lines.push('| Claim | Status | Evidence | Reason |');
