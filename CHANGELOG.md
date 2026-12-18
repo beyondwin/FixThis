@@ -28,6 +28,22 @@ required before publishing any release.
 
 ## Unreleased
 
+The next release is planned as **v1.7.0** (minor). The Copy Prompt footer
+change below alters agent-facing text, not the Gradle plugin API, the
+persisted MCP JSON schema, or the CLI flags, so it does not need a major
+version under the policy above.
+
+### Changed
+
+- Toolchain: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.5.0.
+  Kotlin 2.5.0 clears GHSA-r937-wjx7-w2jp in the Kotlin Gradle Plugin's
+  build cache. Published artifacts still compile for Kotlin 2.2 and depend
+  on kotlin-stdlib 2.2.21, so the documented minimums (AGP 9.0.0,
+  Kotlin 2.2.0, `compileSdk` 34) are unchanged. See
+  [compatibility](docs/reference/compatibility.md).
+- Copy Prompt's footer reads `on_user_request:` instead of `on_complete:`.
+  Agents resolve an item only when the user asks.
+
 ### Deprecated
 
 - `fixthis-compose-core`: the annotation, snapshot, and session domain models,
