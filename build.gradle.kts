@@ -138,9 +138,13 @@ subprojects {
             freeCompilerArgs.add("-Xsuppress-version-warnings")
         }
     }
-    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
-        extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension> {
-            coreLibrariesVersion = kotlinConsumerStdlib
+    // AGP's built-in Kotlin registers the `kotlin` extension for library
+    // modules too, so the sidekick gets the same stdlib floor.
+    listOf("org.jetbrains.kotlin.jvm", "com.android.library").forEach { pluginId ->
+        pluginManager.withPlugin(pluginId) {
+            extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension> {
+                coreLibrariesVersion = kotlinConsumerStdlib
+            }
         }
     }
 

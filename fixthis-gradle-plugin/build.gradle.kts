@@ -51,6 +51,18 @@ val generateFixThisVersion =
 
 kotlin {
     jvmToolchain(21)
+    // This build uses a newer Kotlin than Gradle 9.0 embeds (2.2). Target
+    // that language/API level and stdlib so the plugin still loads on the
+    // oldest Gradle that AGP 9 supports. Same floor as the root build.
+    coreLibrariesVersion = libs.versions.kotlinConsumerStdlib.get()
+    compilerOptions {
+        val consumerApi =
+            org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+                .fromVersion(libs.versions.kotlinConsumerApi.get())
+        languageVersion.set(consumerApi)
+        apiVersion.set(consumerApi)
+        freeCompilerArgs.add("-Xsuppress-version-warnings")
+    }
 }
 
 sourceSets.named("main") {
