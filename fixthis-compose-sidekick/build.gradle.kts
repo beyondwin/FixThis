@@ -159,19 +159,23 @@ afterEvaluate {
 }
 
 // Robolectric downloads android-all jars from Maven Central while tests run,
-// with no retry, and that failed often on CI runners (MavenArtifactFetcher).
-// Gradle fetches them instead, with its cache and retries, and Robolectric
-// runs offline. After a Robolectric upgrade or a new @Config(sdk = ...), the
-// offline run names any missing jar; add it to this list.
-// One configuration per jar: a single configuration would keep only the
-// highest android-all-instrumented version.
-val robolectricAndroidAll =
+// with no retry, and Maven Central often answers GitHub runners with HTTP 429
+// for these large files. Gradle fetches them once into a folder that CI caches
+// (see ci.yml), and Robolectric runs offline against it. After a Robolectric
+// upgrade or a new @Config(sdk = ...), the offline run names any missing jar;
+// add it to this list.
+val robolectricAndroidAllVersions =
     listOf(
         "6.0.1_r3-robolectric-r1-i7", // SDK 23
         "7.1.0_r7-robolectric-r1-i7", // SDK 25
         "14-robolectric-10818077-i7", // SDK 34, the default
         "16-robolectric-13921718-i7", // SDK 36
-    ).map { version ->
+    )
+
+// One configuration per jar: a single configuration would keep only the
+// highest android-all-instrumented version.
+val robolectricAndroidAll =
+    robolectricAndroidAllVersions.map { version ->
         configurations.create("robolectricAndroidAll${version.substringBefore('-').replace(".", "_")}") {
             isCanBeConsumed = false
             isTransitive = false
@@ -182,6 +186,17 @@ val robolectricAndroidAll =
 val robolectricDependencyDir = layout.buildDirectory.dir("robolectric-android-all")
 
 val syncRobolectricAndroidAll by tasks.registering(Sync::class) {
+    val jarFiles = robolectricAndroidAllVersions.map { version -> "android-all-instrumented-$version.jar" }
+    val targetDir = robolectricDependencyDir
+    // Skip, without resolving anything, when a cache already restored every jar.
+    onlyIf("an android-all jar is missing") {
+        jarFiles.any { name ->
+            !targetDir
+                .get()
+                .file(name)
+                .asFile.isFile
+        }
+    }
     from(robolectricAndroidAll)
     into(robolectricDependencyDir)
 }

@@ -127,6 +127,26 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x ./gradlew
 
+      # Maven Central often answers runners with HTTP 429 for these large
+      # jars, so keep them between runs and retry with backoff on a miss.
+      - name: Cache Robolectric android-all jars
+        uses: actions/cache@v5
+        with:
+          path: fixthis-compose-sidekick/build/robolectric-android-all
+          key: robolectric-android-all-${{ hashFiles('fixthis-compose-sidekick/build.gradle.kts', 'gradle/libs.versions.toml') }}
+
+      - name: Fetch Robolectric android-all jars
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if ./gradlew :fixthis-compose-sidekick:syncRobolectricAndroidAll --no-daemon; then
+              exit 0
+            fi
+            echo "Fetch attempt ${attempt} failed; retrying in $((attempt * 30))s"
+            sleep $((attempt * 30))
+          done
+          exit 1
+
       - name: Run Gradle verification
         run: |
           ./gradlew \
