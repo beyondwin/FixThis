@@ -64,10 +64,7 @@ interface AdbFacade {
     fun execute(arguments: List<String>, limits: AdbExecutionLimits): AdbExecutionResult = error("Bounded ADB execution is unsupported")
     fun runAsCat(packageName: String, path: String): String
 
-    /**
-     * The focused window line, empty when the device prints none, or null when the lookup failed.
-     * Newer Android versions never print it here, so the preview does not have it either.
-     */
+    /** The focused window line, empty when the device prints none, or null when the lookup failed. */
     fun currentFocusOutput(): String? = null
     fun forward(localPort: Int, socketAddress: String)
     fun removeForward(localPort: Int)
@@ -127,12 +124,14 @@ class Adb(
     override fun runAsCat(packageName: String, path: String): String = checkedRun(listOf("shell", "run-as", packageName, "cat", path)).stdout
 
     override fun currentFocusOutput(): String? = runCatching {
-        shell("dumpsys", "window", "windows").stdout
-            .lineSequence()
-            .firstOrNull { line -> line.contains("mCurrentFocus=") }
-            ?.trim()
-            .orEmpty()
+        // Android 10 and later print the focus per display; older versions print it with the window list.
+        focusedWindowLine("displays") ?: focusedWindowLine("windows").orEmpty()
     }.getOrNull()
+
+    private fun focusedWindowLine(section: String): String? = shell("dumpsys", "window", section).stdout
+        .lineSequence()
+        .firstOrNull { line -> line.contains("mCurrentFocus=") }
+        ?.trim()
 
     override fun pull(androidPath: String, destination: File) {
         checkedRun(listOf("pull", androidPath, destination.path))
