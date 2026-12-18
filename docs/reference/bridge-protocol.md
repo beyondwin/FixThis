@@ -111,9 +111,11 @@ Two common triggers:
    `MinimumSupportedProtocolVersion`. Fix: `bash scripts/restart-console.sh`
    to rebuild the JAR.
 
-The console also compares its bundled build epoch against the running server
-on load and shows the same banner when *the JAR itself* is older than the
-sources, catching the case where you forgot to restart after a Kotlin edit.
+When the console runs from `--console-assets-dir`, it also warns when the
+running server JAR is more than five minutes older than the newest server
+Kotlin source, catching the case where you forgot to restart after a Kotlin
+edit. A sidekick built from an older commit than the server gets the same
+warning. A packaged console never warns about the server that serves it.
 
 ## When to bump the version
 

@@ -1,5 +1,5 @@
 // @requires state.js
-            // staleness.js — detects stale fixthis-mcp / sidekick by comparing build epochs.
+            // staleness.js — warns when fixthis-mcp or the sidekick is older than the code this page expects.
             const StaleThresholdMs = 5 * 60 * 1000;
             const StalenessDismissKey = 'fixthis.console.stalenessDismissedHash';
 
@@ -19,8 +19,10 @@
                 }
                 if (!resp.ok) return; // 5xx etc. ambiguous — silent
                 const server = await resp.json();
-                const drift = Math.abs(server.serverBuildEpochMs - (window.FixThisConsoleConfig?.buildMeta?.buildEpochMs ?? 0));
-                if (drift > StaleThresholdMs) {
+                // A page from the server's own JAR expects exactly its build, so only a page
+                // served from newer source can find the server behind.
+                const expectedEpoch = window.FixThisConsoleConfig?.buildMeta?.buildEpochMs;
+                if (typeof expectedEpoch === 'number' && expectedEpoch - server.serverBuildEpochMs > StaleThresholdMs) {
                   const consoleSha = window.FixThisConsoleConfig?.buildMeta?.gitSha ?? 'unknown';
                   const hash = `${server.serverGitSha}-${consoleSha}`;
                   renderStalenessBanner({
@@ -108,9 +110,10 @@
 
             function checkSidekickBuildEpoch(status) {
               const sidekickEpoch = status?.sidekickBuildEpochMs;
-              if (typeof sidekickEpoch !== 'number') return;
-              const drift = Math.abs(sidekickEpoch - (window.FixThisConsoleConfig?.buildMeta?.buildEpochMs ?? 0));
-              if (drift > StaleThresholdMs) {
+              // The sidekick stamps its commit time, or its build time when built from changed files.
+              const serverCommitEpoch = window.FixThisConsoleConfig?.buildMeta?.serverCommitEpochMs;
+              if (typeof sidekickEpoch !== 'number' || typeof serverCommitEpoch !== 'number') return;
+              if (serverCommitEpoch - sidekickEpoch > StaleThresholdMs) {
                 renderStalenessBanner({
                   severity: 'warning',
                   headline: 'Sample app sidekick is older than this console',

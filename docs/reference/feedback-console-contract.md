@@ -644,8 +644,24 @@ which names each module really uses. It fails on an undeclared name and on a
 module that joins the existing dependency cycle.
 The build emits a minified `app.js` (≤ 195,000 B raw / ≤ 59,500 B gzip), an
 external source map linked via `//# sourceMappingURL=app.js.map`, and a
-`console-build-meta.json` sidecar that `FeedbackConsoleAssets.kt` inlines
-into `window.FixThisConsoleConfig.buildMeta` at serve time.
+`console-build-meta.json` sidecar. Under `--console-assets-dir` its `gitSha`
+is the live-reload `buildHash`.
+
+`FeedbackConsoleAssets.kt` writes `window.FixThisConsoleConfig.buildMeta`
+from the server build, not from the sidecar:
+
+| Field | Packaged page | Page from `--console-assets-dir` |
+| --- | --- | --- |
+| `buildEpochMs` | The server's `BuildInfo.BUILD_EPOCH_MS` | The later of that and the newest `src/main/kotlin` change in `fixthis-mcp`, `fixthis-cli` and `fixthis-compose-core`. A server built together with tests stamps its commit time, so its own epoch is used |
+| `serverCommitEpochMs` | The server's commit time | The same |
+| `gitSha` | The server's `BuildInfo.GIT_SHA` | `git rev-parse --short HEAD` in the working folder |
+
+`staleness.js` warns only in one direction. The server is behind when
+`buildEpochMs` is more than five minutes after `serverBuildEpochMs`, so a
+packaged page never warns about its own server. The sidekick is behind when
+its `sidekickBuildEpochMs` is more than five minutes before
+`serverCommitEpochMs`. The sidekick stamps its commit time, or its build time
+when built from changed files, so the same commit never warns.
 
 The generator removes unused helpers and minifies private identifiers.
 It preserves script-level bindings listed in `CONTRACT_SYMBOLS` and checks

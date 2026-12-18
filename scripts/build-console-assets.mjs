@@ -93,6 +93,7 @@ const CONTRACT_SYMBOLS = [
   'renderStalenessBanner',
   'MinimumSupportedProtocolVersion',
   'checkProtocolCompat',
+  'checkSidekickBuildEpoch',
   'parseProtocolVersion',
   'compareProtocolVersion',
   'StaleThresholdMs',

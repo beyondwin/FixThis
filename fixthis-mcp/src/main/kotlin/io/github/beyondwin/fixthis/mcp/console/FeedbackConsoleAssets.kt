@@ -1,5 +1,6 @@
 package io.github.beyondwin.fixthis.mcp.console
 
+import io.github.beyondwin.fixthis.mcp.BuildInfo
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -9,9 +10,25 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
+/** The build of the server process that serves the console. */
+internal data class ServerBuild(
+    val epochMs: Long,
+    val commitEpochMs: Long,
+    val gitSha: String,
+) {
+    companion object {
+        val current: ServerBuild
+            get() = ServerBuild(
+                epochMs = BuildInfo.BUILD_EPOCH_MS,
+                commitEpochMs = BuildInfo.GIT_COMMIT_EPOCH_MS,
+                gitSha = BuildInfo.GIT_SHA,
+            )
+    }
+}
+
 internal class FeedbackConsoleAssets(
     private val shaResolver: () -> String? = ::defaultShaResolver,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val serverBuild: ServerBuild = ServerBuild.current,
     private val errSink: (String) -> Unit = { System.err.println(it) },
     private val classpathResourceLoader: (String) -> ByteArray? = { path ->
         FeedbackConsoleAssets::class.java.getResourceAsStream("/console/$path")
@@ -66,13 +83,26 @@ internal class FeedbackConsoleAssets(
         return cachedRuntimeSha ?: UnknownSha
     }
 
-    private fun effectiveBuildMetaJson(): String {
-        val sha = resolveRuntimeShaCached()
-        return """{"buildEpochMs":${clock()},"gitSha":"$sha"}"""
+    /**
+     * What the page expects from the server. `buildEpochMs` is when the server code the page
+     * pairs with last changed, and `serverCommitEpochMs` is the commit the server was built from.
+     */
+    private fun buildMetaJson(consoleAssetsDir: File?): String {
+        val (epochMs, sha) = if (consoleAssetsDir == null) {
+            // A packaged page comes from the server's own JAR, so the two always match.
+            serverBuild.epochMs to (serverBuild.gitSha.takeIf { it.matches(ShaRegex) } ?: UnknownSha)
+        } else {
+            // A page served from source expects the server code as it is on disk now. A build
+            // that ran tests stamps the commit time instead of the build time, so it cannot tell.
+            val sourcesEpochMs = newestServerSourceEpochMs(consoleAssetsDir)
+                ?.takeIf { serverBuild.epochMs != serverBuild.commitEpochMs } ?: 0L
+            maxOf(serverBuild.epochMs, sourcesEpochMs) to resolveRuntimeShaCached()
+        }
+        return """{"buildEpochMs":$epochMs,"serverCommitEpochMs":${serverBuild.commitEpochMs},"gitSha":"$sha"}"""
     }
 
     fun buildIndexHtml(consoleAssetsDir: File?): String {
-        val effectiveMeta = effectiveBuildMetaJson()
+        val effectiveMeta = buildMetaJson(consoleAssetsDir)
         val devFields = if (consoleAssetsDir != null) {
             val buildHash = readBuildHashFromDir(consoleAssetsDir).orEmpty()
             """, devReloadEnabled: true, buildHash: "${buildHash.escapeJavaScriptString()}""""
@@ -121,6 +151,25 @@ internal class FeedbackConsoleAssets(
         private const val ScriptPlaceholder = "<!-- FIXTHIS_SCRIPT -->"
         private const val UnknownSha = "unknown"
         private val ShaRegex = Regex("^[0-9a-f]{7,40}$")
+        private const val ConsoleSourcePath = "fixthis-mcp/src/main/console"
+        private val ServerSourceModules = listOf("fixthis-mcp", "fixthis-cli", "fixthis-compose-core")
+
+        /**
+         * The newest change to the Kotlin the server distribution is built from, or null when
+         * [consoleAssetsDir] is not this repository's console source folder.
+         */
+        internal fun newestServerSourceEpochMs(consoleAssetsDir: File): Long? {
+            val consoleDir = consoleAssetsDir.canonicalFile
+            val repoRoot = consoleDir.parentFile?.parentFile?.parentFile?.parentFile
+                ?.takeIf { root -> File(root, ConsoleSourcePath).canonicalFile == consoleDir }
+            return repoRoot?.let { root ->
+                ServerSourceModules.asSequence()
+                    .map { module -> File(root, "$module/src/main/kotlin") }
+                    .filter(File::isDirectory)
+                    .flatMap { sources -> sources.walkTopDown().filter { file -> file.isFile && file.extension == "kt" } }
+                    .maxOfOrNull(File::lastModified)
+            }
+        }
 
         private val default: FeedbackConsoleAssets = FeedbackConsoleAssets()
 

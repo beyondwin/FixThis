@@ -366,10 +366,13 @@ session exists, bridge protocol matches CLI/MCP. Then
 
 Red banner when JS, MCP/console JAR, or sample APK is out of date.
 
-- **Console JS is stale** — `bash scripts/restart-console.sh` and hard-reload.
+- **Server build is older than this console** — only with
+  `--console-assets-dir`: server Kotlin changed after the running JAR was
+  built. Run `bash scripts/restart-console.sh` and hard-reload.
 - **Bridge protocol mismatch** — rebuild and reinstall the sample APK
   (`bash scripts/restart-console.sh --with-app`).
-- **Sidekick build is older than the console** — reinstall the debug APK.
+- **Sample app sidekick is older than this console** — the sidekick was built
+  from an older commit than the server. Reinstall the debug APK.
 
 Dismissable. Features that need new protocol fields degrade until you
 refresh. See [Bridge protocol](../reference/bridge-protocol.md).
