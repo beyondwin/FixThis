@@ -157,3 +157,37 @@ afterEvaluate {
         }
     }
 }
+
+// Robolectric downloads android-all jars from Maven Central while tests run,
+// with no retry, and that failed often on CI runners (MavenArtifactFetcher).
+// Gradle fetches them instead, with its cache and retries, and Robolectric
+// runs offline. After a Robolectric upgrade or a new @Config(sdk = ...), the
+// offline run names any missing jar; add it to this list.
+// One configuration per jar: a single configuration would keep only the
+// highest android-all-instrumented version.
+val robolectricAndroidAll =
+    listOf(
+        "6.0.1_r3-robolectric-r1-i7", // SDK 23
+        "7.1.0_r7-robolectric-r1-i7", // SDK 25
+        "14-robolectric-10818077-i7", // SDK 34, the default
+        "16-robolectric-13921718-i7", // SDK 36
+    ).map { version ->
+        configurations.create("robolectricAndroidAll${version.substringBefore('-').replace(".", "_")}") {
+            isCanBeConsumed = false
+            isTransitive = false
+            dependencies.add(project.dependencies.create("org.robolectric:android-all-instrumented:$version"))
+        }
+    }
+
+val robolectricDependencyDir = layout.buildDirectory.dir("robolectric-android-all")
+
+val syncRobolectricAndroidAll by tasks.registering(Sync::class) {
+    from(robolectricAndroidAll)
+    into(robolectricDependencyDir)
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(syncRobolectricAndroidAll)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricDependencyDir.get().asFile.absolutePath)
+}
