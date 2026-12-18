@@ -27,7 +27,8 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 ## Required PR checks
 
-Canonical contract for PRs targeting `main`. Live context names:
+Canonical contract for PRs targeting `main`. GitHub does not enforce these
+yet. Live context names and enforcement status:
 [`docs/contributing/required-checks.md`](docs/contributing/required-checks.md).
 
 | Check | Workflow | Status |
@@ -36,8 +37,8 @@ Canonical contract for PRs targeting `main`. Live context names:
 | `Console JavaScript` | `.github/workflows/ci.yml` (`console-js`) | Required |
 | `Analyze (java-kotlin)` | `.github/workflows/codeql.yml` | Required |
 | `Analyze (javascript-typescript)` | `.github/workflows/codeql.yml` | Required |
-| Nightly connected tests | `.github/workflows/connected-tests.yml` | Informational until 14 consecutive green |
-| Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | Informational until 1 week stable |
+| Nightly connected tests | `.github/workflows/connected-tests.yml` | Not a PR check. Needs 14 consecutive green runs |
+| Compatibility matrix scheduled | `.github/workflows/nightly-compat.yml` | Not a PR check |
 
 ## Console Inner Loop
 
@@ -74,7 +75,7 @@ scripts/fixthis-console-dev.sh io.github.beyondwin.fixthis.sample
 node scripts/build-console-assets.mjs --watch
 ```
 
-Produces `app.js` (must be ≤ 247,000 B raw / 62,500 B gzip), `app.js.map`,
+Produces `app.js` (must be ≤ 195,000 B raw / 59,500 B gzip), `app.js.map`,
 and `console-build-meta.json`. The console polls that sidecar and reloads
 when the bundle hash changes. Reload is gated on `--console-assets-dir`.
 
@@ -195,6 +196,10 @@ notification, reliability, and tooling tests. `console:test:all` runs every
 registered group, deduplicates shared files, and fails if a registered file
 is missing. Focused commands such as `console:fsm:test` use the same runner.
 
+`npm run scripts:test` runs the remaining script contracts. CI fails when a
+`*-test.mjs` or `*.test.mjs` file is neither reachable from `ci.yml` nor
+listed with a reason in `scripts/ci-test-coverage-test.mjs`.
+
 Before pushing routine work:
 
 ```bash
@@ -253,7 +258,7 @@ cover mode selection and run in CI with the documentation and console tests.
 If you edited `fixthis-mcp/src/main/console/`, rebundle first:
 
 ```bash
-node scripts/build-console-assets.mjs
+FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs
 ```
 
 Console harness (nightly Playwright matrix against a fake bridge):

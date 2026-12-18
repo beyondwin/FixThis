@@ -47,11 +47,10 @@ class FeedbackSessionStore(
 
     fun getSession(sessionId: String): SessionDto = delegate.getSession(sessionId)
 
+    /** Puts a whole session in the store. Tests use it to start from a given state. */
     fun replaceSessionForDomain(session: SessionDto): SessionDto = delegate.replaceSessionForDomain(session)
 
     fun addOrReplaceScreenForDomain(sessionId: String, screen: SnapshotDto): SessionDto = delegate.addOrReplaceScreenForDomain(sessionId, screen)
-
-    fun addOrReplaceAnnotationForDomain(sessionId: String, annotation: AnnotationDto): SessionDto = delegate.addOrReplaceAnnotationForDomain(sessionId, annotation)
 
     fun nextId(): String = delegate.nextId()
 

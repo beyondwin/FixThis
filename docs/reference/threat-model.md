@@ -120,10 +120,9 @@ Paths are repository-root relative.
 | Build-time | Debug-only manifest: sidekick startup provider is only merged into debug builds | `fixthis-compose-sidekick/src/debug/AndroidManifest.xml` |
 | Runtime | `FLAG_DEBUGGABLE` runtime guard — the initializer returns early if the host app is not a debuggable build | `fixthis-compose-sidekick/src/main/kotlin/io/github/beyondwin/fixthis/compose/sidekick/init/FixThisInitializer.kt` |
 
-## Closed hardening tracked from the security plan
+## Closed hardening
 
-The original security-hardening plan (`docs/plans/security-hardening.md`)
-tracked these as gaps; they are now implemented and covered by tests.
+These were tracked as gaps. They are implemented and covered by tests.
 
 - **SEC-2 — Path-traversal hardening.** Screenshot-cache containment is
   centralized in `PathSafety` and applied at screenshot read time.
@@ -153,7 +152,3 @@ carries `sensitive_logs_possible`.
 Host collector support does not expand the app bridge attack surface. Bridge
 protocol remains `1.3`, and the sidekick `capabilities` payload does not claim
 runtime collectors; the host derives support from ADB/package/process state.
-
-### Deferred follow-up
-
-- None currently tracked from the original security-hardening plan.

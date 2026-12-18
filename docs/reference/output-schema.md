@@ -1,36 +1,35 @@
 # FixThis Output Schema
 
-The core annotation has `schemaVersion` `1.0`. Session items reuse this
-model. **Copy Prompt** renders compact Markdown for the clipboard.
-`fixthis_read_feedback` returns structured JSON and Markdown. Changing
-`detailMode` affects only the Markdown.
+A feedback session is one JSON document. FixThis saves it, returns it from MCP
+tools, and serves it to Studio. The three outputs share the same fields, with
+the differences listed below.
 
-JSON encoding: `explicitNulls=false`, `encodeDefaults=true`. Null optionals
-are omitted. Empty collections are emitted as `[]`.
+| Output | Shape | Difference from the saved file |
+| --- | --- | --- |
+| `.fixthis/feedback-sessions/<session-id>/session.json` | [Session](#feedback-session-schema) | Newer changes may still be in the [event log](#event-log-and-checkpoints) |
+| `fixthis_read_feedback` JSON | Session | Adds `staleAfterHandoff` to each item. Without `itemId` or `includeAll`, `items` holds only sent, unresolved items |
+| `GET /api/session` | Session | Adds `staleAfterHandoff` to each item |
+| `fixthis_list_feedback_sessions`, `GET /api/sessions` | [Session summary](#feedback-session-summary) | Counts only |
+| `fixthis_list_feedback` | [Queue summary](#feedback-queue-summary) | Counts and short items |
+
+`staleAfterHandoff` is `true` when an item changed after it was last copied or
+sent. It is computed for each response and never saved.
+
+`fixthis_read_feedback` also returns Markdown. Its `detailMode` is `precise`
+unless the caller asks for `compact` or `full`, and it never changes the JSON.
+**Copy Prompt** uses the `compact` form.
+
+Field tables group fields by how they behave:
+
+- **Required** — always written. FixThis skips a session that lacks one.
+- **Defaulted** — always written. A missing field reads as its default, so
+  older files still load. Empty collections are written as `[]`.
+- **Nullable** — omitted when unset.
 
 Protected field names: `items`, `screens`, `itemId`, `screenId`,
 `targetEvidence`, `targetReliability`, `sourceCandidates`.
 
-## Required Fields
-
-Always present on an annotation:
-
-- `schemaVersion`, `id`, `createdAtEpochMillis`
-- `platform` (`android-compose`)
-- `app.packageName`, `app.debuggable`
-- `activity.className`
-- `tap.xInWindow`, `tap.yInWindow`
-- `selection.kind`, `selection.confidence`, `selection.source`
-- `userComment`
-- `errors` (empty means none known)
-
-## Optional Fields
-
-May be absent: `app.versionName`, `app.versionCode`, `selection.selectedUid`,
-`selection.areaBoundsInWindow`, `selectedNode`, `candidatesAtPoint`,
-`scopeCandidates`, `nearbyNodes`, `sourceCandidates`,
-`editSurfaceCandidates`, `targetEvidence`, `targetReliability`,
-`searchHints`, `screenshot`.
+## Target Fields
 
 ### `targetEvidence`
 
@@ -66,27 +65,36 @@ output, not persisted JSON fields.
 
 ## Feedback Session Schema
 
-Returned by `fixthis_open_feedback_console` and the local console API.
+| Group | Fields |
+| --- | --- |
+| Required | `sessionId`, `packageName`, `projectRoot`, `createdAtEpochMillis`, `updatedAtEpochMillis` |
+| Defaulted | `schemaVersion`, `screens`, `items`, `verificationReceipts`, `runtimeEvidence`, `runtimeEvidencePolicy`, `handoffBatches`, `status`, `nextItemSequenceNumber` |
+| Nullable | — |
 
-- `schemaVersion`, `sessionId`, `packageName`, `projectRoot`
-- `createdAtEpochMillis`, `updatedAtEpochMillis`
-- `screens` — persisted evidence snapshots, not live preview frames
+- `screens` — saved evidence snapshots, not live preview frames
 - `items` — feedback queue
-- `verificationReceipts` — missing field decodes as `[]`
 - `runtimeEvidence` — local attachments; do not commit
-- `runtimeEvidencePolicy` — `auto_on_handoff`, `manual`, `off` (legacy
-  missing field = `manual`; new sessions store `auto_on_handoff`)
-- `handoffBatches`
-- `nextItemSequenceNumber`
+- `runtimeEvidencePolicy` — `auto_on_handoff`, `manual`, `off`. A missing
+  field reads as `manual`; new sessions store `auto_on_handoff`
 - `status` — `active`, `ready_for_agent`, `closed`
 
 ## Feedback Session Summary
 
-From `fixthis_list_feedback_sessions`: `sessionId`, `packageName`,
-`projectRoot`, timestamps, `status`, `screensCount`, `itemsCount`,
-`unresolvedItemsCount`, `draftItemsCount`, `inProgressItemsCount`,
-`sentBatchesCount`. `fixthis_list_feedback` also returns
-`unresolvedSentItemsCount`.
+`sessions[]` fields: `sessionId`, `packageName`, `projectRoot`,
+`createdAtEpochMillis`, `updatedAtEpochMillis`, `status`, `screensCount`,
+`itemsCount`, `unresolvedItemsCount`, `draftItemsCount`,
+`inProgressItemsCount`, `sentBatchesCount`.
+
+`skippedSessions[]` lists sessions that could not be read: `path`, `message`.
+
+## Feedback Queue Summary
+
+`fixthis_list_feedback` fields: `sessionId`, `packageName`, `status`,
+`screensCount`, `itemsCount`, `draftItemsCount`, `sentBatchesCount`,
+`unresolvedSentItemsCount`, `items`.
+
+`items[]` fields: `itemId`, `screenId`, `status`, `delivery`,
+`staleAfterHandoff`, `comment`.
 
 ## Feedback Console Connection Status
 
@@ -109,11 +117,13 @@ only from `WELCOME` or `OPEN_APP`.
 Created when Copy Prompt / Save to MCP persists a freeze, or by capture /
 navigate with `captureAfter`.
 
-- `screenId`, `capturedAtEpochMillis`, `activityName`, `displayName`
-- `screenshot`, `roots`, `sourceIndexAvailable`, `errors`
-- optional: `orientation`, `widthPx`, `heightPx`, `densityDpi`,
-  `windowMode`, `systemUiVisible`, `systemUiKind`, `fingerprint`
-  (16-char, additive; skip mismatch checks if missing)
+| Group | Fields |
+| --- | --- |
+| Required | `screenId`, `capturedAtEpochMillis`, `displayName` |
+| Defaulted | `roots`, `sourceIndexAvailable`, `errors` |
+| Nullable | `activityName`, `screenshot`, `orientation`, `widthPx`, `heightPx`, `densityDpi`, `windowMode`, `systemUiVisible`, `systemUiKind`, `fingerprint` |
+
+`fingerprint` has 16 characters. Without it, FixThis skips the mismatch check.
 
 ## Feedback Navigation Result
 
@@ -122,51 +132,52 @@ navigate with `captureAfter`.
 
 ## Feedback Item Schema
 
-- `itemId`, `screenId` (shared by items saved from one freeze)
-- timestamps, `target` (`semantics_node` or `visual_area`)
-- `selectedNode`, `nearbyNodes`, `sourceCandidates`,
-  `editSurfaceCandidates`
-- `screenshotCrop`, `comment`, `sequenceNumber` (stable after save)
-- `delivery`: `draft` or `sent`
-- `clientWorkspaceId`, `clientDraftItemId` — retry idempotency
-- `handoffBatchId`, `sentAtEpochMillis`
-- `status`: `open`, `ready`, `in_progress`, `resolved`,
-  `needs_clarification`, `wont_fix`
-- `agentSummary`, `resolutionVerificationReceiptId`
-- `targetEvidence`, `targetReliability`, `runtimeEvidenceIds`
+| Group | Fields |
+| --- | --- |
+| Required | `itemId`, `screenId`, `createdAtEpochMillis`, `updatedAtEpochMillis`, `target`, `comment` |
+| Defaulted | `nearbyNodes`, `sourceCandidates`, `editSurfaceCandidates`, `severity`, `delivery`, `status`, `runtimeEvidenceIds` |
+| Nullable | `selectedNode`, `screenshotCrop`, `label`, `sequenceNumber`, `clientWorkspaceId`, `clientDraftItemId`, `handoffBatchId`, `sentAtEpochMillis`, `lastHandedOffAtEpochMillis`, `agentSummary`, `resolutionVerificationReceiptId`, `targetEvidence`, `targetReliability` |
 
-`ready` is a compatibility value. Domain mappers normalize it to
-`AnnotationStatus.OPEN`.
+- `screenId` — shared by items saved from one freeze
+- `target.type` — `semantics_node` or `visual_area`
+- `severity` — `low`, `med`, `high`
+- `sequenceNumber` — stable after save
+- `delivery` — `draft` or `sent`
+- `clientWorkspaceId`, `clientDraftItemId` — retry idempotency
+- `status` — `open`, `ready`, `in_progress`, `resolved`,
+  `needs_clarification`, `wont_fix`. Treat `ready` as `open`
 
 ## Feedback Verification Receipt Schema
 
 Append-only. Verification never changes item status.
 
-- `receiptId`, `itemId`, `baselineScreenId`, `createdAtEpochMillis`
-- `verdict`: `pass`, `warn`, `fail`
-- `checks`: up to 16 `{kind, outcome, message}` (message ≤ 512 chars)
-- `assertions`: `text_present`, `text_absent`, `target_present`
-- optional: `currentActivity`, `currentScreenFingerprint`,
-  `installedAtEpochMillis`, `afterScreenshot`, `matchedTargetSummary`
+| Group | Fields |
+| --- | --- |
+| Required | `receiptId`, `itemId`, `baselineScreenId`, `createdAtEpochMillis`, `verdict`, `checks`, `assertions` |
+| Defaulted | — |
+| Nullable | `currentActivity`, `currentScreenFingerprint`, `installedAtEpochMillis`, `afterScreenshot`, `matchedTargetSummary` |
 
-Old JSON: `verificationReceipts: []`,
-`resolutionVerificationReceiptId: null`.
+- `verdict` — `pass`, `warn`, `fail`
+- `checks` — up to 16 `{kind, outcome, message}` (message ≤ 512 chars)
+- `assertions` — `text_present`, `text_absent`, `target_present`
 
 ### `runtimeEvidence`
 
 Copy Prompt never starts collection. Save to MCP collects `baseline` only
 for a single screen when policy is `auto_on_handoff`.
 
-- `evidenceId`, `type` (`logcat_window`, `frame_summary`,
-  `memory_summary`, `trace_artifact`)
-- `capturedAtEpochMillis`, `deviceSerial`, `packageName`,
-  `timeRangeEpochMillis`
-- `summary` (bounded), `artifactPath`, `captureCommand`, `warnings`
-- `captureId`, `status` (`complete`/`partial`/`failed`/`unsupported`)
-- `trigger`: `handoff_auto`, `console_manual`, `mcp_manual`,
+| Group | Fields |
+| --- | --- |
+| Required | `evidenceId`, `type`, `capturedAtEpochMillis`, `packageName`, `summary` |
+| Defaulted | `warnings`, `status`, `trigger` |
+| Nullable | `deviceSerial`, `timeRangeEpochMillis`, `artifactPath`, `captureCommand`, `captureId`, `screenCapturedAtEpochMillis`, `captureStartedAtEpochMillis`, `captureCompletedAtEpochMillis`, `proximity`, `failureReason` |
+
+- `type` — `logcat_window`, `frame_summary`, `memory_summary`,
+  `trace_artifact`
+- `status` — `complete`, `partial`, `failed`, `unsupported`
+- `trigger` — `handoff_auto`, `console_manual`, `mcp_manual`,
   `manual_attachment`
-- correlation timestamps, `proximity` (`near` ≤ 3s, `delayed` ≤ 15s,
-  `stale` after that), `failureReason`
+- `proximity` — `near` ≤ 3s, `delayed` ≤ 15s, `stale` after that
 
 Warnings: `capture_deferred`, `sensitive_logs_possible`, `artifact_missing`,
 `output_truncated`, `redaction_applied`, `process_restarted`,
@@ -240,19 +251,11 @@ pre-v0.4 local data is unsupported.
 
 ## Feedback Handoff Batch
 
-`handoffBatches[]`: `batchId`, `sequenceNumber`, `createdAtEpochMillis`,
-`itemIds`, optional `markdownSnapshot`.
-
-## Feedback Handoff Formats
-
-`fixthis_read_feedback` returns complete JSON and compact Markdown. Markdown
-omits internal storage IDs.
-
-## Selection
-
-`kind`: `SEMANTICS_NODE`, `VISUAL_AREA`, `TAP_POINT`.
-`confidence`: `HIGH`, `MEDIUM`, `LOW`, `NONE`.
-`source`: `TAP_SELECT`, `SCOPE_CHIP`, `AREA_SELECT`, `FALLBACK`.
+| Group | Fields |
+| --- | --- |
+| Required | `batchId`, `sequenceNumber`, `createdAtEpochMillis`, `itemIds` |
+| Defaulted | — |
+| Nullable | `markdownSnapshot` |
 
 ## Source Candidates
 
@@ -292,8 +295,8 @@ Match reasons: `selected text`, `selected contentDescription`,
 App cache:
 
 ```text
-context.cacheDir/fixthis/<yyyy-MM-dd>/<annotation-id>-full.png
-context.cacheDir/fixthis/<yyyy-MM-dd>/<annotation-id>-crop.png
+context.cacheDir/fixthis/<yyyy-MM-dd>/screen-<uuid>-full.png
+context.cacheDir/fixthis/<yyyy-MM-dd>/screen-<uuid>-crop.png
 ```
 
 Desktop session artifacts:
@@ -311,13 +314,12 @@ valid.
 ## Error Codes
 
 ```json
-{ "code": "NO_NODE_AT_TAP", "message": "...", "details": {} }
+{ "code": "NO_ACTIVITY", "message": "...", "details": {} }
 ```
 
-Inspection: `NO_NODE_AT_TAP`, `SCOPE_NODE_NOT_FOUND`,
-`ROOT_DISCOVERY_FAILED`, `SEMANTICS_MERGED_INSPECTION_FAILED`,
-`SEMANTICS_UNMERGED_INSPECTION_FAILED`, `NO_ACTIVITY`, `NO_DECOR_VIEW`,
-`NO_OVERLAY_CONTROLLER`, `CAPTURE_IN_FLIGHT`.
+Inspection: `NO_ACTIVITY`, `NO_DECOR_VIEW`, `ROOT_DISCOVERY_FAILED`,
+`SEMANTICS_MERGED_INSPECTION_FAILED`,
+`SEMANTICS_UNMERGED_INSPECTION_FAILED`.
 
 Save conflict: `screen_fingerprint_mismatch` (HTTP 409) with
 `frozenFingerprint` and `currentFingerprint`.

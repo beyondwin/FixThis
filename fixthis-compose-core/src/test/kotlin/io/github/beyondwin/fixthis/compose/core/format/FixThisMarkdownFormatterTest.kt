@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.format
 
 import io.github.beyondwin.fixthis.compose.core.model.ActivityInfo

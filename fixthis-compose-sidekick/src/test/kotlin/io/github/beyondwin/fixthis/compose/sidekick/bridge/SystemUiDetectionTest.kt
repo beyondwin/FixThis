@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * SIF-4 (Task B.5): pure-function tests for [SystemUiDetector] mapping logic.
+ * Pure-function tests for [SystemUiDetector] mapping logic.
  *
  * The detector composes two pure helpers — [detectImeKind] (insets-derived) and
  * [detectFocusKind] (adb sideband-derived) — so the branch logic stays unit-testable

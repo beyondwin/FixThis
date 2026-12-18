@@ -3,8 +3,8 @@ package io.github.beyondwin.fixthis.mcp.session
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndex
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndexEntry
-import io.github.beyondwin.fixthis.mcp.console.AnnotationDraftDto
-import io.github.beyondwin.fixthis.mcp.console.FeedbackTargetType
+import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDraftDto
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
 import kotlinx.coroutines.runBlocking
 import java.io.IOException

@@ -1,0 +1,1 @@
+{"version":1,"eventId":"event-replay-gen-3","sequenceNumber":2,"epochMillis":107000,"actor":"mcp","type":"deleteDraftItem","payload":{"sessionId":"event-replay","itemId":"log-item-3"},"parentEventId":null}

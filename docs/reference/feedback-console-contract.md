@@ -564,37 +564,85 @@ Tool-using agents that parsed the v1 compact prompt format must update the follo
 | (absent) | `targetRisk=duplicate-of-marker-M` | New: surfaces true marker duplication so agents do not double-resolve. |
 | (absent) | `- Source root: \`<prefix>\`` header + relative candidate paths | New (2026-05-10 trim): hoist the directory-boundary common prefix of all candidate paths once, strip from each candidate line. Net token saving on long monorepo paths; absent for sessions whose candidates do not share a prefix. |
 
+## HTTP routes
+
+These routes serve Studio only. They are not a public API and can change in any
+release. Every `/api/*` route except `/api/server-version` requires the
+`X-FixThis-Console-Token` header. A `GET` may pass the token as a query
+parameter instead. A request that changes state is rejected when its `Origin`
+is not the local console.
+
+`ConsoleRouteDocumentationTest` compares this table with the running server.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET, HEAD | `/` | Studio page |
+| GET | `/favicon.ico` | Empty icon response |
+| GET | `/api/server-version` | Server and bridge protocol versions |
+| GET | `/api/connection` | Device and app state with recovery advice |
+| POST | `/api/app/launch` | Launch the app from a recovery state |
+| GET | `/api/heartbeat` | Keep the in-app indicator connected |
+| GET | `/api/devices` | List devices |
+| POST | `/api/device/select` | Select a device for this server |
+| POST | `/api/device/disconnect` | Clear the selected device |
+| GET | `/api/events` | Server-sent events |
+| GET | `/api/events/diagnostics` | Event stream counters |
+| GET | `/api/sessions` | List sessions; `includeClosed=true` adds closed ones |
+| GET | `/api/session` | Read the current session, or `null` |
+| POST | `/api/session/open` | Open or create a session |
+| POST | `/api/session/close` | Close a session |
+| POST | `/api/sessions/{sessionId}/runtime-evidence-policy` | Set the diagnostics policy |
+| POST | `/api/sessions/{sessionId}/handoff-preview` | Render Copy Prompt Markdown |
+| POST | `/api/sessions/{sessionId}/items/mark-handed-off` | Record a copied prompt |
+| GET | `/api/export/markdown` | Export the current session as Markdown |
+| GET | `/api/preview` | Capture a live preview |
+| GET | `/api/preview/screenshot/full` | Read the latest preview image |
+| GET | `/api/preview/{previewId}/screenshot/full` | Read one preview image |
+| POST | `/api/capture` | Capture and save a screen |
+| POST | `/api/navigation` | Send back, tap, or swipe to the app |
+| DELETE | `/api/screens/{screenId}` | Delete a saved screen |
+| GET | `/api/screens/{screenId}/screenshot/full` | Read a saved screen image |
+| GET | `/api/verification-receipts/{receiptId}/screenshot/after` | Read the image taken during verification |
+| POST | `/api/items` | Save one item |
+| POST | `/api/items/batch` | Save the notes of one frozen preview |
+| DELETE | `/api/items/draft` | Delete all draft items |
+| PUT, DELETE | `/api/items/{itemId}` | Edit or delete an item |
+| POST | `/api/items/{itemId}/runtime-evidence` | Attach diagnostics by hand |
+| POST | `/api/items/{itemId}/runtime-evidence/collect` | Collect diagnostics |
+| POST | `/api/agent-handoffs` | Save to MCP |
+| POST | `/api/open-source` | Open a source candidate in Android Studio |
+
 ## Console state model
 
-### Canonical Runtime State
+### Runtime State
 
-The browser console uses one canonical `ConsoleAppState`. DOM events and
-network responses dispatch commands/events into a reducer. The reducer returns
-the next state plus effect descriptions; browser adapters execute those effects
-and dispatch fenced results back into the store.
+Each kind of state has one owner. Renderers read it and do not keep a copy.
 
-Renderers consume selector view models only. They do not mutate session,
-preview, draft, tool, polling, or prompt state. Draft work is represented by
-`workspace.kind = "draft"` and is locked to an immutable session/preview/screen
-context until saved, moved to recovery, or discarded.
+| State | Owner |
+| --- | --- |
+| Session, device list, connection, shown preview | `state` in `state.js`, changed through its setters |
+| Draft items, focus, selection, undo history | The draft workspace in `draftRuntimeState.js`, changed through `draftUseCases.js` |
+| Tool, saved-item focus, drag | `toolModeFsm.js` |
+| Preview requests and zoom | `previewFsm.js` |
+| Polling, mutation generation, handoff in progress | `pollingFsm.js` |
 
-Browser-internal legacy state holders such as `activeDraftFlow`,
-`draftFeedbackItems`, `focusedPendingItemIndex`, and `currentSelection` are not
-supported. This does not change MCP tool contracts, HTTP route payloads,
-persisted feedback-session JSON, or local draft storage migration
-compatibility.
+A draft is locked to the session, preview, and screen it started on until it is
+saved, kept for recovery, or discarded. Responses for another session or an
+older generation are dropped.
 
-Cross-session navigation with unsaved draft work creates `pendingBoundary`; the
-boundary sheet is the only UI path that can save, recover, discard, or cancel
-that transition. The same boundary state renders as a centered modal on desktop
-and a bottom sheet/full-width modal on mobile.
+When a draft is open, a session change first shows the boundary sheet. The user
+saves, discards, or cancels there. The sheet is a centered modal on desktop and a
+bottom sheet on mobile.
 
 ## Bundle pipeline
 
 The console bundle is generated by `scripts/build-console-assets.mjs` from
 the source files in `fixthis-mcp/src/main/console/`. Source order is a
 topological sort over `// @requires` directives at the top of each file.
-The build emits a minified `app.js` (≤ 247,000 B raw / ≤ 62,500 B gzip), an
+`@requires` sets only that order. `scripts/consoleModuleScope-test.mjs` reads
+which names each module really uses. It fails on an undeclared name and on a
+module that joins the existing dependency cycle.
+The build emits a minified `app.js` (≤ 195,000 B raw / ≤ 59,500 B gzip), an
 external source map linked via `//# sourceMappingURL=app.js.map`, and a
 `console-build-meta.json` sidecar that `FeedbackConsoleAssets.kt` inlines
 into `window.FixThisConsoleConfig.buildMeta` at serve time.
@@ -610,7 +658,7 @@ from the linked map. Source tests read unbundled JS from
 
 ### Readiness state catalog
 
-`CAPTURE_UNAVAILABLE` — `/api/preview` or `/api/screenshot` is 404, or
+`CAPTURE_UNAVAILABLE` — `/api/preview` or a screenshot route is 404, or
 capture has semantics but no image. HTTP 200 with
 `payload.previewAvailable = false`. Connection-card action: `Retry capture`.
 
@@ -646,8 +694,14 @@ session are dropped. Warn in the console; no UI mutation.
 
 Enforced by `node scripts/build-console-assets.mjs --check`:
 
-- Gzip budget - `62,500 B`.
-- Raw budget - `247,000 B`.
+- Gzip budget - `59,500 B`.
+- Raw budget - `195,000 B`.
+
+## Annotations need a comment
+
+The console save routes, single-item and batch, reject an annotation with a blank
+comment. They answer `422` with `errorCode: "empty-comment"`. A pin
+without a comment exists only in the browser.
 
 ## Session store error-code prefixes
 

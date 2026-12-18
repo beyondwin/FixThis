@@ -206,7 +206,6 @@ class ConsolePreviewRoutesTest {
         )
         assertTrue(html.contains("function savedEvidenceItems()"))
         assertFalse(html.contains("function persistedItemsForScreen(screenId)"))
-        assertFalse(html.contains("escapeHtml(formatSavedEvidenceItemLabel(item, index))"))
     }
 
     private fun legacyLatestScreenFallback(): String = "return draftFlow()?.screen || " +

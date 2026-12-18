@@ -3,6 +3,7 @@
 // Exit 0 on success; exit 1 with rule name on failure.
 // Uses the repository's Node dependencies and Git file inventory.
 
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,23 +94,22 @@ check(
   "docs/index.md must link to guides/project-map.md.",
 );
 
-// Rule 8: historical planning docs are labeled as context, not current contracts.
+// Rule 8: finished plans and specs stay in Git history, not in the tree.
+const trackedPlanning = execFileSync("git", ["ls-files", "docs/plans", "docs/specs"], {
+  cwd: repoRoot,
+  encoding: "utf8",
+}).trim();
 check(
-  "R8.historical-planning-label",
-  /historical/i.test(docsIndex) && ["specs/README.md", "plans/README.md"].every((file) => docsIndex.includes(file)),
-  "docs/index.md must label the remaining specs and plans as historical context.",
+  "R8.no-tracked-planning",
+  trackedPlanning === "",
+  `Move decisions to ADRs and behavior to docs/reference/, then remove: ${trackedPlanning.split("\n").join(", ")}`,
 );
 
-// Rule 9: docs/index.md keeps the contract and history navigation sections.
+// Rule 9: docs/index.md keeps the contract navigation section.
 check(
   "R9.reference-contracts-section",
   /^## Reference Contracts$/m.test(docsIndex),
   "docs/index.md must keep a 'Reference Contracts' section.",
-);
-check(
-  "R9.historical-planning-section",
-  /^## Historical Planning$/m.test(docsIndex),
-  "docs/index.md must keep a 'Historical Planning' section.",
 );
 
 // Rule 10: project-map.md names every primary module.

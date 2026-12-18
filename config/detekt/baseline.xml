@@ -13,9 +13,10 @@
 
   To regenerate all baselines after intentional refactors:
     ./gradlew detektBaseline --no-daemon
-    ./gradlew :fixthis-gradle-plugin:detektBaseline --no-daemon
+    ./gradlew -p fixthis-gradle-plugin detektBaseline --no-daemon   (needs JDK 21)
 
-  CI runs `./gradlew detekt --no-daemon` and fails on NEW violations only.
+  CI runs `./gradlew detekt --no-daemon` and fails on NEW violations only. That
+  command does not reach fixthis-gradle-plugin, which is an included build.
 -->
 <SmellBaseline>
   <ManuallySuppressedIssues/>

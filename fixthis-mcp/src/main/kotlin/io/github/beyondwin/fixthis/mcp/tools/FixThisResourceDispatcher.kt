@@ -2,6 +2,8 @@ package io.github.beyondwin.fixthis.mcp.tools
 
 import io.github.beyondwin.fixthis.cli.fixThisJson
 import io.github.beyondwin.fixthis.mcp.resourceText
+import io.github.beyondwin.fixthis.mcp.session.bridge.PackageResolver
+import io.github.beyondwin.fixthis.mcp.session.bridge.ScreenBridge
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject

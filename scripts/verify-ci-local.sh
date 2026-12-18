@@ -145,7 +145,8 @@ else
     run_step "npm run docs:agent-guidance:test"
     run_step "npm run plugin:contract:test"
     run_step "node scripts/check-release-readiness.mjs"
-    run_step "npm run release:v06:evidence:test"
+    run_step "npm run release:compat:test"
+    run_step "npm run release:version:check"
     run_step "npm run docs:agent-bootstrap:test"
     run_step "npm run evidence:test"
     run_step "npm run first-run:smoke:test"
@@ -155,6 +156,7 @@ else
     run_step "bash scripts/check-surface-zindex.sh"
     run_step "node --check fixthis-mcp/src/main/resources/console/app.js"
     run_step "npm run console:test:all"
+    run_step "npm run scripts:test"
     run_step "node --test scripts/fixthis-smoke-test.mjs"
     run_step "npm run release:package:test"
     run_step "npm run perf:test"
@@ -169,7 +171,7 @@ if [[ "$RUN_GRADLE" -eq 1 ]]; then
         GATE_CACHE_FLAG=" --no-build-cache --rerun-tasks"
         run_step "./gradlew spotlessCheck detekt --no-daemon${GATE_CACHE_FLAG}"
     fi
-    run_step "./gradlew spotlessCheck detekt :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon"
+    run_step "./gradlew spotlessCheck detekt :fixthis-compose-core:apiCheck :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon"
 fi
 if [[ "$MODE" == "prepush" ]]; then
     run_step "$(prepush_commit_whitespace_check)"

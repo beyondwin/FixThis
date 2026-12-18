@@ -3,8 +3,8 @@ package io.github.beyondwin.fixthis.mcp.session.lifecycle.event
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.handoff.FeedbackHandoffBatch
+import io.github.beyondwin.fixthis.mcp.session.lifecycle.event.eventlog.eventLogJson
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
@@ -19,11 +19,6 @@ import kotlinx.serialization.json.put
  * (CLAUDE.md). `encodeDefaults`/`ignoreUnknownKeys` directly affect the emitted
  * bytes, so this config must not change without a coordinated migration.
  */
-private val eventLogJson = Json {
-    encodeDefaults = true
-    ignoreUnknownKeys = true
-}
-
 /**
  * Single source of truth for mutation → event-log [JsonObject] payload serialization.
  *

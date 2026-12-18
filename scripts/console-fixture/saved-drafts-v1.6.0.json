@@ -1,0 +1,106 @@
+{
+  "fixthis.workspace.index.session-1": [
+    "workspace-saved-by-1-6-0"
+  ],
+  "fixthis.workspace.session-1.workspace-saved-by-1-6-0": {
+    "schemaVersion": 2,
+    "sessionId": "session-1",
+    "workspaceId": "workspace-saved-by-1-6-0",
+    "revision": 6,
+    "lifecycle": "editing",
+    "context": {
+      "sessionId": "session-1",
+      "previewId": "preview-1",
+      "screenId": "screen-1",
+      "screenFingerprint": null,
+      "deviceSerial": "fake-device",
+      "frozenAtEpochMillis": 1797515778112,
+      "activityName": null,
+      "draftBase": {
+        "etag": "\"0\"",
+        "instance": "fixture"
+      }
+    },
+    "screen": {
+      "screenId": "screen-1",
+      "capturedAtEpochMillis": 1797515777994,
+      "displayName": "Fake screen",
+      "roots": [],
+      "sourceIndexAvailable": false,
+      "screenshot": {
+        "desktopFullPath": "/tmp/fixthis-fake-preview.png"
+      }
+    },
+    "screenshotUrl": "/api/preview/preview-1/screenshot/full?sessionId=session-1",
+    "items": [
+      {
+        "draftItemId": "draft-1",
+        "targetType": "area",
+        "bounds": {
+          "left": 50,
+          "top": 60,
+          "right": 160,
+          "bottom": 170
+        },
+        "label": "Custom area 107x107",
+        "severity": "med",
+        "status": "open",
+        "comment": "Use the brand color"
+      },
+      {
+        "draftItemId": "draft-2",
+        "targetType": "area",
+        "bounds": {
+          "left": 51,
+          "top": 110,
+          "right": 161,
+          "bottom": 220
+        },
+        "label": "Custom area 107x107",
+        "severity": "med",
+        "status": "open",
+        "comment": "한글 메모"
+      }
+    ],
+    "history": {
+      "undoStack": [
+        {
+          "kind": "add",
+          "after": {
+            "draftItemId": "draft-1",
+            "targetType": "area",
+            "bounds": {
+              "left": 53.416666462898256,
+              "top": 53.41666102058417,
+              "right": 160.24999938869476,
+              "bottom": 160.24998306175252
+            },
+            "label": "Custom area 107x107",
+            "severity": "med",
+            "status": "open",
+            "comment": ""
+          }
+        },
+        {
+          "kind": "add",
+          "after": {
+            "draftItemId": "draft-2",
+            "targetType": "area",
+            "bounds": {
+              "left": 53.416666462898256,
+              "top": 133.54165255146043,
+              "right": 160.24999938869476,
+              "bottom": 240.37497459262877
+            },
+            "label": "Custom area 107x107",
+            "severity": "med",
+            "status": "open",
+            "comment": ""
+          }
+        }
+      ],
+      "redoStack": []
+    },
+    "updatedAtEpochMillis": 1797515778739
+  }
+}

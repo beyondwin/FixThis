@@ -1,0 +1,1 @@
+{"version":1,"eventId":"event-replay-gen-7","sequenceNumber":5,"epochMillis":113000,"actor":"mcp","type":"runtimeEvidencePolicyUpdated","payload":{"sessionId":"event-replay","policy":"auto_on_handoff"},"parentEventId":null}

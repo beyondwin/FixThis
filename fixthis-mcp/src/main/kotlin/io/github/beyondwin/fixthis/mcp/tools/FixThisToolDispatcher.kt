@@ -1,6 +1,9 @@
 package io.github.beyondwin.fixthis.mcp.tools
 
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
+import io.github.beyondwin.fixthis.mcp.session.bridge.PackageResolver
+import io.github.beyondwin.fixthis.mcp.session.bridge.ScreenBridge
+import io.github.beyondwin.fixthis.mcp.session.bridge.SourceIndexBridge
 import io.github.beyondwin.fixthis.mcp.session.source.HostSourceFreshnessProbe
 import io.github.beyondwin.fixthis.mcp.tools.handlers.McpToolHandler
 import io.github.beyondwin.fixthis.mcp.tools.handlers.defaultMcpToolHandlers

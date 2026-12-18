@@ -1,6 +1,6 @@
 {
   "availability": ["scripts/deviceForgetAndCommentClear-test.mjs", "scripts/console-availability-test.mjs", "scripts/deviceSelectFeedback-test.mjs"],
-  "canonical": [
+  "studio": [
     "scripts/htmlScaffold-test.mjs",
     "scripts/inspectorFooter-test.mjs",
     "scripts/footerSubscriberFlow-test.mjs",
@@ -12,16 +12,11 @@
     "scripts/boundaryTriggers-test.mjs",
     "scripts/boundaryPolicy-test.mjs",
     "scripts/triggerCallsite-test.mjs",
-    "scripts/consoleCanonicalState-test.mjs",
-    "scripts/consoleEffects-test.mjs",
-    "scripts/consoleSelectors-test.mjs",
-    "scripts/consoleCanonicalWorkflow-test.mjs",
-    "scripts/consoleCanonicalRuntimeContract-test.mjs",
+    "scripts/consoleRuntimeContract-test.mjs",
+    "scripts/consoleModuleScope-test.mjs",
     "scripts/consoleBoundary-test.mjs",
-    "scripts/consoleEventsFactory-test.mjs",
     "scripts/silentReturnFeedback-test.mjs",
     "scripts/backgroundErrorVisibility-test.mjs",
-    "scripts/boundaryRenderModelIsolation-test.mjs",
     "scripts/startDraftContextMismatchToast-test.mjs",
     "scripts/v04LegacyPurgeContract-test.mjs",
     "scripts/annotationDetailActions-test.mjs",
@@ -31,11 +26,12 @@
   ],
   "pending": ["scripts/pendingRecoveryVariant-test.mjs"],
   "beforeunload": ["scripts/beforeunloadGuard-test.mjs"],
-  "undo": ["scripts/undoRedo-test.mjs", "scripts/undoKeymatch-test.mjs", "scripts/undoRedoKeyboardWiring-test.mjs"],
+  "undo": ["scripts/undoKeymatch-test.mjs", "scripts/undoRedoKeyboardWiring-test.mjs"],
   "activity": ["scripts/activityDrift-test.mjs"],
   "preview": [
     "scripts/point-test.mjs",
     "scripts/point-browser-test.mjs",
+    "scripts/consoleStudioFlow-test.mjs",
     "scripts/previewStaleness-test.mjs",
     "scripts/canvasStatusBadgesLayout-test.mjs",
     "scripts/captureUnavailableRender-test.mjs",
@@ -46,12 +42,12 @@
   ],
   "draft": [
     "scripts/editorState-test.mjs",
-    "scripts/workspaceAllocationGate-test.mjs",
     "scripts/resolveTrigger-test.mjs",
     "scripts/draftWorkspace-test.mjs",
     "scripts/draftWorkspaceHistory-test.mjs",
     "scripts/historyPendingDedupe-test.mjs",
     "scripts/draftStorageAdapter-test.mjs",
+    "scripts/savedDraftCompatibility-test.mjs",
     "scripts/draftApiAdapter-test.mjs",
     "scripts/draftUseCases-test.mjs",
     "scripts/draftCommandQueue-test.mjs",
@@ -65,11 +61,12 @@
     "scripts/sessionTrashIcon-test.mjs",
     "scripts/sessionDeleteConfirmation-test.mjs",
     "scripts/consoleEvents-test.mjs",
+    "scripts/consoleDispose-test.mjs",
+    "scripts/sseDiagnostics-test.mjs",
     "scripts/pendingBoundaryGuard-test.mjs",
     "scripts/sessionScopedRequests-test.mjs",
     "scripts/savedOverlayScope-test.mjs",
     "scripts/transportSessionResilience-test.mjs",
-    "scripts/undoRedoContext-test.mjs",
     "scripts/sessionMismatchIgnore-test.mjs",
     "scripts/enterAnnotateModeBlockToast-test.mjs"
   ],
@@ -95,6 +92,7 @@
     "scripts/clipboardFallback-test.mjs"
   ],
   "innerloop": [
+    "scripts/build-console-assets-test.mjs",
     "scripts/build-console-assets-watch-test.mjs",
     "scripts/devReload-test.mjs",
     "scripts/serverBuildChip-test.mjs"

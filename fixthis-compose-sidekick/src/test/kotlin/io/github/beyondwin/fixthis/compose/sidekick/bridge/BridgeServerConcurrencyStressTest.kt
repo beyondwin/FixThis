@@ -16,10 +16,10 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * Spec §5.3 stress harness: covers the §1.2 zombie-handler invariant in lieu of
+ * Stress harness: covers the zombie-handler invariant in lieu of
  * the (deferred) real-socket T2 in [BridgeServerConcurrencyTest]. For two
  * seconds, one coroutine repeatedly constructs/starts/stops fresh BridgeServer
- * instances (per spec G2a single-use contract) while a second coroutine issues
+ * instances (a server is single-use) while a second coroutine issues
  * a storm of in-process requests through [BridgeServer.handleRequestForTest].
  *
  * Assertions: no IllegalStateException, NullPointerException, or other

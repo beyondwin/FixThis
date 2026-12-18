@@ -7,7 +7,7 @@
 // sessionMutationGeneration, consecutivePollFailures, promptActionInFlight.
 // No DOM, fetch, timers, or globals here.
 //
-// Lifecycle (per console-state-machine-expansion §3.5):
+// Lifecycle:
 //   STOPPED          — no setInterval handle, no polling
 //   POLLING_ACTIVE   — normal polling cadence
 //   POLLING_BACKOFF  — too many consecutive failures; waiting for backoff

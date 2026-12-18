@@ -11,11 +11,9 @@
 // state, fetch, and renderers via the bundled IIFE's shared lexical
 // scope.
 
-function createBrowserPollingUseCases(options = {}) {
-  const onChange = typeof options.onChange === 'function' ? options.onChange : () => {};
+function createBrowserPollingUseCases() {
   return createPollingUseCases({
     initialState: createInitialPollingState(),
-    onChange,
     api: {
       sessions: async ({ sessionsEtag, sessionEtag }) => {
         const generation = pollingUseCases.getState().mutationGeneration;

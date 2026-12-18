@@ -3,28 +3,31 @@ package io.github.beyondwin.fixthis.mcp.session
 // Façade exceeds 60-line target: connection + handoff pass-throughs not split per plan
 import io.github.beyondwin.fixthis.cli.AdbDevice
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
-import io.github.beyondwin.fixthis.mcp.console.AnnotationDraftDto
-import io.github.beyondwin.fixthis.mcp.console.ConsoleConnectionStatus
-import io.github.beyondwin.fixthis.mcp.console.FeedbackPreviewSnapshot
-import io.github.beyondwin.fixthis.mcp.console.FeedbackTargetType
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
+import io.github.beyondwin.fixthis.mcp.session.bridge.RuntimeEvidenceBridge
+import io.github.beyondwin.fixthis.mcp.session.bridge.UnavailableRuntimeEvidenceBridge
 import io.github.beyondwin.fixthis.mcp.session.connection.ConsoleConnectionService
+import io.github.beyondwin.fixthis.mcp.session.connection.ConsoleConnectionStatus
 import io.github.beyondwin.fixthis.mcp.session.draft.AnnotationWorkflow
 import io.github.beyondwin.fixthis.mcp.session.draft.EvidenceCoordinator
 import io.github.beyondwin.fixthis.mcp.session.draft.FeedbackDraftService
 import io.github.beyondwin.fixthis.mcp.session.draft.PreviewFeedbackSaveResult
 import io.github.beyondwin.fixthis.mcp.session.draft.PreviewSaveFingerprintCheck
 import io.github.beyondwin.fixthis.mcp.session.draft.serverFrozenFingerprint
+import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDraftDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationSeverityDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationStatusDto
 import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationRequest
 import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationResult
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.handoff.CompactHandoffRenderer
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionList
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionRegistry
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
+import io.github.beyondwin.fixthis.mcp.session.preview.FeedbackPreviewSnapshot
 import io.github.beyondwin.fixthis.mcp.session.preview.PreviewCacheRetentionPolicy
 import io.github.beyondwin.fixthis.mcp.session.preview.PreviewCaptureService
 import io.github.beyondwin.fixthis.mcp.session.preview.PreviewSnapshotCache
@@ -53,9 +56,6 @@ import io.github.beyondwin.fixthis.mcp.session.verification.FeedbackVerification
 import io.github.beyondwin.fixthis.mcp.session.verification.FeedbackVerificationRequest
 import io.github.beyondwin.fixthis.mcp.session.verification.FeedbackVerificationSessionAccess
 import io.github.beyondwin.fixthis.mcp.session.verification.FeedbackVerificationStartContext
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
-import io.github.beyondwin.fixthis.mcp.tools.RuntimeEvidenceBridge
-import io.github.beyondwin.fixthis.mcp.tools.UnavailableRuntimeEvidenceBridge
 import kotlinx.serialization.json.JsonObject
 import java.io.File
 

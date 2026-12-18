@@ -28,7 +28,7 @@ Fallback polling still fetches `/api/sessions` and `/api/session` in
 lockstep while the event stream is down. Healthy EventSource sessions do not
 rely on automatic preview or session polling.
 
-SSE and polling use the same reducers for sessions and previews.
+SSE and polling use the same functions to apply sessions and previews.
 
 ## Rules
 

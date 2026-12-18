@@ -7,11 +7,9 @@ name: Nightly connected tests
 # emulator-bound and historically flaky, so they are kept out of the PR signal
 # until they stabilize.
 #
-# NOTE: The test step uses `continue-on-error: true` — this workflow is
-# informational today. Promotion to a required PR check is a follow-up,
-# gated on 14 consecutive green nightly runs and the flake triage process
-# documented in docs/contributing/connected-tests.md. (CI-4 from
-# docs/plans/ci-cd-hardening.md.)
+# NOTE: A failed test fails this workflow. It stays out of branch protection
+# until 14 consecutive green nightly runs and the flake triage process in
+# docs/contributing/connected-tests.md.
 
 on:
   schedule:
@@ -60,7 +58,6 @@ jobs:
 
       - name: Run connectedDebugAndroidTest on emulator
         id: connected-tests
-        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -83,6 +80,6 @@ jobs:
           if-no-files-found: ignore
 
       - name: Diagnostic on failure
-        if: steps.connected-tests.outcome == 'failure'
+        if: failure() && steps.connected-tests.outcome == 'failure'
         run: |
-          echo "::warning::Nightly connected tests failed. Informational only — see docs/contributing/connected-tests.md for flake triage process."
+          echo "::error::Nightly connected tests failed. See docs/contributing/connected-tests.md for flake triage process."

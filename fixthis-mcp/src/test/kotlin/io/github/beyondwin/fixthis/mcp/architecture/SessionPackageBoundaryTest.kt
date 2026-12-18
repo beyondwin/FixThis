@@ -70,6 +70,11 @@ class SessionPackageBoundaryTest {
             reason = "connection recovery must not depend on handoff rendering, preview capture, or target evidence",
         ),
         BoundaryRule(
+            sourceGroup = "bridge",
+            forbiddenGroups = listOf("lifecycle", "handoff", "preview", "connection", "target", "draft"),
+            reason = "bridge ports describe what the session needs from the app and the CLI; they may use dto models only",
+        ),
+        BoundaryRule(
             sourceGroup = "verification",
             forbiddenGroups = listOf("lifecycle\\.store"),
             reason = "verification policy and artifacts must not depend back on lifecycle storage",
@@ -89,6 +94,24 @@ class SessionPackageBoundaryTest {
                 appendLine()
                 append(violations.joinToString(separator = "\n"))
             },
+        )
+    }
+
+    @Test
+    fun sessionDoesNotReferToTheConsoleOrTools() {
+        val outer = Regex("""\bmcp\.(console|tools)\b""")
+        val references = File(root, session).walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .flatMap { file ->
+                file.readLines().mapIndexedNotNull { index, line ->
+                    if (outer.containsMatchIn(line)) "${file.relativeTo(root)}:${index + 1}: $line" else null
+                }
+            }.toList()
+
+        assertTrue(
+            references.isEmpty(),
+            "The console and the MCP tools use the session, not the other way around. Put a port in session/bridge " +
+                "or a model beside its session code:\n${references.joinToString("\n")}",
         )
     }
 

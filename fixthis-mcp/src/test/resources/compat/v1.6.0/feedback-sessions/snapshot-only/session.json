@@ -1,0 +1,371 @@
+{
+    "schemaVersion": "1.0",
+    "sessionId": "snapshot-only",
+    "packageName": "io.github.beyondwin.fixthis.sample",
+    "projectRoot": "/repo",
+    "createdAtEpochMillis": 11000,
+    "updatedAtEpochMillis": 22000,
+    "screens": [
+        {
+            "screenId": "snap-screen-1",
+            "capturedAtEpochMillis": 12000,
+            "activityName": "MainActivity",
+            "displayName": "Checkout",
+            "screenshot": {
+                "desktopFullPath": "/repo/.fixthis/feedback-sessions/x/artifacts/screens/snap-screen-1/snap-screen-1-full.png",
+                "width": 1080,
+                "height": 2400
+            },
+            "roots": [
+                {
+                    "rootIndex": 0,
+                    "boundsInWindow": {
+                        "left": 0.0,
+                        "top": 0.0,
+                        "right": 1080.0,
+                        "bottom": 2400.0
+                    },
+                    "mergedNodes": [
+                        {
+                            "uid": "node1",
+                            "composeNodeId": 1,
+                            "rootIndex": 0,
+                            "treeKind": "MERGED",
+                            "boundsInWindow": {
+                                "left": 10.0,
+                                "top": 100.0,
+                                "right": 310.0,
+                                "bottom": 200.0
+                            },
+                            "text": [],
+                            "contentDescription": [],
+                            "role": "Card",
+                            "testTag": "comp:MetricCard:summary",
+                            "enabled": true,
+                            "actions": [],
+                            "isPassword": false,
+                            "isSensitive": false,
+                            "path": [
+                                "root",
+                                "node:1"
+                            ],
+                            "rawProperties": {}
+                        }
+                    ],
+                    "unmergedNodes": []
+                }
+            ],
+            "sourceIndexAvailable": true,
+            "errors": [],
+            "orientation": "portrait",
+            "widthPx": 1080,
+            "heightPx": 2400,
+            "densityDpi": 420,
+            "windowMode": "fullscreen",
+            "systemUiVisible": false,
+            "fingerprint": "fp-snap-screen-1"
+        }
+    ],
+    "items": [
+        {
+            "itemId": "snap-item-1",
+            "screenId": "snap-screen-1",
+            "createdAtEpochMillis": 12000,
+            "updatedAtEpochMillis": 20000,
+            "target": {
+                "type": "semantics_node",
+                "nodeUid": "node1",
+                "boundsInWindow": {
+                    "left": 10.0,
+                    "top": 100.0,
+                    "right": 310.0,
+                    "bottom": 200.0
+                }
+            },
+            "selectedNode": {
+                "uid": "node1",
+                "composeNodeId": 1,
+                "rootIndex": 0,
+                "treeKind": "MERGED",
+                "boundsInWindow": {
+                    "left": 10.0,
+                    "top": 100.0,
+                    "right": 310.0,
+                    "bottom": 200.0
+                },
+                "text": [],
+                "contentDescription": [],
+                "role": "Card",
+                "testTag": "comp:MetricCard:summary",
+                "enabled": true,
+                "actions": [],
+                "isPassword": false,
+                "isSensitive": false,
+                "path": [
+                    "root",
+                    "node:1"
+                ],
+                "rawProperties": {}
+            },
+            "nearbyNodes": [
+                {
+                    "uid": "node1",
+                    "composeNodeId": 1,
+                    "rootIndex": 0,
+                    "treeKind": "MERGED",
+                    "boundsInWindow": {
+                        "left": 10.0,
+                        "top": 100.0,
+                        "right": 310.0,
+                        "bottom": 200.0
+                    },
+                    "text": [],
+                    "contentDescription": [],
+                    "role": "Card",
+                    "testTag": "comp:MetricCard:summary",
+                    "enabled": true,
+                    "actions": [],
+                    "isPassword": false,
+                    "isSensitive": false,
+                    "path": [
+                        "root",
+                        "node:1"
+                    ],
+                    "rawProperties": {}
+                }
+            ],
+            "sourceCandidates": [
+                {
+                    "file": "HomeScreen.kt",
+                    "line": 44,
+                    "score": 0.95,
+                    "matchedTerms": [
+                        "MetricCard"
+                    ],
+                    "matchReasons": [
+                        "selected testTag",
+                        "selected testTag convention composable",
+                        "nearby testTag"
+                    ],
+                    "confidence": "HIGH",
+                    "ranking": 1,
+                    "evidenceStrength": "STRONG",
+                    "riskFlags": [],
+                    "callSites": []
+                },
+                {
+                    "file": "MetricCard.kt",
+                    "line": 12,
+                    "score": 0.65,
+                    "matchedTerms": [
+                        "MetricCard"
+                    ],
+                    "matchReasons": [
+                        "selected testTag"
+                    ],
+                    "confidence": "MEDIUM",
+                    "ranking": 2,
+                    "evidenceStrength": "MEDIUM",
+                    "riskFlags": [],
+                    "callSites": []
+                },
+                {
+                    "file": "Dashboard.kt",
+                    "line": 88,
+                    "score": 0.2,
+                    "matchedTerms": [
+                        "MetricCard"
+                    ],
+                    "matchReasons": [
+                        "nearby testTag"
+                    ],
+                    "confidence": "LOW",
+                    "ranking": 3,
+                    "evidenceStrength": "WEAK",
+                    "riskFlags": [],
+                    "callSites": []
+                }
+            ],
+            "editSurfaceCandidates": [
+                {
+                    "kind": "CONTAINER_COLOR",
+                    "file": "Checkout.kt",
+                    "repoFile": "app/src/main/Checkout.kt",
+                    "line": 42,
+                    "confidence": "MEDIUM",
+                    "reasons": [
+                        "STYLE_INTENT",
+                        "CALL_SITE"
+                    ],
+                    "note": "Check the caller",
+                    "role": "CALL_SITE",
+                    "confidenceBasis": "call site"
+                }
+            ],
+            "label": "Pay button",
+            "severity": "high",
+            "comment": "Use the brand color",
+            "sequenceNumber": 1,
+            "delivery": "sent",
+            "clientWorkspaceId": "workspace-1",
+            "clientDraftItemId": "draft-snap-item-1",
+            "handoffBatchId": "snapshot-only-gen-1",
+            "sentAtEpochMillis": 15000,
+            "lastHandedOffAtEpochMillis": 15000,
+            "status": "resolved",
+            "agentSummary": "Changed the container color",
+            "resolutionVerificationReceiptId": "snap-receipt-1",
+            "targetEvidence": {
+                "evidenceQuality": "BASIC",
+                "screenshotKinds": [],
+                "warnings": []
+            },
+            "targetReliability": {
+                "confidence": "HIGH",
+                "reasons": [
+                    "STRICT_COMPOSABLE_IDENTITY"
+                ],
+                "warnings": []
+            },
+            "runtimeEvidenceIds": [
+                "snap-evidence-1"
+            ]
+        },
+        {
+            "itemId": "snap-item-2",
+            "screenId": "snap-screen-1",
+            "createdAtEpochMillis": 12000,
+            "updatedAtEpochMillis": 13000,
+            "target": {
+                "type": "visual_area",
+                "boundsInWindow": {
+                    "left": 10.0,
+                    "top": 20.0,
+                    "right": 210.0,
+                    "bottom": 120.0
+                }
+            },
+            "nearbyNodes": [],
+            "sourceCandidates": [],
+            "editSurfaceCandidates": [],
+            "label": "Gap",
+            "severity": "med",
+            "comment": "Add 16 dp here",
+            "sequenceNumber": 2,
+            "delivery": "draft",
+            "status": "open",
+            "runtimeEvidenceIds": []
+        },
+        {
+            "itemId": "snapshot-only-gen-2",
+            "screenId": "snap-screen-1",
+            "createdAtEpochMillis": 21000,
+            "updatedAtEpochMillis": 22000,
+            "target": {
+                "type": "visual_area",
+                "boundsInWindow": {
+                    "left": 10.0,
+                    "top": 20.0,
+                    "right": 210.0,
+                    "bottom": 120.0
+                }
+            },
+            "nearbyNodes": [],
+            "sourceCandidates": [],
+            "editSurfaceCandidates": [],
+            "severity": "low",
+            "comment": "Check the footer",
+            "sequenceNumber": 4,
+            "delivery": "sent",
+            "handoffBatchId": "snapshot-only-gen-3",
+            "sentAtEpochMillis": 22000,
+            "lastHandedOffAtEpochMillis": 22000,
+            "status": "ready",
+            "runtimeEvidenceIds": []
+        }
+    ],
+    "verificationReceipts": [
+        {
+            "receiptId": "snap-receipt-1",
+            "itemId": "snap-item-1",
+            "baselineScreenId": "snap-screen-1",
+            "createdAtEpochMillis": 6000,
+            "verdict": "warn",
+            "checks": [
+                {
+                    "kind": "assertion",
+                    "outcome": "warning",
+                    "message": "Text moved"
+                }
+            ],
+            "assertions": [
+                {
+                    "kind": "text_present",
+                    "value": "Pay now",
+                    "role": "Button"
+                }
+            ],
+            "currentActivity": "MainActivity",
+            "currentScreenFingerprint": "fp-after",
+            "matchedTargetSummary": {
+                "confidence": "medium",
+                "nodeUid": "node1",
+                "role": "Button",
+                "text": [
+                    "Pay now"
+                ],
+                "contentDescriptions": [],
+                "boundsInWindow": {
+                    "left": 1.0,
+                    "top": 2.0,
+                    "right": 3.0,
+                    "bottom": 4.0
+                }
+            }
+        }
+    ],
+    "runtimeEvidence": [
+        {
+            "evidenceId": "snap-evidence-1",
+            "type": "logcat_window",
+            "capturedAtEpochMillis": 5000,
+            "deviceSerial": "fake-device",
+            "packageName": "io.github.beyondwin.fixthis.sample",
+            "timeRangeEpochMillis": {
+                "startEpochMillis": 4000,
+                "endEpochMillis": 5000
+            },
+            "summary": "1 warning",
+            "warnings": [],
+            "captureId": "capture-1",
+            "status": "complete",
+            "trigger": "console_manual",
+            "screenCapturedAtEpochMillis": 900,
+            "captureStartedAtEpochMillis": 4900,
+            "captureCompletedAtEpochMillis": 5000,
+            "proximity": "near"
+        }
+    ],
+    "runtimeEvidencePolicy": "auto_on_handoff",
+    "handoffBatches": [
+        {
+            "batchId": "snapshot-only-gen-1",
+            "sequenceNumber": 1,
+            "createdAtEpochMillis": 15000,
+            "itemIds": [
+                "snap-item-1"
+            ],
+            "markdownSnapshot": "# Handoff"
+        },
+        {
+            "batchId": "snapshot-only-gen-3",
+            "sequenceNumber": 2,
+            "createdAtEpochMillis": 22000,
+            "itemIds": [
+                "snapshot-only-gen-2"
+            ]
+        }
+    ],
+    "status": "ready_for_agent",
+    "nextItemSequenceNumber": 5
+}

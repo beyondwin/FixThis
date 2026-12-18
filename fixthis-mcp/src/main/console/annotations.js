@@ -351,13 +351,13 @@
                 if (previewUseCases.getState().inFlight || !preview) {
                   preview = await previewUseCases.request();
                   if (!previewContextStillCurrent(previewContext)) {
-                    showStatus('Annotation start cancelled because the device or session changed.', { variant: 'warn', durationMs: 3500 });
+                    showStatus('Annotation start cancelled because the device or session changed.', { variant: 'warning', durationMs: 3500 });
                     return;
                   }
                   applyPreviewReadinessToConnectionCard(preview);
                   if (preview?.previewAvailable === false) {
                     renderPreviewOnly();
-                    showStatus(preview.readiness?.verify || 'Open the app first to capture a screenshot, then try again.', { variant: 'warn', durationMs: 3500 });
+                    showStatus(preview.readiness?.verify || 'Open the app first to capture a screenshot, then try again.', { variant: 'warning', durationMs: 3500 });
                     return;
                   }
                   preview = {
@@ -370,7 +370,7 @@
                 }
                 if (!previewContextStillCurrent(previewContext) || !state.preview) {
                   if (!state.preview) {
-                    showStatus('Open the app first to capture a screenshot, then try again.', { variant: 'warn', durationMs: 3500 });
+                    showStatus('Open the app first to capture a screenshot, then try again.', { variant: 'warning', durationMs: 3500 });
                   }
                   return;
                 }
@@ -408,8 +408,8 @@
               const item = draftItemList()[draftFocusIndex()];
               if (!item) return;
               const commentInput = pendingItems.querySelector('#annotationCommentInput');
-              const nextComment = commentInput ? commentInput.value : comment.value;
-              updatePendingDraftItem(item.draftItemId, { comment: nextComment }, { recordHistory: false });
+              if (commentInput?.dataset.editorId !== item.draftItemId) return;
+              updatePendingDraftItem(item.draftItemId, { comment: commentInput.value }, { recordHistory: false });
             }
 
             function createAnnotationFromSelection(selection) {
@@ -418,7 +418,7 @@
               flushFocusedPendingComment();
               const ports = createBrowserDraftPorts();
               let nextWorkspace = addDraftItem(draftWorkspace, selection, ports);
-              // SIF-6: re-check activity drift after each pending item is
+              // Re-check activity drift after each pending item is
               // appended. Uses the existing status-poll-derived availability
               // — no extra fetch is issued.
               if (nextWorkspace.context) {
@@ -575,6 +575,7 @@
                 if (!saved.conflict && !saved.adoptedServer && onlyWrittenComments) {
                   saved.workspace = { ...workspace, context: { ...workspace.context, draftBase: saved.draftBase } };
                 }
+                saved.workspace = withCurrentDraftFocus(saved.workspace);
                 return saved;
               });
               if (!result.applied || source.context.sessionId !== state.session?.sessionId) return null;
@@ -631,13 +632,6 @@
                 if (choice === 'recapture') return 'recapture';
                 return 'cancel';
               });
-            }
-
-            async function savePendingFeedbackItems() {
-              store.dispatch({ type: 'SAVE_TO_MCP_CLICKED' });
-              await persistPendingFeedbackItems();
-              await refresh();
-              startLivePreviewPolling();
             }
 
             function cancelAddItemsFlow() {

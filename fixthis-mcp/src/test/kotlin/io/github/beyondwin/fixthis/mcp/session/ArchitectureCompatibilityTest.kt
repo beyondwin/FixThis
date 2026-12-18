@@ -9,10 +9,6 @@ import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionStatusDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotScreenshotDto
-import io.github.beyondwin.fixthis.mcp.session.dto.toAnnotationDto
-import io.github.beyondwin.fixthis.mcp.session.dto.toDomainAnnotation
-import io.github.beyondwin.fixthis.mcp.session.dto.toDomainSession
-import io.github.beyondwin.fixthis.mcp.session.dto.toSessionDto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -44,42 +40,6 @@ class ArchitectureCompatibilityTest {
         )
 
         assertEquals(AnnotationStatusDto.READY, item.status)
-    }
-
-    @Test
-    fun legacyReadyStatusMapsToOpenDomainStatus() {
-        val dto = AnnotationDto(
-            itemId = "item-1",
-            screenId = "screen-1",
-            createdAtEpochMillis = 12L,
-            updatedAtEpochMillis = 13L,
-            target = AnnotationTargetDto.Area(FixThisRect(1f, 2f, 3f, 4f)),
-            comment = "Ready from old session",
-            status = AnnotationStatusDto.READY,
-        )
-
-        val domain = dto.toDomainAnnotation(sessionId = "session-1")
-
-        assertEquals(io.github.beyondwin.fixthis.compose.core.domain.annotation.AnnotationStatus.OPEN, domain.status)
-    }
-
-    @Test
-    fun openDomainStatusMapsBackToOpenAnnotationStatus() {
-        val domain = AnnotationDto(
-            itemId = "item-1",
-            screenId = "screen-1",
-            createdAtEpochMillis = 12L,
-            updatedAtEpochMillis = 13L,
-            target = AnnotationTargetDto.Area(FixThisRect(1f, 2f, 3f, 4f)),
-            comment = "Open domain item",
-            status = AnnotationStatusDto.RESOLVED,
-        ).toDomainAnnotation(sessionId = "session-1").copy(
-            status = io.github.beyondwin.fixthis.compose.core.domain.annotation.AnnotationStatus.OPEN,
-        )
-
-        val dto = domain.toAnnotationDto()
-
-        assertEquals(AnnotationStatusDto.OPEN, dto.status)
     }
 
     @Test
@@ -120,23 +80,5 @@ class ArchitectureCompatibilityTest {
         assertTrue(encoded.contains("\"itemId\""))
         assertTrue(encoded.contains("\"ready\""))
         assertTrue(encoded.contains("\"ready_for_agent\""))
-    }
-
-    @Test
-    fun domainSessionMapsBackToExistingWireFieldNames() {
-        val dto = SessionDto(
-            sessionId = "session-1",
-            packageName = "io.github.beyondwin.fixthis.sample",
-            projectRoot = "/repo",
-            createdAtEpochMillis = 10L,
-            updatedAtEpochMillis = 20L,
-            screens = listOf(SnapshotDto("screen-1", 11L, displayName = "MainActivity")),
-        )
-
-        val roundTrip = dto.toDomainSession().toSessionDto()
-
-        assertEquals(dto.sessionId, roundTrip.sessionId)
-        assertEquals(dto.screens.single().screenId, roundTrip.screens.single().screenId)
-        assertEquals(dto.items, roundTrip.items)
     }
 }

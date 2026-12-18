@@ -483,7 +483,10 @@ test("process-group shutdown does not trust leader exit while an exact-PGID desc
   assert.equal(calls.some(([pid]) => pid !== 91), false);
 });
 
-test("owned command timeout reports failure only after its process group stops", async () => {
+test("owned command timeout reports failure only after its process group stops", async (t) => {
+  // A real child keeps the event loop alive until the unreferenced timeout fires.
+  const processHandle = setInterval(() => {}, 1_000);
+  t.after(() => clearInterval(processHandle));
   const child = new EventEmitter();
   child.pid = 92;
   child.exitCode = null;

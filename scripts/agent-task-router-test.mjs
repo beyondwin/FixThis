@@ -18,6 +18,10 @@ import {
   selectRoutes,
 } from "./agent-route-registry.mjs";
 
+// A Git hook exports these in a linked worktree. Without this, the temporary
+// repositories below would write to the repository that started the hook.
+for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"]) delete process.env[name];
+
 const state = {
   branch: "main",
   upstream: "origin/main",

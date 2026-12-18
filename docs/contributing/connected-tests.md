@@ -50,8 +50,7 @@ app log. It does not require `log -b` support on the device.
    fail for reasons unrelated to the change.
 
 Workflow: `.github/workflows/connected-tests.yml` at 04:00 UTC and on
-`workflow_dispatch`. Not on `pull_request`. The test step is
-`continue-on-error: true`.
+`workflow_dispatch`. Not on `pull_request`. A failed test fails the run.
 
 Promotion to a required PR check needs **14 consecutive green nightly runs**
 plus flake triage below.
@@ -60,8 +59,9 @@ plus flake triage below.
 npm run checks:observation -- --require-ready connected-tests
 ```
 
-Do not remove `continue-on-error` or add PR branch protection until that
-passes and the latest flakes are triaged.
+Do not add PR branch protection until that passes and the latest flakes are
+triaged. Runs before 2026-12-18 do not count: the workflow then reported
+success even when tests failed.
 
 ## Flake triage process
 

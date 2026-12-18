@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
@@ -22,6 +24,30 @@ function commandLines(output) {
     .map((line) => line.replace(/^RUN /, ""));
 }
 
+test("pre-push hook hides the pushing repository from commands it runs", (t) => {
+  const stubs = mkdtempSync(path.join(tmpdir(), "fixthis-pre-push-"));
+  t.after(() => rmSync(stubs, { recursive: true, force: true }));
+  const npm = path.join(stubs, "npm");
+  writeFileSync(npm, "#!/usr/bin/env bash\nenv | grep '^GIT_' || true\n");
+  chmodSync(npm, 0o755);
+
+  // Git exports these to hooks when the push starts from a linked worktree.
+  const result = spawnSync("bash", [path.join(repoRoot, ".githooks/pre-push")], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PATH: `${stubs}${path.delimiter}${process.env.PATH}`,
+      FIXTHIS_SKIP_PRE_PUSH: "",
+      GIT_DIR: path.join(stubs, "repository"),
+      GIT_WORK_TREE: stubs,
+      GIT_INDEX_FILE: path.join(stubs, "index"),
+    },
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /^GIT_(DIR|WORK_TREE|INDEX_FILE)=/m);
+});
+
 test("--fast lists the quick CI mirror without Gradle", () => {
   const result = runVerify(["--fast", "--list"], {
     FIXTHIS_VERIFY_BASE: "HEAD",
@@ -38,7 +64,8 @@ test("--fast lists the quick CI mirror without Gradle", () => {
     "npm run docs:agent-guidance:test",
     "npm run plugin:contract:test",
     "node scripts/check-release-readiness.mjs",
-    "npm run release:v06:evidence:test",
+    "npm run release:compat:test",
+    "npm run release:version:check",
     "npm run docs:agent-bootstrap:test",
     "npm run evidence:test",
     "npm run first-run:smoke:test",
@@ -48,6 +75,7 @@ test("--fast lists the quick CI mirror without Gradle", () => {
     "bash scripts/check-surface-zindex.sh",
     "node --check fixthis-mcp/src/main/resources/console/app.js",
     "npm run console:test:all",
+    "npm run scripts:test",
     "node --test scripts/fixthis-smoke-test.mjs",
     "npm run release:package:test",
     "npm run perf:test",
@@ -117,7 +145,7 @@ test("--full lists quick checks plus the Gradle CI command", () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(
     result.stdout,
-    /RUN \.\/gradlew spotlessCheck detekt :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon/,
+    /RUN \.\/gradlew spotlessCheck detekt :fixthis-compose-core:apiCheck :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon/,
   );
 });
 

@@ -510,7 +510,10 @@ export async function startFakeBridge(options = {}) {
     close: async () => {
       for (const client of Array.from(eventClients)) client.end();
       eventClients.clear();
-      await new Promise((resolveClose) => server.close(resolveClose));
+      const closed = new Promise((resolveClose) => server.close(resolveClose));
+      // A browser that is still open reconnects its event stream right away.
+      server.closeAllConnections();
+      await closed;
     },
   };
   return fixture;

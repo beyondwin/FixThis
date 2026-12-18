@@ -48,9 +48,10 @@ artifact workflows receive the same version through `-PFIXTHIS_VERSION`.
 
 ## Branch-protection policy
 
-`main` is protected and requires four exact GitHub Actions status contexts
-before merge: `Gradle verification`, `Console JavaScript`,
-`Analyze (java-kotlin)`, and `Analyze (javascript-typescript)`.
+Four GitHub Actions checks must pass before a merge to `main`:
+`Gradle verification`, `Console JavaScript`, `Analyze (java-kotlin)`, and
+`Analyze (javascript-typescript)`. GitHub does not enforce them yet; see
+[`required-checks.md`](required-checks.md).
 
 - **Normal flow:** open a PR, let the four checks run, merge through the
   GitHub UI. Do not push directly to `main`.
@@ -72,7 +73,7 @@ not for skipping inconvenient feedback.
 
 Before tagging:
 
-- [ ] Full Gradle matrix passes: `./gradlew spotlessCheck detekt :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon`
+- [ ] Full Gradle matrix passes: `./gradlew spotlessCheck detekt :fixthis-compose-core:apiCheck :fixthis-compose-core:test :fixthis-cli:test :fixthis-mcp:test :fixthis-compose-sidekick:testDebugUnitTest :fixthis-gradle-plugin:test :app:assembleDebug :fixthis-cli:installDist :fixthis-mcp:installDist --no-daemon`
 - [ ] Console asset bundle is current: `node scripts/build-console-assets.mjs --check`
 - [ ] Console JS syntax check passes: `node --check fixthis-mcp/src/main/resources/console/app.js`
 - [ ] Console JS harnesses pass: `npm run console:test:all` (the group-to-file source of truth is `scripts/console-tests.json`)
@@ -94,7 +95,7 @@ Before tagging:
 1. Move CHANGELOG `Unreleased` entries under a new dated heading:
 
    ```markdown
-   ## v0.2.0 — 2026-MM-DD
+   ## vX.Y.Z — 2026-MM-DD
 
    ### Added
    - Release readiness documentation and validation.
@@ -105,14 +106,11 @@ Before tagging:
 2. Create the matching human release note under `docs/releases/`:
 
    ```bash
-   cp docs/releases/unreleased.md docs/releases/v0.2.0.md
+   cp docs/releases/unreleased.md docs/releases/vX.Y.Z.md
    ```
 
    Edit the copied file so it describes the tagged release, not current `main`.
 
-   Current releases use [release-readiness.md](release-readiness.md). The
-   [`v06-release-evidence-template.md`](v06-release-evidence-template.md) is a
-   frozen checklist from the tagged v0.6 release, not the current procedure.
    Claims without evidence are removed or narrowed before tagging.
 
 3. Run the release-readiness checks:
@@ -129,7 +127,7 @@ Before tagging:
 
    ```bash
    git add CHANGELOG.md docs/releases README.md docs/contributing
-   git commit -m "release: 0.2.0"
+   git commit -m "release: X.Y.Z"
    ```
 
 5. After the release PR is merged and the required checks are green,
@@ -137,7 +135,7 @@ Before tagging:
    the commit at `origin/main`:
 
    ```bash
-   tag=v0.2.0
+   tag=vX.Y.Z
    git fetch origin main
    git switch main
    git merge --ff-only origin/main
@@ -161,10 +159,10 @@ Before tagging:
    attached together. If running locally instead:
 
    ```bash
-   ./scripts/package-cli-release.sh --version v0.2.0
-   gh release upload v0.2.0 \
-       build/release/fixthis-cli-mcp-v0.2.0.tar.gz \
-       build/release/fixthis-cli-mcp-v0.2.0.tar.gz.sha256 --clobber
+   ./scripts/package-cli-release.sh --version vX.Y.Z
+   gh release upload vX.Y.Z \
+       build/release/fixthis-cli-mcp-vX.Y.Z.tar.gz \
+       build/release/fixthis-cli-mcp-vX.Y.Z.tar.gz.sha256 --clobber
    ```
 
 7. Finalize the draft GitHub Release from the tag using the human release note
@@ -172,8 +170,8 @@ Before tagging:
    the command must be idempotent:
 
    ```bash
-   tag=v0.2.0
-   notes=docs/releases/v0.2.0.md
+   tag=vX.Y.Z
+   notes=docs/releases/vX.Y.Z.md
    if gh release view "$tag" >/dev/null 2>&1; then
      gh release edit "$tag" \
        --title "FixThis $tag" \
@@ -301,7 +299,7 @@ covers the included plugin build without enabling remote publication.
 
 For urgent fixes against a released version:
 
-1. Branch from the release tag: `git checkout -b hotfix/0.2.1 v0.2.0`
+1. Branch from the release tag: `git checkout -b hotfix/X.Y.Z+1 vX.Y.Z`
 2. Apply the minimal fix.
 3. Bump the patch version, update CHANGELOG, tag, push.
 4. Cherry-pick the fix back into `main` if `main` has diverged.

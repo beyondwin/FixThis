@@ -140,7 +140,7 @@
               const option = devicePicker.selectedOptions[0];
               if (!option || !option.value) return;
               if (option.disabled) {
-                showStatus('That device is not selectable right now. Reconnect or pick another one.', { variant: 'warn', durationMs: 3000 });
+                showStatus('That device is not selectable right now. Reconnect or pick another one.', { variant: 'warning', durationMs: 3000 });
                 return;
               }
               setDeviceUiState(DeviceUiState.CONNECTING, deviceBySerial(state.devices, option.value));

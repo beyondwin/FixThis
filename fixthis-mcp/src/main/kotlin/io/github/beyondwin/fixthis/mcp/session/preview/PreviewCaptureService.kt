@@ -1,19 +1,16 @@
 package io.github.beyondwin.fixthis.mcp.session.preview
 
-import io.github.beyondwin.fixthis.compose.core.domain.snapshot.Snapshot
 import io.github.beyondwin.fixthis.compose.core.domain.snapshot.SnapshotFingerprint
 import io.github.beyondwin.fixthis.compose.core.model.FixThisError
 import io.github.beyondwin.fixthis.mcp.McpProtocol
-import io.github.beyondwin.fixthis.mcp.console.FeedbackPreviewSnapshot
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotRootDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotScreenshotDto
-import io.github.beyondwin.fixthis.mcp.session.dto.toDomainSnapshot
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionException
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
 import io.github.beyondwin.fixthis.mcp.session.target.TargetEvidenceService
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
@@ -174,20 +171,15 @@ private fun JsonObject.toCapturedScreenWithoutFallbackFingerprint(
     )
 }
 
-private fun SnapshotDto.fallbackFingerprintOrNull(): String? {
-    val domainSnapshot = toDomainSnapshot()
-    return if (domainSnapshot.hasFingerprintInputs()) {
-        SnapshotFingerprint.compute(domainSnapshot)
-    } else {
-        null
-    }
-}
-
-private fun Snapshot.hasFingerprintInputs(): Boolean = orientation != null &&
-    widthPx != null &&
-    heightPx != null &&
-    densityDpi != null &&
-    windowMode != null
+private fun SnapshotDto.fallbackFingerprintOrNull(): String? = SnapshotFingerprint.fromCapture(
+    activityName = activityName,
+    orientation = orientation,
+    widthPx = widthPx,
+    heightPx = heightPx,
+    densityDpi = densityDpi,
+    windowMode = windowMode,
+    systemUiKind = systemUiKind,
+)
 
 private fun JsonObject.stringOrNull(name: String): String? = this[name]?.jsonPrimitive?.contentOrNull
 

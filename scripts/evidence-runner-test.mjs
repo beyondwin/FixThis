@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import test from "node:test";
 import {
+  applyReportStatus,
   expandProfile,
   parseReadyAndroidDevice,
   planRun,
@@ -283,4 +284,32 @@ test("writeReports writes json and markdown summaries", () => {
 
 test("unknown profile fails during planning", () => {
   assert.throws(() => planRun({ profile: "unknown", dryRun: true }), /Unknown evidence profile/);
+});
+
+test("a command that exits 0 after deferring its check is reported as deferred", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "fixthis-evidence-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const entry = { reportPath: "report.json" };
+  const passed = { status: "passed", exitCode: 0 };
+  const withReport = (status) => {
+    writeFileSync(join(root, "report.json"), JSON.stringify({ status }));
+    return applyReportStatus(entry, passed, root).status;
+  };
+
+  assert.equal(applyReportStatus(entry, passed, root).status, "failed", "missing report");
+  assert.equal(withReport("pass"), "passed");
+  assert.equal(withReport("deferred"), "deferred");
+  assert.equal(withReport("pass_with_deferred"), "deferred");
+  assert.equal(withReport("fail"), "failed");
+  assert.equal(withReport(undefined), "failed");
+  writeFileSync(join(root, "report.json"), "null");
+  assert.equal(applyReportStatus(entry, passed, root).status, "failed", "empty report");
+  assert.equal(applyReportStatus(entry, { status: "failed" }, root).status, "failed");
+  assert.equal(applyReportStatus({}, passed, root).status, "passed");
+});
+
+test("gate commands that can defer name the report that says so", () => {
+  const reports = Object.fromEntries(expandProfile("gate").map((step) => [step.name, step.reportPath]));
+  assert.equal(reports["Release reality"], "build/reports/fixthis-release-reality/report.json");
+  assert.equal(reports["Runtime evidence attachment"], "build/reports/fixthis-runtime-evidence/report.json");
 });

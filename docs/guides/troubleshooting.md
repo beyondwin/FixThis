@@ -223,6 +223,11 @@ symlinks under `.fixthis/runtime-evidence/`.
 Device / install / package / session / item / screen drift fails linkage.
 Reopen the exact session and screen, then recapture.
 
+With `partial` status, `context_changed` means the screen no longer looks like
+the saved one: the Activity, orientation, display size, window mode, or a system
+surface such as the keyboard or a permission dialog differs. The evidence is
+kept. FixThis does not detect navigation inside one Activity.
+
 ## MCP stdout Log Corruption
 
 MCP clients fail to parse JSON-RPC when human logs leak into stdout.

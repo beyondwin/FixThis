@@ -38,8 +38,7 @@ claim and can collect optional diagnostics.
 ## Architecture
 
 - [Overview](architecture/overview.md) — who owns what, glossary, runtime path
-- [Project map](guides/project-map.md) — modules, first files, checks
-- [Agent code compass](architecture/agent-code-compass.md) — task routes and boundaries
+- [Project map](guides/project-map.md) — modules, task routes, boundaries, checks
 - [ADRs](architecture/adr/README.md) — decisions that still constrain the code
 - [Console sync](architecture/console-state-sync-design.md) — live events, polling fallback
 - [Source-matching lab](guides/source-matching-fixture-lab.md) — local fixture evidence
@@ -64,10 +63,10 @@ claim and can collect optional diagnostics.
 - [Compatibility](reference/compatibility.md)
 - [Privacy](reference/privacy.md), [Security](../SECURITY.md), [Threat model](reference/threat-model.md)
 
-## Historical Planning
+## History
 
-The [older specs](specs/README.md) and [implementation plans](plans/README.md)
-record earlier decisions. Removed planning files remain in Git history.
+Decisions that still hold live in the [ADRs](architecture/adr/README.md).
+Finished plans and specs are not kept in the tree. They remain in Git history.
 
 Prefer `docs/reference/` and the code when they disagree. Tagged GitHub
 Release notes under [docs/releases/](releases/README.md) are frozen copies

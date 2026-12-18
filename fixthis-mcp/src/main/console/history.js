@@ -1,4 +1,4 @@
-// @requires state.js, draftWorkspace.js, annotations.js, historyPendingDedupe.js, domain/consoleEvents.js, boundaryTriggers.js, draftUseCases.js, editorState.js, boundaryDialogVariants.js, historySessionRow.js
+// @requires state.js, draftWorkspace.js, annotations.js, historyPendingDedupe.js, boundaryTriggers.js, draftUseCases.js, editorState.js, boundaryDialogVariants.js, historySessionRow.js
             function sessionOrdinalLookup(sessions) {
               const ordinalBySessionId = new Map();
               stableHistorySessions(sessions)
@@ -81,27 +81,6 @@
               return text(value).split(/\r?\n/)[0] || '(No comment)';
             }
 
-            function formatItemLabel(item, index) {
-              const number = item.sequenceNumber ?? (index + 1);
-              return '#' + number + ' ' + firstLine(item.comment || '(No comment)');
-            }
-
-            function formatSavedEvidenceItemLabel(item, index) {
-              const number = item.sequenceNumber ?? (index + 1);
-              return '#' + number + ' ' + firstLine(item.comment || '(No comment)');
-            }
-
-            function findScreen(screenId) {
-              return (state.session?.screens || []).find(screen => screen.screenId === screenId) || null;
-            }
-
-
-            function selectedHistorySummary() {
-              const sessionId = state.session?.sessionId;
-              if (!sessionId) return null;
-              return (state.sessionSummaries || []).find(session => session.sessionId === sessionId) || null;
-            }
-
             function displayedSessionId() {
               return state.session?.sessionId || draftWorkspace?.context?.sessionId || null;
             }
@@ -152,10 +131,6 @@
               return draftItemList()[draftFocusIndex()] || null;
             }
 
-            function sourceHintLabel(item) {
-              return (item.sourceCandidates || []).length ? 'Source hint available' : 'No source hint';
-            }
-
             function hasActiveHistorySessionForAnnotating() {
               return Boolean(
                 state.session &&
@@ -188,7 +163,7 @@
 
             async function enterAnnotateMode() {
               if (!requirePendingRecoveryChoiceBeforeSessionChange()) {
-                showStatus('Resolve the recovered draft first, then try Start annotating again.', { variant: 'warn', durationMs: 3500 });
+                showStatus('Resolve the recovered draft first, then try Start annotating again.', { variant: 'warning', durationMs: 3500 });
                 return;
               }
               await ensureSessionForAnnotating();

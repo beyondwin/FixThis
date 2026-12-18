@@ -33,7 +33,6 @@ android {
 
 dependencies {
     implementation(platform(libs.compose.bom))
-    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)

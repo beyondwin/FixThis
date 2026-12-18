@@ -1,0 +1,61 @@
+{
+    "sessions": [
+        {
+            "sessionId": "closed",
+            "packageName": "io.github.beyondwin.fixthis.sample",
+            "projectRoot": "/repo",
+            "createdAtEpochMillis": 301000,
+            "updatedAtEpochMillis": 302000,
+            "status": "closed",
+            "screensCount": 0,
+            "itemsCount": 0,
+            "unresolvedItemsCount": 0,
+            "inProgressItemsCount": 0,
+            "draftItemsCount": 0,
+            "sentBatchesCount": 0
+        },
+        {
+            "sessionId": "checkpointed",
+            "packageName": "io.github.beyondwin.fixthis.sample",
+            "projectRoot": "/repo",
+            "createdAtEpochMillis": 201000,
+            "updatedAtEpochMillis": 223000,
+            "status": "ready_for_agent",
+            "screensCount": 1,
+            "itemsCount": 3,
+            "unresolvedItemsCount": 2,
+            "inProgressItemsCount": 0,
+            "draftItemsCount": 1,
+            "sentBatchesCount": 2
+        },
+        {
+            "sessionId": "event-replay",
+            "packageName": "io.github.beyondwin.fixthis.sample",
+            "projectRoot": "/repo",
+            "createdAtEpochMillis": 101000,
+            "updatedAtEpochMillis": 123000,
+            "status": "ready_for_agent",
+            "screensCount": 1,
+            "itemsCount": 3,
+            "unresolvedItemsCount": 2,
+            "inProgressItemsCount": 0,
+            "draftItemsCount": 1,
+            "sentBatchesCount": 2
+        },
+        {
+            "sessionId": "snapshot-only",
+            "packageName": "io.github.beyondwin.fixthis.sample",
+            "projectRoot": "/repo",
+            "createdAtEpochMillis": 11000,
+            "updatedAtEpochMillis": 22000,
+            "status": "ready_for_agent",
+            "screensCount": 1,
+            "itemsCount": 3,
+            "unresolvedItemsCount": 2,
+            "inProgressItemsCount": 0,
+            "draftItemsCount": 1,
+            "sentBatchesCount": 2
+        }
+    ],
+    "skippedSessions": []
+}

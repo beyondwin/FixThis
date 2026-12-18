@@ -3,22 +3,24 @@ package io.github.beyondwin.fixthis.mcp
 import io.github.beyondwin.fixthis.compose.core.model.FixThisRect
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndex
 import io.github.beyondwin.fixthis.compose.core.source.SourceIndexEntry
-import io.github.beyondwin.fixthis.mcp.console.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.FakeFixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.FeedbackSessionService
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationStatusDto
 import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackNavigationRequest
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.lifecycle.store.FeedbackSessionStore
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.tools.FixThisTools
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -173,9 +175,7 @@ class McpProtocolTest {
             val responses = stdout.toString().trim().lines().filter { it.isNotBlank() }.map(::parse)
             assertEquals(listOf("after-cancel"), responses.map { it.jsonObject.getValue("id").jsonPrimitive.content })
         } finally {
-            inputWriter.close()
-            input.close()
-            job.cancelAndJoin()
+            stopStdioServer(job, inputWriter, input)
         }
     }
 
@@ -202,9 +202,7 @@ class McpProtocolTest {
             withTimeout(1_000) { job.join() }
             assertEquals("", stdout.toString().trim())
         } finally {
-            inputWriter.close()
-            input.close()
-            job.cancelAndJoin()
+            stopStdioServer(job, inputWriter, input)
         }
     }
 
@@ -1306,9 +1304,7 @@ class McpProtocolTest {
             val lines = stdout.toString().trim().lines().filter { it.isNotBlank() }
             assertEquals(listOf("ping-after-cancel"), lines.map { parse(it).jsonObject.getValue("id").jsonPrimitive.content })
         } finally {
-            inputWriter.close()
-            input.close()
-            job.cancelAndJoin()
+            stopStdioServer(job, inputWriter, input)
         }
     }
 
@@ -1368,9 +1364,7 @@ class McpProtocolTest {
             val lines = stdout.toString().trim().lines().filter { it.isNotBlank() }
             assertEquals(listOf("ping-after-resource-cancel"), lines.map { parse(it).jsonObject.getValue("id").jsonPrimitive.content })
         } finally {
-            inputWriter.close()
-            input.close()
-            job.cancelAndJoin()
+            stopStdioServer(job, inputWriter, input)
         }
     }
 
@@ -1644,4 +1638,21 @@ class McpProtocolTest {
     }
 
     private fun tempDir(prefix: String): File = kotlin.io.path.createTempDirectory(prefix = prefix).toFile().also { it.deleteOnExit() }
+
+    /**
+     * Closing the read end while the server is between two `readLine()` calls
+     * makes its next read throw "Pipe closed", which fails the test. Close the
+     * write end first so the server reads end of input and returns, then close
+     * the read end.
+     */
+    private suspend fun stopStdioServer(job: Job, inputWriter: java.io.Writer, input: PipedInputStream) {
+        inputWriter.close()
+        withTimeoutOrNull(STDIO_SERVER_STOP_TIMEOUT_MS) { job.join() }
+        input.close()
+        job.cancelAndJoin()
+    }
+
+    private companion object {
+        const val STDIO_SERVER_STOP_TIMEOUT_MS = 5_000L
+    }
 }

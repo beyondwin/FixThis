@@ -1,0 +1,2 @@
+# The API dump task ends every file with a blank line.
+*.api whitespace=-blank-at-eof

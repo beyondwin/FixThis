@@ -13,15 +13,15 @@ import io.github.beyondwin.fixthis.compose.core.target.TargetEvidenceFactory
 import io.github.beyondwin.fixthis.compose.core.target.TargetEvidenceInput
 import io.github.beyondwin.fixthis.compose.core.target.TargetReliabilityCalculator
 import io.github.beyondwin.fixthis.mcp.McpProtocol
-import io.github.beyondwin.fixthis.mcp.console.FeedbackTargetType
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationDto
 import io.github.beyondwin.fixthis.mcp.session.dto.AnnotationStatusDto
+import io.github.beyondwin.fixthis.mcp.session.dto.FeedbackTargetType
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotScreenshotDto
 import io.github.beyondwin.fixthis.mcp.session.editsurface.EditSurfaceCandidateService
 import io.github.beyondwin.fixthis.mcp.session.source.SourceCandidateStalenessChecker
 import io.github.beyondwin.fixthis.mcp.session.source.SourceIndexRegistry
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement

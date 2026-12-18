@@ -1,14 +1,20 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.model
 
+import io.github.beyondwin.fixthis.compose.core.UNUSED_BY_FIXTHIS
 import io.github.beyondwin.fixthis.compose.core.domain.snapshot.DomainError
 import io.github.beyondwin.fixthis.compose.core.domain.ui.DomainRect
 import io.github.beyondwin.fixthis.compose.core.domain.ui.SemanticsNodeSnapshot
 import io.github.beyondwin.fixthis.compose.core.domain.ui.SemanticsTreeKind
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 fun DomainRect.toFixThisRect(): FixThisRect = FixThisRect(left, top, right, bottom)
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 fun FixThisRect.toDomainRect(): DomainRect = DomainRect(left, top, right, bottom)
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 fun SemanticsNodeSnapshot.toFixThisNode(): FixThisNode = FixThisNode(
     uid = uid,
     composeNodeId = composeNodeId,
@@ -33,6 +39,7 @@ fun SemanticsNodeSnapshot.toFixThisNode(): FixThisNode = FixThisNode(
     rawProperties = rawProperties,
 )
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 fun FixThisNode.toDomainSemanticsNode(): SemanticsNodeSnapshot = SemanticsNodeSnapshot(
     uid = uid,
     composeNodeId = composeNodeId,
@@ -57,6 +64,8 @@ fun FixThisNode.toDomainSemanticsNode(): SemanticsNodeSnapshot = SemanticsNodeSn
     rawProperties = rawProperties,
 )
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 fun DomainError.toFixThisError(): FixThisError = FixThisError(code, message, details)
 
+@Deprecated(UNUSED_BY_FIXTHIS)
 fun FixThisError.toDomainError(): DomainError = DomainError(code, message, details)

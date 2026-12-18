@@ -142,7 +142,7 @@ class FeedbackQueueFormatterPhase2Test {
         val item = annotationWith(
             sourceCandidates = listOf(sourceCandidate(file = "app/A.kt")),
             editSurfaceCandidates = listOf(
-                editSurface(file = "app/A.kt", line = 1), // paired (eaten by Task 3)
+                editSurface(file = "app/A.kt", line = 1), // paired with the source candidate
                 editSurface(
                     file = "theme/Colors.kt",
                     line = 42,

@@ -25,9 +25,9 @@ Entry point for Claude Code in this repository. Follow [AGENTS.md](AGENTS.md).
   [`docs/architecture/adr/`](docs/architecture/adr/).
 - **Console UI iteration** — pass `--console-assets-dir` to read HTML/CSS/JS
   from source instead of the packaged JAR; rebundle JS via
-  `node scripts/build-console-assets.mjs` after edits (produces minified
-  `app.js` ≤ 247,000 B raw / 62,500 B gzip, an `app.js.map` source map for
-  DevTools, and a `console-build-meta.json` sidecar inlined as
+  `FIXTHIS_BUNDLE_REPRODUCIBLE=1 node scripts/build-console-assets.mjs` after
+  edits (produces minified `app.js` ≤ 195,000 B raw / 59,500 B gzip, an
+  `app.js.map` source map for DevTools, and a `console-build-meta.json` sidecar inlined as
   `window.FixThisConsoleConfig.buildMeta` at serve time), then verify with
   `node scripts/build-console-assets.mjs --check`. Details in
   [`docs/reference/feedback-console-contract.md`](docs/reference/feedback-console-contract.md).

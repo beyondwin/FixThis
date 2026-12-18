@@ -868,7 +868,7 @@ class FeedbackQueueFormatterTest {
         )
     }
 
-    // ---- Task 3 (C6): stale marker rendering ----
+    // ---- stale marker rendering ----
 
     private fun sessionWithStaleCandidate(stale: Boolean?, staleReason: String?): SessionDto {
         val selectedNode = FixThisNode(

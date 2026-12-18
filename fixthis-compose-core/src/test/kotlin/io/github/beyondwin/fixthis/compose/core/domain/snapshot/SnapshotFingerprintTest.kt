@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package io.github.beyondwin.fixthis.compose.core.domain.snapshot
 
 import io.github.beyondwin.fixthis.compose.core.domain.common.SnapshotId
@@ -76,6 +78,38 @@ class SnapshotFingerprintTest {
             )
 
         assertNull(SnapshotFingerprint.compute(empty))
+    }
+
+    @Test
+    fun captureValuesProduceTheSameFingerprintAsTheSnapshot() {
+        for (orientation in ScreenOrientation.entries) {
+            for (windowMode in WindowMode.entries) {
+                for (systemUiKind in listOf(null, "ime", "permission_dialog")) {
+                    val snapshot =
+                        makeSnapshot("MainActivity", orientation, w = 1080, h = 1920, windowMode = windowMode, systemUiKind = systemUiKind)
+
+                    assertEquals(
+                        SnapshotFingerprint.compute(snapshot),
+                        SnapshotFingerprint.fromCapture("MainActivity", orientation.name, 1080, 1920, 420, windowMode.name, systemUiKind),
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun captureWithAMissingOrUnknownDisplayValueHasNoFingerprint() {
+        val captures =
+            listOf(
+                SnapshotFingerprint.fromCapture("MainActivity", null, 1080, 1920, 420, "FULLSCREEN", null),
+                SnapshotFingerprint.fromCapture("MainActivity", "SIDEWAYS", 1080, 1920, 420, "FULLSCREEN", null),
+                SnapshotFingerprint.fromCapture("MainActivity", "PORTRAIT", null, 1920, 420, "FULLSCREEN", null),
+                SnapshotFingerprint.fromCapture("MainActivity", "PORTRAIT", 1080, null, 420, "FULLSCREEN", null),
+                SnapshotFingerprint.fromCapture("MainActivity", "PORTRAIT", 1080, 1920, null, "FULLSCREEN", null),
+                SnapshotFingerprint.fromCapture("MainActivity", "PORTRAIT", 1080, 1920, 420, null, null),
+            )
+
+        assertEquals(List(6) { null }, captures)
     }
 
     @Suppress("LongParameterList")

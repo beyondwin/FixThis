@@ -7,13 +7,6 @@
               return String(item?.targetReliability?.confidence || 'unknown').toLowerCase();
             }
 
-            function reliabilityLabel(item) {
-              const confidence = reliabilityConfidence(item);
-              if (confidence === 'unknown') return '';
-              const warnings = reliabilityWarnings(item);
-              return warnings.length ? confidence + ' · ' + countLabel(warnings.length, 'warning', 'warnings') : confidence;
-            }
-
             function reliabilityWarningLabel(warning) {
               const value = String(warning || '').toLowerCase();
               if (value === 'possible_view_interop') return 'Possible AndroidView/WebView';

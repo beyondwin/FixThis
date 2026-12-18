@@ -1,8 +1,8 @@
 package io.github.beyondwin.fixthis.mcp.session.lifecycle.store
 
+import io.github.beyondwin.fixthis.mcp.session.bridge.FixThisBridge
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionDto
 import io.github.beyondwin.fixthis.mcp.session.dto.SessionStatusDto
-import io.github.beyondwin.fixthis.mcp.tools.FixThisBridge
 
 /**
  * Owns session lifecycle and persistence-side queries.

@@ -8,6 +8,7 @@ import {
   ROUTES,
   selectRoutes,
 } from "./agent-route-registry.mjs";
+import { routeTableProblems, withRouteTable } from "./generate-route-table.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
@@ -23,7 +24,7 @@ const nested = [
 ];
 const allowedNonNpmCommands = new Set([
   "./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon",
-  "./gradlew :fixthis-compose-core:test --no-daemon",
+  "./gradlew :fixthis-compose-core:apiCheck :fixthis-compose-core:test --no-daemon",
   "./gradlew :fixthis-mcp:test --tests '*architecture*' --no-daemon",
   "./gradlew :fixthis-mcp:test --tests '*Handoff*' --no-daemon",
   "node scripts/build-console-assets.mjs --check",
@@ -95,21 +96,22 @@ test("route docs sources and npm scripts resolve", () => {
   }
 });
 
-test("maintained source-file tables resolve and retain registry entry points", () => {
-  const maintainedDocs = [
-    read("docs/architecture/agent-code-compass.md"),
-    read("docs/guides/project-map.md"),
-  ];
-  const tableSources = new Set(maintainedDocs.flatMap(maintainedSourcePaths));
-  for (const path of tableSources) {
-    assert.ok(existsSync(resolve(root, path)), "maintained table missing " + path);
+test("project map source files exist", () => {
+  for (const path of maintainedSourcePaths(read("docs/guides/project-map.md"))) {
+    assert.ok(existsSync(resolve(root, path)), "project map names missing " + path);
   }
-  for (const routeId of ["console", "cli-setup", "runtime-evidence", "agent-guidance"]) {
-    const route = ROUTES.find((candidate) => candidate.id === routeId);
-    for (const path of route.sources) {
-      assert.ok(tableSources.has(path), routeId + " source absent from maintained tables: " + path);
-    }
-  }
+});
+
+test("project map routes are generated from the registry", () => {
+  const projectMap = read("docs/guides/project-map.md");
+  assert.deepEqual(routeTableProblems(projectMap), []);
+
+  const [route, ...others] = ROUTES;
+  const moved = [{ ...route, sources: ["scripts/not-a-file.mjs"] }, ...others];
+  assert.deepEqual(routeTableProblems(withRouteTable(projectMap, moved), moved), [
+    route.id + " names a missing file: scripts/not-a-file.mjs",
+  ]);
+  assert.match(routeTableProblems(projectMap, others).join(), /npm run docs:routes/);
 });
 
 test("guidance npm commands exist in package scripts", () => {

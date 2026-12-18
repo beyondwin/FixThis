@@ -4,15 +4,14 @@ import path from "node:path";
 import GithubSlugger from "github-slugger";
 import { marked } from "marked";
 
-// Release notes and old plans are immutable records. Their navigation READMEs
-// remain maintained and are checked, as are new, not-yet-staged documents.
+// Tagged release notes are immutable records. New, not-yet-staged documents
+// are checked too.
 export function collectDocumentationFiles(root) {
   return [...new Set(execFileSync("git", [
     "ls-files", "--cached", "--others", "--exclude-standard", "-z",
   ], { cwd: root, encoding: "utf8" }).split("\0"))]
     .filter((file) => file.endsWith(".md") && fs.existsSync(path.join(root, file)))
     .filter((file) => file !== "CHANGELOG.md")
-    .filter((file) => !/^docs\/(?:specs|plans)\/(?!README\.md$)/.test(file))
     .filter((file) => !/^docs\/releases\/v\d.*\.md$/.test(file))
     .filter((file) => !file.startsWith("docs/superpowers/"))
     .sort();

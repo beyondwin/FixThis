@@ -1,15 +1,22 @@
 # ADR-0002: Domain Models Live In Compose Core
 
-- Status: Accepted
+- Status: Superseded in part
 - Date: 2026-05-06
+- Amended: 2026-12-18
 
 ## In short
 
 Annotation, snapshot, and session models live in `compose-core`. MCP JSON
 names, file paths, and UI-only state stay outside.
 
-The old in-app overlay module is gone. This decision still holds for MCP,
-CLI, and the desktop console.
+The old in-app overlay module is gone.
+
+**Amendment, 2026-12-18.** The annotation, snapshot, and session models in
+`compose-core/domain` never became the models MCP works with. MCP stores and
+edits `SessionDto`, `SnapshotDto`, and `AnnotationDto`. Only tests used the
+domain models, so they, their use cases, and their mappers are deprecated.
+The next major version removes them. The other half of the decision holds: MCP
+JSON names, file paths, and UI-only state stay out of `compose-core`.
 
 ## Context
 
