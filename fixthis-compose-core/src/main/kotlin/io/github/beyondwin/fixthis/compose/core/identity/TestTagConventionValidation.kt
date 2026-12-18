@@ -45,14 +45,11 @@ object TestTagConventionValidation {
         val ch = pattern[i]
         when (val next = pattern.getOrNull(i + 1)) {
             null -> null
-
             else -> when {
                 ch == ')' && (isUnboundedQuantifier(next) || next == '{') ->
                     "pattern has a quantified group ')$next' (backtracking-prone)"
-
                 isUnboundedQuantifier(ch) && isUnboundedQuantifier(next) ->
                     "pattern has adjacent unbounded quantifiers '$ch$next' (backtracking-prone)"
-
                 else -> null
             }
         }

@@ -3,7 +3,7 @@ androidCompileSdk = "34"
 androidTargetSdk = "34"
 androidMinSdk = "23"
 agp = "9.5.3"
-kotlin = "2.5.0"
+kotlin = "2.4.21"
 # Published modules compile for this Kotlin language/API level and depend
 # on this stdlib, so apps on the documented minimum Kotlin can read them.
 kotlinConsumerApi = "2.2"

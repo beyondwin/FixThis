@@ -53,16 +53,13 @@ internal object AgentSetupActionContract {
 
     private fun validateForbiddenPayload(action: AgentSetupAction): List<String> = when (action.kind) {
         COMMAND -> listOfNotNull("Command action must not include tool".takeIf { !action.tool.isNullOrBlank() })
-
         MCP_TOOL -> listOfNotNull(
             "MCP tool action must not include command".takeIf { !action.command.isNullOrBlank() },
         )
-
         MANUAL -> listOfNotNull(
             "Manual action must not include command".takeIf { !action.command.isNullOrBlank() },
             "Manual action must not include tool".takeIf { !action.tool.isNullOrBlank() },
         )
-
         else -> emptyList()
     }
 

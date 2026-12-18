@@ -24,19 +24,14 @@ internal object EditSurfaceConfidencePolicy {
                 SelectionConfidence.LOW,
                 "interop boundary: verify runtime target before editing",
             )
-
             EditSurfaceRoleDto.VISUAL_AREA -> withAction(
                 role,
                 SelectionConfidence.LOW,
                 "visual-area selection: no precise semantics node",
             )
-
             EditSurfaceRoleDto.COMPONENT_DEFINITION -> componentDefinition(role, source, evidence)
-
             EditSurfaceRoleDto.COPY_OR_DATA -> copyOrData(role, source, evidence, reasons)
-
             EditSurfaceRoleDto.LAYOUT_OR_STYLE -> layoutOrStyle(role, source, evidence)
-
             EditSurfaceRoleDto.CALL_SITE -> withAction(
                 role,
                 cap(source, SelectionConfidence.HIGH),

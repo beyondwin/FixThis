@@ -14,9 +14,7 @@ internal fun syntheticRuntimeEvidenceResult(
     val failureCode = when {
         kind in setOf(CliRuntimeEvidenceKind.MEMORY_SUMMARY, CliRuntimeEvidenceKind.FRAME_SUMMARY) && context.pid == null ->
             "process_not_running"
-
         kind !in capabilities.supportedCollectors -> "unsupported"
-
         else -> return null
     }
     val status = if (failureCode == "unsupported") CliRuntimeEvidenceStatus.UNSUPPORTED else CliRuntimeEvidenceStatus.FAILED
@@ -29,11 +27,8 @@ internal fun RuntimeEvidencePreset.runtimeEvidenceKinds(): List<CliRuntimeEviden
         CliRuntimeEvidenceKind.MEMORY_SUMMARY,
         CliRuntimeEvidenceKind.FRAME_SUMMARY,
     )
-
     RuntimeEvidencePreset.LOGS -> listOf(CliRuntimeEvidenceKind.LOGCAT_WINDOW)
-
     RuntimeEvidencePreset.MEMORY -> listOf(CliRuntimeEvidenceKind.MEMORY_SUMMARY)
-
     RuntimeEvidencePreset.PERFORMANCE -> listOf(CliRuntimeEvidenceKind.FRAME_SUMMARY)
 }
 

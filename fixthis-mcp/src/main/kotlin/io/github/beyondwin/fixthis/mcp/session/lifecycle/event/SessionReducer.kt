@@ -10,46 +10,36 @@ object SessionReducer {
             screens = session.screens + mutation.screen,
             updatedAtEpochMillis = mutation.now,
         )
-
         is SessionMutation.AddScreenWithItems -> session.copy(
             screens = session.screens + mutation.screen,
             items = session.items + mutation.items,
             updatedAtEpochMillis = mutation.now,
         )
-
         is SessionMutation.ReplaceItems -> session.copy(
             items = mutation.items,
             updatedAtEpochMillis = mutation.now,
         )
-
         is SessionMutation.DeleteScreen -> deleteScreen(session, mutation.screenId, mutation.now)
-
         is SessionMutation.DeleteItem -> deleteItem(session, mutation.itemId, mutation.now)
-
         is SessionMutation.AddHandoff -> session.copy(
             items = mutation.items,
             handoffBatches = session.handoffBatches + mutation.batch,
             status = SessionStatusDto.READY_FOR_AGENT,
             updatedAtEpochMillis = mutation.now,
         )
-
         is SessionMutation.Close -> session.copy(
             status = SessionStatusDto.CLOSED,
             updatedAtEpochMillis = mutation.now,
         )
-
         is SessionMutation.MarkReadyForAgent -> session.copy(
             status = SessionStatusDto.READY_FOR_AGENT,
             updatedAtEpochMillis = mutation.now,
         )
-
         is SessionMutation.AttachRuntimeEvidence -> attachRuntimeEvidence(session, mutation)
-
         is SessionMutation.UpdateRuntimeEvidencePolicy -> session.copy(
             runtimeEvidencePolicy = mutation.policy,
             updatedAtEpochMillis = mutation.now,
         )
-
         is SessionMutation.AttachVerificationReceipt -> session.copy(
             verificationReceipts = session.verificationReceipts
                 .filterNot { it.receiptId == mutation.receipt.receiptId } + mutation.receipt,

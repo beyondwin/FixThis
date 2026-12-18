@@ -332,19 +332,15 @@ class SourceMatcher(private val sourceIndex: SourceIndex) {
             hit.signalKind == SourceSignalKind.STRING_RESOURCE_RESOLVED &&
                 reason == SourceMatchReason.SELECTED_TEXT ->
                 SourceMatchReason.SELECTED_RESOLVED_STRING_RESOURCE
-
             hit.signalKind == SourceSignalKind.LAMBDA_OWNER_FUNCTION &&
                 reason == SourceMatchReason.SELECTED_TEST_TAG_CONVENTION_COMPOSABLE ->
                 SourceMatchReason.SELECTED_OWNER_FUNCTION
-
             hit.signalKind == SourceSignalKind.LAZY_ITEM_OWNER &&
                 reason == SourceMatchReason.SELECTED_TEST_TAG_CONVENTION_COMPOSABLE ->
                 SourceMatchReason.SELECTED_OWNER_FUNCTION
-
             hit.signalKind == SourceSignalKind.NAV_DESTINATION_OWNER &&
                 reason == SourceMatchReason.SELECTED_TEST_TAG_CONVENTION_COMPOSABLE ->
                 SourceMatchReason.SELECTED_OWNER_FUNCTION
-
             else -> reason
         }
         matchedTerms.add(cleaned)
@@ -377,10 +373,8 @@ class SourceMatcher(private val sourceIndex: SourceIndex) {
             when {
                 hit.signalKind == SourceSignalKind.ARBITRARY_STRING_LITERAL ->
                     ctx.anyArbitraryLiteralSignal = true
-
                 hit.viaLegacy ->
                     ctx.anyUntypedFallbackOnly = true
-
                 hit.signalKind != null ->
                     ctx.anyTypedSignalNonLiteral = true
             }
@@ -491,19 +485,13 @@ class SourceMatcher(private val sourceIndex: SourceIndex) {
         val clear = margin.scoreMargin >= MarginContext.CLEAR_MARGIN
         return when {
             profile.rawScore <= 0.0 -> SelectionConfidence.NONE
-
             profile.selectedStrongCount > 0 && clear -> SelectionConfidence.HIGH
-
             profile.distinctSelectedMediumKinds >= 2 && clear -> SelectionConfidence.HIGH
-
             profile.hasSelectedUiText ||
                 profile.hasSelectedContentDescription ||
                 profile.hasSelectedStateDescription -> SelectionConfidence.MEDIUM
-
             profile.hasSelectedOwnerFunction -> SelectionConfidence.MEDIUM
-
             profile.selectedStrongCount > 0 -> SelectionConfidence.MEDIUM
-
             else -> SelectionConfidence.LOW
         }
     }
@@ -516,10 +504,8 @@ class SourceMatcher(private val sourceIndex: SourceIndex) {
         if (totalCandidates < 2) return confidence to null
         return when {
             margin.isAmbiguous -> downgrade(confidence) to SourceCandidateRisk.AMBIGUOUS
-
             margin.isMediumCeiling && confidence == SelectionConfidence.HIGH ->
                 SelectionConfidence.MEDIUM to null
-
             else -> confidence to null
         }
     }

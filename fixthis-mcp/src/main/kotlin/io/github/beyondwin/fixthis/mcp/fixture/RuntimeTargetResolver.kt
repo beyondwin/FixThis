@@ -23,9 +23,7 @@ object RuntimeTargetResolver {
 
         return when (matches.size) {
             0 -> throw RuntimeTargetResolutionException("target_not_found", "No runtime target matched selector $selector")
-
             1 -> matches.single()
-
             else -> throw RuntimeTargetResolutionException(
                 "target_ambiguous",
                 "Runtime target selector matched ${matches.size} nodes: $selector",

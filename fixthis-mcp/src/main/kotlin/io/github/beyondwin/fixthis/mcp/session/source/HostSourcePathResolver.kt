@@ -95,7 +95,6 @@ class HostSourcePathResolver(projectRoot: File) {
                     failureReason = null,
                 )
             }
-
             0 -> unresolved(
                 if (hadSourceRoot) {
                     "file not found on host; sourceRoot unresolved"
@@ -103,7 +102,6 @@ class HostSourcePathResolver(projectRoot: File) {
                     "file not found on host"
                 },
             )
-
             else -> unresolved("file not found on host; multiple suffix matches")
         }
     }

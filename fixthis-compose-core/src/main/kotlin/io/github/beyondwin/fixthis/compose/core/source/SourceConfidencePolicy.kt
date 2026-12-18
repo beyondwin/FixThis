@@ -13,25 +13,18 @@ internal object SourceConfidencePolicy {
             return when (highest) {
                 SourceCandidateRisk.AMBIGUOUS ->
                     "Verify this source candidate before editing; top candidates are close."
-
                 SourceCandidateRisk.SHARED_COMPONENT ->
                     "Shared component definition (used in multiple places); editing it changes every usage. Verify the specific call site before editing."
-
                 SourceCandidateRisk.AREA_SELECTION ->
                     "Visual-area selection; use screenshot and bounds before editing."
-
                 SourceCandidateRisk.TEXT_ONLY ->
                     "Text-only match; confirm against screenshot and code."
-
                 SourceCandidateRisk.NEARBY_ONLY ->
                     "Nearby-only match; confirm against screenshot and code."
-
                 SourceCandidateRisk.ARBITRARY_LITERAL ->
                     "Match relied on a generic string literal; confirm against screenshot and code."
-
                 SourceCandidateRisk.ACTIVITY_ONLY ->
                     "Activity-only match; confirm against screenshot and code."
-
                 SourceCandidateRisk.UNTYPED_FALLBACK ->
                     "Legacy-fallback match; confirm against screenshot and code."
             }

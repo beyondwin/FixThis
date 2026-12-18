@@ -32,15 +32,12 @@ class AndroidRuntimeEvidenceCollector(
         }
         return when (kind) {
             CliRuntimeEvidenceKind.CONTEXT -> contextResult(startedAt, baseline)
-
             CliRuntimeEvidenceKind.LOGCAT_WINDOW -> logcatResult(startedAt, baseline.context.pid, plan)
-
             CliRuntimeEvidenceKind.MEMORY_SUMMARY -> if (baseline.context.pid == null) {
                 unavailableResult(startedAt, kind, RuntimeEvidenceFailure.PROCESS_NOT_RUNNING)
             } else {
                 singleResult(startedAt, kind, plan.memory)
             }
-
             CliRuntimeEvidenceKind.FRAME_SUMMARY -> if (baseline.context.pid == null) {
                 unavailableResult(startedAt, kind, RuntimeEvidenceFailure.PROCESS_NOT_RUNNING)
             } else {
@@ -150,15 +147,12 @@ class AndroidRuntimeEvidenceCollector(
             }
             val changed = when (RuntimeEvidenceParsers.unsupportedLogcatOption(diagnostics)) {
                 UnsupportedLogcatOption.PID -> usePid.disable(warnings, "pid_filter_unsupported") { usePid = false }
-
                 UnsupportedLogcatOption.TIMESTAMP -> useTimestamp.disable(warnings, "timestamp_filter_unsupported") { useTimestamp = false }
-
                 UnsupportedLogcatOption.BOTH -> {
                     val pidChanged = usePid.disable(warnings, "pid_filter_unsupported") { usePid = false }
                     val timestampChanged = useTimestamp.disable(warnings, "timestamp_filter_unsupported") { useTimestamp = false }
                     pidChanged || timestampChanged
                 }
-
                 UnsupportedLogcatOption.UNKNOWN -> false
             }
             if (!changed) return AppLogCollection(command.arguments, result, failure)

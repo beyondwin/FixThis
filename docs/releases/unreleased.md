@@ -29,6 +29,6 @@ CLI flags.
   list their accepted values in the tool schema.
 - **Cursor restart.** `install-agent --json` now reports `restartRequired`
   when only Cursor config is written, and setup messages name Cursor.
-- **Toolchain.** Gradle 9.9.4, AGP 9.5.3 and Kotlin 2.5.0, which clears
+- **Toolchain.** Gradle 9.9.4, AGP 9.5.3 and Kotlin 2.4.21, which clears
   GHSA-r937-wjx7-w2jp. Published artifacts still target Kotlin 2.2, so the
   minimums for apps do not change.

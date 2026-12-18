@@ -97,14 +97,12 @@ internal object AgentVerificationGuidanceRules {
             add("check-target-summary")
             if (item.editSurfaceCandidates.isNotEmpty()) add("review-edit-surface")
         }
-
         AgentVerificationMode.HINT_ONLY -> listOf(
             "claim-feedback",
             "inspect-source",
             "check-target-summary",
             "verify-manually",
         )
-
         AgentVerificationMode.SOURCE_FIRST,
         AgentVerificationMode.MANUAL,
         -> error("Mode handled before this branch")

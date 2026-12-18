@@ -141,7 +141,6 @@ fun classifyBridgeFailure(rawError: String?): FirstRunReadiness {
                 cause = "This build cannot expose the FixThis bridge.",
                 details = mapOf("rawError" to raw),
             )
-
         "could not connect to fixthis bridge" in lower ||
             "bridge closed before sending a response" in lower ||
             ("bridge" in lower && "timed out" in lower) ->
@@ -149,7 +148,6 @@ fun classifyBridgeFailure(rawError: String?): FirstRunReadiness {
                 cause = "The debug app is not connected to the FixThis bridge.",
                 details = mapOf("rawError" to raw),
             )
-
         else -> FirstRunReadinessFailureCatalog.unknown(
             cause = raw.ifBlank { "FixThis could not classify this first-run failure." },
             details = if (raw.isBlank()) emptyMap() else mapOf("rawError" to raw),

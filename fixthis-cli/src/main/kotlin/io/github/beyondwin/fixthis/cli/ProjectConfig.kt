@@ -21,14 +21,12 @@ object ProjectConfig {
                     variantName = matchingMetadata?.variantName?.takeIf(String::isNotBlank),
                 )
             }
-
             metadata != null -> ResolvedProjectConfig(
                 applicationId = metadata.applicationId.takeIf { it.isNotBlank() }
                     ?: error("${projectConfig.path} does not contain applicationId"),
                 projectPath = metadata.projectPath?.takeIf(String::isNotBlank),
                 variantName = metadata.variantName?.takeIf(String::isNotBlank),
             )
-
             else -> ResolvedProjectConfig(
                 applicationId = GradleApplicationIdDetector.find(projectRoot) ?: error(
                     "No package was provided, ${projectConfig.path} does not exist, " +
@@ -60,9 +58,7 @@ object GradleApplicationIdDetector {
 
         return when (matches.size) {
             0 -> null
-
             1 -> matches.single()
-
             else -> error(
                 "Multiple Android applicationId values found in Gradle build files: " +
                     matches.joinToString(", ") +
@@ -78,9 +74,7 @@ object GradleApplicationIdDetector {
 
         return when (matches.size) {
             0 -> null
-
             1 -> matches.single()
-
             else -> error(
                 "Multiple Android app modules declare applicationId $applicationId: " +
                     matches.joinToString(", ") { it.buildFile.path } +

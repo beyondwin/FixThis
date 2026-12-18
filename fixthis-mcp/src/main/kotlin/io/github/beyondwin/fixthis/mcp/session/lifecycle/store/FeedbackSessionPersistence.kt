@@ -151,7 +151,6 @@ class FeedbackSessionPersistence(
     private fun restoreFile(target: File, backup: FileBackup?) {
         when (backup) {
             is FileBackup.Present -> replaceFile(backup.tempFile, target)
-
             FileBackup.Absent,
             null,
             -> if (target.isFile) target.delete()

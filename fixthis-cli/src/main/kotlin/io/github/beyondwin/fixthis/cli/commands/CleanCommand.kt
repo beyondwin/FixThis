@@ -49,21 +49,14 @@ internal fun cleanFixThisArtifacts(
         val directoryPath = directory.toPath()
         val status = when {
             !Files.exists(directoryPath, LinkOption.NOFOLLOW_LINKS) -> CleanArtifactStatus.Missing
-
             Files.isSymbolicLink(directoryPath) -> CleanArtifactStatus.Skipped
-
             !Files.isDirectory(directoryPath, LinkOption.NOFOLLOW_LINKS) -> CleanArtifactStatus.Skipped
-
             !directory.canonicalFile.toPath().normalize().startsWith(projectRootPath) -> CleanArtifactStatus.Skipped
-
             cutoffEpochMillis != null &&
                 Files.getLastModifiedTime(directoryPath, LinkOption.NOFOLLOW_LINKS).toMillis() >= cutoffEpochMillis ->
                 CleanArtifactStatus.Skipped
-
             dryRun -> CleanArtifactStatus.WouldDelete
-
             deleteDirectoryWithoutFollowingLinks(directoryPath, projectRootPath) -> CleanArtifactStatus.Deleted
-
             else -> throw CliktError("Could not delete ${directory.absolutePath}")
         }
         CleanArtifactResult(relativePath, status)

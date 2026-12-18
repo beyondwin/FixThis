@@ -140,26 +140,21 @@ private object AgentSetupActionPlanner {
         root: File,
     ): List<AgentSetupAction> = when (readiness.state) {
         FirstRunReadinessState.READY -> listOf(openFeedbackConsoleAction(readyForMcpTooling))
-
         FirstRunReadinessState.DEVICE_BLOCKED -> listOf(
             startDeviceAction(readiness),
             rerunVerify(root, request.target),
         )
-
         FirstRunReadinessState.CONFIG_RECOVERABLE,
         FirstRunReadinessState.STALE_PREVIEW,
         FirstRunReadinessState.SESSION_MISMATCH,
         FirstRunReadinessState.CAPTURE_UNAVAILABLE,
         FirstRunReadinessState.UNKNOWN_ERROR,
         -> listOf(commandOrManualRecoveryAction(readiness))
-
         FirstRunReadinessState.NEEDS_INSTALL -> listOf(installAgentAction(root, request.target, readiness))
-
         FirstRunReadinessState.NEEDS_APP_LAUNCH -> listOf(
             manualRecoveryAction(readiness),
             rerunVerify(root, request.target),
         )
-
         FirstRunReadinessState.UNSUPPORTED_BUILD,
         FirstRunReadinessState.ENV_BLOCKER,
         -> listOf(manualRecoveryAction(readiness))

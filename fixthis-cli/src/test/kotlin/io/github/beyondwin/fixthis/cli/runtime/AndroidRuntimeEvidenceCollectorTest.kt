@@ -156,18 +156,14 @@ class AndroidRuntimeEvidenceCollectorTest {
         val adb = RecordingAdbFacade { arguments, _ ->
             when {
                 arguments == listOf("shell", "pm", "path", "io.example.app") -> result(stdout = "package:/base.apk")
-
                 arguments == listOf("shell", "pidof", "io.example.app") -> result(stdout = "123")
-
                 arguments.take(2) == listOf("shell", "dumpsys") && arguments.getOrNull(2) == "package" -> result(stdout = "")
-
                 arguments.take(3) == listOf("shell", "dumpsys", "meminfo") -> result(
                     exitCode = null,
                     stdout = "TOTAL PSS: 42",
                     timedOut = true,
                     stdoutTruncated = true,
                 )
-
                 else -> error("Unexpected command: $arguments")
             }
         }
@@ -217,11 +213,8 @@ class AndroidRuntimeEvidenceCollectorTest {
                         else -> result(stdout = "bounded tail")
                     }
                 }
-
                 arguments.take(3) == listOf("logcat", "-b", "crash") -> result(stdout = "crash line")
-
                 arguments.take(4) == listOf("shell", "dumpsys", "activity", "exit-info") -> result(stdout = "exit line")
-
                 else -> error("Unexpected evidence command: $arguments")
             }
         }

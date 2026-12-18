@@ -551,13 +551,11 @@ class AdbTest {
 
         override fun waitFor(timeout: Long, unit: TimeUnit): Boolean = when (timedWaitCalls.incrementAndGet()) {
             1 -> false
-
             2 -> {
                 gracefulWaitStarted.countDown()
                 CountDownLatch(1).await()
                 false
             }
-
             else -> {
                 forcedWaitCompleted.set(true)
                 true

@@ -64,9 +64,7 @@ internal class RuntimeEvidenceHandoffService(
             } else {
                 collect(autoRequest(before, itemIds, screens.single()))
             }
-
             RuntimeEvidencePolicy.MANUAL -> RuntimeEvidenceCaptureResult.skipped("manual")
-
             RuntimeEvidencePolicy.OFF -> RuntimeEvidenceCaptureResult.skipped("off")
         }
         val finalSession = readSession(sessionId)

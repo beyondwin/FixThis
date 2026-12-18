@@ -42,15 +42,11 @@ internal class PreviewRoutes(
                 )
                 exchange.sendJson(200, screen)
             }
-
             "/api/preview" -> exchange.handlePreviewCapture()
-
             "/api/preview/screenshot/full" -> exchange.requireMethod("GET") {
                 screenshots.sendLatest(exchange)
             }
-
             "/api/navigation" -> exchange.handleNavigation()
-
             else -> {
                 if (exchange.requestURI.path.isPreviewFullScreenshotPath()) {
                     exchange.requireMethod("GET") {

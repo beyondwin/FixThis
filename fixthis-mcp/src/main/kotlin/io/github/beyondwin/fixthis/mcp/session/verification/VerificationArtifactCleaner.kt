@@ -30,12 +30,10 @@ internal class VerificationArtifactCleaner(
                 when {
                     VerificationArtifactNaming.isTemporaryName(entry.name) ||
                         VerificationArtifactNaming.isReservationName(entry.name) -> Unit
-
                     entry.name !in references || !entry.directory || entry.symbolicLink -> {
                         fileSystem.deleteEntry(sessionId, entry.name)
                         deleted += 1
                     }
-
                     else -> deleted += fileSystem.pruneSymlinks(sessionId, entry.name)
                 }
             }

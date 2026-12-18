@@ -61,7 +61,6 @@ kotlin {
                 .fromVersion(libs.versions.kotlinConsumerApi.get())
         languageVersion.set(consumerApi)
         apiVersion.set(consumerApi)
-        freeCompilerArgs.add("-Xsuppress-version-warnings")
     }
 }
 
@@ -97,6 +96,7 @@ spotless {
                 "ktlint_standard_max-line-length" to "disabled",
                 "ktlint_standard_comment-wrapping" to "disabled",
                 "ktlint_standard_type-argument-comment" to "disabled",
+                "ktlint_standard_blank-line-between-when-conditions" to "disabled",
             ),
         )
     }

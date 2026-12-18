@@ -234,14 +234,10 @@ internal class FeedbackTargetCorrespondenceEvaluator {
 
         private fun spatialMatch(overlap: Double, sharedLabels: Int, contextMatches: Boolean, contextChanged: Boolean): MatchResult = when {
             overlap <= 0.0 && sharedLabels == 0 -> MatchResult(FeedbackTargetCorrespondence.NONE, TARGET_NOT_FOUND)
-
             overlap <= 0.0 || contextChanged ->
                 MatchResult(FeedbackTargetCorrespondence.LOW, TARGET_LOW_CONFIDENCE)
-
             sharedLabels > 0 -> MatchResult(FeedbackTargetCorrespondence.MEDIUM, MATCHED_ROLE_SEMANTICS_SPATIAL)
-
             contextMatches && semantics.isEmpty() && baselineNode.role != null -> MatchResult(FeedbackTargetCorrespondence.MEDIUM, MATCHED_ROLE_SPATIAL_CONTEXT)
-
             else -> MatchResult(FeedbackTargetCorrespondence.LOW, TARGET_LOW_CONFIDENCE)
         }
 

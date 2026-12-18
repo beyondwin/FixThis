@@ -35,8 +35,8 @@ version under the policy above.
 
 ### Changed
 
-- Toolchain: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.5.0.
-  Kotlin 2.5.0 clears GHSA-r937-wjx7-w2jp in the Kotlin Gradle Plugin's
+- Toolchain: Gradle 9.9.4, Android Gradle Plugin 9.5.3, Kotlin 2.4.21.
+  Kotlin 2.4.21 clears GHSA-r937-wjx7-w2jp in the Kotlin Gradle Plugin's
   build cache. Published artifacts still compile for Kotlin 2.2 and depend
   on kotlin-stdlib 2.2.21, so the documented minimums (AGP 9.0.0,
   Kotlin 2.2.0, `compileSdk` 34) are unchanged. See

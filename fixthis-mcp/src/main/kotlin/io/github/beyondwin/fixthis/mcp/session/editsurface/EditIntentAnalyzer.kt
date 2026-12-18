@@ -40,13 +40,10 @@ internal object EditIntentAnalyzer {
             when {
                 RawEditIntentSignal.SPACING in signals ->
                     EditIntent(EditSurfaceKindDto.SPACING, listOf(EditSurfaceReasonDto.LAYOUT_INTENT))
-
                 RawEditIntentSignal.TYPOGRAPHY in signals && (selectedNode == null || selectedNode.isTextLike()) ->
                     EditIntent(EditSurfaceKindDto.TYPOGRAPHY, listOf(EditSurfaceReasonDto.TYPOGRAPHY_INTENT))
-
                 RawEditIntentSignal.COLOR_STYLE in signals ->
                     colorIntent(signals, selectedNode, ownerTag, sourceCandidates)
-
                 else -> unknown()
             }
         }
@@ -63,13 +60,10 @@ internal object EditIntentAnalyzer {
                 EditSurfaceKindDto.CHIP_COLOR,
                 listOf(EditSurfaceReasonDto.STYLE_INTENT, EditSurfaceReasonDto.COMPONENT_DEFINITION),
             )
-
         RawEditIntentSignal.BACKGROUND_STYLE in signals ->
             EditIntent(EditSurfaceKindDto.CONTAINER_COLOR, listOf(EditSurfaceReasonDto.STYLE_INTENT))
-
         RawEditIntentSignal.TEXT_STYLE in signals || selectedNode.isTextLike() ->
             EditIntent(EditSurfaceKindDto.TEXT_COLOR, listOf(EditSurfaceReasonDto.STYLE_INTENT))
-
         else -> unknown()
     }
 

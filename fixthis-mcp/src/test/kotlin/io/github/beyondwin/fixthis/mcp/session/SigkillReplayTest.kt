@@ -229,22 +229,15 @@ class SigkillReplayTest {
                     applyAddScreen(session)
                     true
                 }
-
                 1 -> {
                     applyAddScreenWithItems(session)
                     true
                 }
-
                 2 -> applyAddItemOp(screens)
-
                 3 -> applyDeleteScreenOp(screens)
-
                 4 -> applyUpdateDraftItemOp(draftItems)
-
                 5 -> applyDeleteDraftItemOp(draftItems)
-
                 6 -> applySendDraftToAgentOp(draftItems)
-
                 else -> false // unreachable
             }
             if (mutated) opCount++

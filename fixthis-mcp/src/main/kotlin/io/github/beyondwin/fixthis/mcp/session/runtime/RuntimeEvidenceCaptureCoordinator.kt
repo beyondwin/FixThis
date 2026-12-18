@@ -103,16 +103,13 @@ internal class RuntimeEvidenceCaptureCoordinator(
         val startContext = runtimeEvidenceContextOrNull(bridge, session.packageName, budget)
         return when {
             startContext == null -> deviceFailure()
-
             !startContext.packageAvailable -> packageFailure()
-
             request.trigger == RuntimeEvidenceTrigger.HANDOFF_AUTO -> deduplicatedCollect(
                 request,
                 session,
                 startContext,
                 budget,
             )
-
             else -> manualCollect(request, session, startContext, budget)
         }
     }
@@ -193,11 +190,9 @@ internal class RuntimeEvidenceCaptureCoordinator(
             RuntimeEvidenceEndContextOutcome.TimedOut -> RuntimeEvidencePreparedCapture.Terminal(
                 artifactFailure(captured.captureId, RuntimeEvidenceFailureReason.CAPTURE_TIMEOUT),
             )
-
             RuntimeEvidenceEndContextOutcome.Unavailable -> RuntimeEvidencePreparedCapture.Terminal(
                 deviceFailure(captured.captureId),
             )
-
             is RuntimeEvidenceEndContextOutcome.Available -> finishCapture(
                 request,
                 session,
@@ -221,11 +216,9 @@ internal class RuntimeEvidenceCaptureCoordinator(
         val drift = classifyRuntimeEvidenceDrift(store, startContext, endContext, session, request)
         return when {
             drift.invalid -> RuntimeEvidencePreparedCapture.Terminal(contextFailure(captured.captureId))
-
             captured.artifacts.isEmpty() -> RuntimeEvidencePreparedCapture.Terminal(
                 runtimeEvidenceResultWithoutArtifacts(captured),
             )
-
             else -> commitPrepared(request, session, startContext, captured, drift, budget)
         }
     }
@@ -257,7 +250,6 @@ internal class RuntimeEvidenceCaptureCoordinator(
             is RuntimeEvidenceCommitOutcome.Failed -> RuntimeEvidencePreparedCapture.Terminal(
                 artifactFailure(captured.captureId, outcome.reason),
             )
-
             is RuntimeEvidenceCommitOutcome.Succeeded -> {
                 val attachments = createRuntimeEvidenceAttachments(
                     captured,
@@ -285,7 +277,6 @@ internal class RuntimeEvidenceCaptureCoordinator(
             prepared.result,
             RuntimeEvidenceLinkDisposition.NONE,
         )
-
         is RuntimeEvidencePreparedCapture.Committed -> linkCommitted(request, prepared, deleteExactRejection, budget)
     }
 
@@ -355,7 +346,6 @@ internal class RuntimeEvidenceCaptureCoordinator(
         deleteExactRejection: Boolean,
     ): RuntimeEvidenceLinkCompletion = when {
         failure is CancellationException -> throw failure
-
         failure.isPreAppendRuntimeEvidenceContextChange() -> {
             if (deleteExactRejection) artifactStore.deleteBundle(request.sessionId, prepared.bundle.captureId)
             RuntimeEvidenceLinkCompletion(
@@ -363,7 +353,6 @@ internal class RuntimeEvidenceCaptureCoordinator(
                 RuntimeEvidenceLinkDisposition.EXACT_REJECTION,
             )
         }
-
         else -> RuntimeEvidenceLinkCompletion(
             artifactFailure(
                 prepared.bundle.captureId,

@@ -355,7 +355,6 @@ internal class RuntimeEvidenceArtifactCleaner(
                     fileSystem.deleteTreeNoFollow(child)
                     deleted += 1
                 }
-
                 child.isDirectory -> deleted += pruneSymlinkLeaves(child)
             }
         }

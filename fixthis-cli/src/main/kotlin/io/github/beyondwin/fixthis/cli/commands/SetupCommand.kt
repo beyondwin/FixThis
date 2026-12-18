@@ -144,7 +144,6 @@ private fun installAgentTopLevelReadiness(
         fix = "Inspect the dry-run output, fix the reported setup error, then rerun install-agent.",
         nextAction = "fixthis install-agent --project-dir ${root.absolutePath} --target all --dry-run",
     )
-
     skipped.isNotEmpty() -> skipped.first().readiness ?: FirstRunReadinessCatalog.configRecoverable(
         cause = "FixThis setup completed with skipped targets.",
     ).copy(
@@ -152,7 +151,6 @@ private fun installAgentTopLevelReadiness(
         fix = "Review skipped targets and rerun setup with an explicit --target or --allow-global when safe.",
         nextAction = "fixthis install-agent --project-dir ${root.absolutePath} --target all --dry-run",
     )
-
     else -> FirstRunReadinessCatalog.configRecoverable(
         cause = "FixThis setup completed; verify the debug app before opening the console.",
     ).copy(

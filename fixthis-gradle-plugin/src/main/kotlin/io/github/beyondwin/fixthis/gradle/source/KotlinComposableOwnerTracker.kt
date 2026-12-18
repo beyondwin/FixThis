@@ -28,7 +28,6 @@ internal fun composableOwnerByLine(lines: List<String>): Array<String?> {
                         pendingFunOpenDepth = -1
                     }
                 }
-
                 '}' -> {
                     if (stack.isNotEmpty() && stack.last().second == depth) stack.removeLast()
                     depth -= 1

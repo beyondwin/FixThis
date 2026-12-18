@@ -99,6 +99,9 @@ allprojects {
                     "ktlint_standard_comment-wrapping" to "disabled",
                     // inline `/* name */` comments inside generic argument lists are kept
                     "ktlint_standard_type-argument-comment" to "disabled",
+                    // ktlint 1.8 would add a blank line between multi-line `when` branches;
+                    // keep branches compact as before (line budgets in ArchitectureHotspotBudgetTest)
+                    "ktlint_standard_blank-line-between-when-conditions" to "disabled",
                 ),
             )
         }
@@ -133,9 +136,6 @@ subprojects {
         compilerOptions {
             languageVersion.set(kotlinConsumerApi)
             apiVersion.set(kotlinConsumerApi)
-            // Kotlin 2.5 deprecates language version 2.2. Keep that warning out
-            // of every compile until the documented minimum moves to 2.3.
-            freeCompilerArgs.add("-Xsuppress-version-warnings")
         }
     }
     // AGP's built-in Kotlin registers the `kotlin` extension for library

@@ -61,21 +61,13 @@ private class RegexRiskScanner(
 
     private fun consumeToken(): Boolean = when (source[index]) {
         '\\' -> consumeEscape()
-
         '[' -> consumeCharacterClass()
-
         '(' -> openGroup()
-
         ')' -> closeGroup()
-
         '|' -> markAlternation()
-
         '*', '+' -> consumeQuantifier()
-
         '?' -> consumeQuestionMark()
-
         '{' -> consumeBraceQuantifier()
-
         else -> {
             previousTokenWasClosedGroup = false
             false

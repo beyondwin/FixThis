@@ -48,13 +48,10 @@ class HandoffEvaluationCorpusTest {
             when {
                 topRole != case.expectedRole ->
                     "${case.id}: expected role ${case.expectedRole}, got $topRole"
-
                 case.expectedTop3Contains != null && topFiles.none { it == case.expectedTop3Contains } ->
                     "${case.id}: top-3 candidates did not include ${case.expectedTop3Contains}; got $topFiles"
-
                 !case.allowHighConfidence && highConfidence ->
                     "${case.id}: weak case produced high-confidence edit surface"
-
                 else -> null
             }
         }

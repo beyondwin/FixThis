@@ -31,7 +31,6 @@ internal class DeviceRoutes(
                     response,
                 )
             }
-
             "/api/device/select" -> exchange.requireMethod("POST") {
                 val request = exchange.decodeSelectDeviceBody()
                 try {
@@ -50,7 +49,6 @@ internal class DeviceRoutes(
                     response,
                 )
             }
-
             "/api/device/disconnect" -> exchange.requireMethod("POST") {
                 service.disconnectDevice()
                 val response = ConsoleDeviceList(devices = service.devices().map { it.toConsoleDevice(null) })

@@ -105,7 +105,6 @@ internal class VerificationArtifactFileOperations(
                     deleteFile(directory, name)
                     deleted += 1
                 }
-
                 childAttributes.isDirectory -> {
                     deleted += access.withChildDirectory(directory, name, ::pruneSymlinks)
                 }

@@ -185,7 +185,6 @@ class SessionCompactionCoordinatorTest {
                             aStarted.countDown()
                             assertTrue(releaseA.await(5, TimeUnit.SECONDS))
                         }
-
                         "b" -> bDone.countDown()
                     }
                 }

@@ -30,12 +30,9 @@ internal object RuntimeEvidenceResultSupport {
         hasUsableOutput: Boolean,
     ): CliRuntimeEvidenceStatus = when {
         failure == RuntimeEvidenceFailure.UNSUPPORTED -> CliRuntimeEvidenceStatus.UNSUPPORTED
-
         failure == RuntimeEvidenceFailure.NONE && warnings.isEmpty() -> CliRuntimeEvidenceStatus.COMPLETE
-
         failure == RuntimeEvidenceFailure.NONE ||
             (failure == RuntimeEvidenceFailure.TIMEOUT && hasUsableOutput) -> CliRuntimeEvidenceStatus.PARTIAL
-
         else -> CliRuntimeEvidenceStatus.FAILED
     }
 

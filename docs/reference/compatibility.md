@@ -11,7 +11,7 @@ requests.
 | Axis                       | Tested (pinned)       | Project minimum       | Source                                 |
 | -------------------------- | --------------------- | --------------------- | -------------------------------------- |
 | Android Gradle Plugin      | **9.5.3**             | 9.0.0                 | `gradle/libs.versions.toml` → `agp`    |
-| Kotlin Gradle Plugin       | **2.5.0**             | 2.2.0                 | `gradle/libs.versions.toml` → `kotlin` |
+| Kotlin Gradle Plugin       | **2.4.21**            | 2.2.0                 | `gradle/libs.versions.toml` → `kotlin` |
 | Compose BOM                | **2025.01.01**        | 2025.01.01            | `gradle/libs.versions.toml` → `composeBom` |
 | Compose UI test artifacts  | Managed by Compose BOM | Same as BOM          | `gradle/libs.versions.toml` → `compose-ui-test-junit4`, `compose-ui-test-manifest` |
 | Gradle                     | **9.9.4**             | Whatever AGP needs    | `gradle/wrapper/gradle-wrapper.properties` |
@@ -23,16 +23,18 @@ requests.
 
 - **AGP 9.5.3 / min 9.0.0.** Plugin uses the AGP 9 `AndroidComponentsExtension`.
   AGP 8.x is out of scope.
-- **Kotlin 2.5.0 / min 2.2.0.** The repository builds every module with
-  Kotlin 2.5.0. Published modules compile for Kotlin language and API 2.2
+- **Kotlin 2.4.21 / min 2.2.0.** The repository builds every module with
+  Kotlin 2.4.21. Published modules compile for Kotlin language and API 2.2
   and depend on kotlin-stdlib 2.2.21 (`kotlinConsumerApi` and
   `kotlinConsumerStdlib` in the catalog). That keeps the sidekick and core
   readable by Kotlin 2.2 compilers, and the Gradle plugin loadable on
   Gradle 9.0, which embeds Kotlin 2.2. Kotlin 2.5 deprecates language
-  version 2.2, so the next Kotlin release will likely make 2.3 the minimum.
+  version 2.2, so moving to it will likely make 2.3 the minimum. CodeQL's
+  Kotlin extractor also supports only versions below 2.4.30 for now.
   2.1.x is outside the Compose-compiler / AGP window.
-- **Gradle 9.9.4.** Gradle's own API is compiled with Kotlin 2.4, so this
-  repository cannot be built with an older Kotlin than that. Apps are not
+- **Gradle 9.9.4.** Gradle's own API is compiled with Kotlin 2.4, which a
+  compiler older than 2.3 cannot read, so this repository's own build needs
+  Kotlin 2.3 or newer. Apps are not
   affected: they consume the published artifacts.
 - **Compose BOM 2025.01.01.** Compose 1.7.x so the sidekick AAR still installs
   into `compileSdk` 34 apps. Newer Compose is the consuming app's resolution.
@@ -57,7 +59,7 @@ runs the schedule while the workflow is enabled.
 
 The Kotlin checks build a separate app because overriding the Kotlin version
 of this repository's own build would also have to compile the Gradle plugin
-against Gradle's API, which needs Kotlin 2.4 or newer. The fixture uses
+against Gradle's API, which Kotlin 2.2 cannot read. The fixture uses
 AGP 9.0.0, which itself depends on Kotlin Gradle Plugin 2.2.10, so the 2.2.0
 check compiles with 2.2.10.
 

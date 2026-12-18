@@ -15,12 +15,10 @@ data class FeedbackNavigationRequest(
     fun validate() {
         when (action) {
             FeedbackNavigationAction.BACK -> Unit
-
             FeedbackNavigationAction.TAP -> {
                 require(x != null && y != null) { "Tap navigation requires x and y" }
                 require(x.isFinite() && y.isFinite()) { "Tap coordinates must be finite" }
             }
-
             FeedbackNavigationAction.SWIPE -> {
                 require(direction != null) { "Swipe navigation requires direction" }
                 distance?.let { require(it.isFinite() && it > 0f) { "Swipe distance must be greater than 0" } }

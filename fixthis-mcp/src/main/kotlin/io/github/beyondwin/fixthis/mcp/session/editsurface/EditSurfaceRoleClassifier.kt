@@ -20,28 +20,23 @@ internal object EditSurfaceRoleClassifier {
             confidenceCap = SelectionConfidence.LOW,
             note = "possible AndroidView/WebView area; verify runtime target before editing",
         )
-
         item.target is AnnotationTargetDto.Area -> decision(
             role = EditSurfaceRoleDto.VISUAL_AREA,
             confidenceCap = SelectionConfidence.LOW,
             note = "visual area selection has no precise semantics node",
         )
-
         looksLikeCopyIntent(item.comment) || hasCopyOrDataSourceEvidence(item) -> decision(
             role = EditSurfaceRoleDto.COPY_OR_DATA,
             confidenceCap = SelectionConfidence.MEDIUM,
         )
-
         intent.primaryKind == EditSurfaceKindDto.SPACING || hasLayoutRendererContext(item) -> decision(
             role = EditSurfaceRoleDto.LAYOUT_OR_STYLE,
             confidenceCap = SelectionConfidence.LOW,
         )
-
         intent.primaryKind in styleKinds() && hasComponentSignal(item) -> decision(
             role = EditSurfaceRoleDto.COMPONENT_DEFINITION,
             confidenceCap = SelectionConfidence.MEDIUM,
         )
-
         else -> decision(
             role = EditSurfaceRoleDto.CALL_SITE,
             confidenceCap = SelectionConfidence.MEDIUM,

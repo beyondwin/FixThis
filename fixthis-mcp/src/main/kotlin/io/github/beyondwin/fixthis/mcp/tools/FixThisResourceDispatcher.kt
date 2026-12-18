@@ -26,17 +26,13 @@ internal class FixThisResourceDispatcher(
                 put("status", status)
             }
         }
-
         "fixthis://screen/current" -> bridgeResource(uri) {
             val packageName = resolveDefaultPackageName()
             cache.latestScreen(packageName) ?: screenBridge.inspectCurrentScreen(packageName)
                 .also { cache.cacheScreen(packageName, it) }
         }
-
         "fixthis://screenshot/latest/full.png" -> screenshotResource(uri, "desktopFullPath", "fullPath")
-
         "fixthis://screenshot/latest/crop.png" -> screenshotResource(uri, "desktopCropPath", "cropPath")
-
         "fixthis://source-index" -> bridgeResource(uri) {
             val packageName = resolveDefaultPackageName()
             val status = cache.latestStatus(packageName) ?: screenBridge.status(packageName)
@@ -46,7 +42,6 @@ internal class FixThisResourceDispatcher(
                 put("source", "bridge-status")
             }
         }
-
         else -> throw FixThisToolException("Unknown FixThis resource: $uri")
     }
 

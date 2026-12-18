@@ -19,11 +19,8 @@ internal object PreviewFingerprintPolicy {
     fun unavailableReason(fingerprintCheck: PreviewSaveFingerprintCheck): String? = when {
         fingerprintCheck.frozenFingerprint == null && fingerprintCheck.currentFingerprint == null ->
             "frozen_and_current_fingerprint_unavailable"
-
         fingerprintCheck.frozenFingerprint == null -> "frozen_fingerprint_unavailable"
-
         fingerprintCheck.currentFingerprint == null -> "current_fingerprint_unavailable"
-
         else -> null
     }
 

@@ -65,22 +65,18 @@ private fun recommendation(category: SetupFailureCategory, configFile: File): St
             "(the parse error above points at the offending position), " +
             "and re-run `fixthis setup --write`. If you cannot recover the file, back it up and delete it; " +
             "`fixthis setup --write` will create a fresh one."
-
     SetupFailureCategory.MALFORMED_MCPSERVERS_SHAPE ->
         "The `mcpServers` key already exists in ${configFile.absolutePath} but is not a JSON object. " +
             "Open the file and replace it with `{}` (an empty object), or remove the key entirely; " +
             "`fixthis setup --write` will add the FixThis entry."
-
     SetupFailureCategory.MALFORMED_TOML ->
         "Open ${configFile.absolutePath}, repair the TOML (errors above name the failure), and re-run. " +
             "If unsure, back up the file and delete the `[mcp_servers.fixthis]` section; " +
             "`fixthis setup --write` will rewrite it."
-
     SetupFailureCategory.FILESYSTEM_ERROR ->
         "Filesystem error reading ${configFile.absolutePath}. " +
             "Check permissions with `ls -l ${configFile.absolutePath}`. " +
             "If the file is owned by another user, `chmod +r` or `chown` so your shell can read it."
-
     SetupFailureCategory.UNKNOWN ->
         "Please file an issue with the output of `fixthis setup --write --verbose` and the contents of " +
             "${configFile.absolutePath} (redact secrets first)."

@@ -38,10 +38,8 @@ internal class FeedbackAssertionEvaluator {
             when (assertion.kind) {
                 FeedbackVerificationAssertionKind.TEXT_PRESENT ->
                     matchesRole && targetStrings.any { it.contains(assertion.value.orEmpty(), ignoreCase = false) }
-
                 FeedbackVerificationAssertionKind.TEXT_ABSENT ->
                     matchesRole && targetStrings.none { it.contains(assertion.value.orEmpty(), ignoreCase = false) }
-
                 FeedbackVerificationAssertionKind.TARGET_PRESENT ->
                     matchesRole
             }
@@ -67,14 +65,12 @@ internal class FeedbackAssertionEvaluator {
             } else {
                 "Required text is not present on the corresponding target"
             }
-
         FeedbackVerificationAssertionKind.TEXT_ABSENT ->
             if (outcome == FeedbackVerificationCheckOutcome.PASSED) {
                 "Forbidden text is absent from the corresponding target"
             } else {
                 "Forbidden text is present or the corresponding target role does not match"
             }
-
         FeedbackVerificationAssertionKind.TARGET_PRESENT ->
             if (outcome == FeedbackVerificationCheckOutcome.PASSED) {
                 "The corresponding target is present"
