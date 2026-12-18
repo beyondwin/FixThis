@@ -2,6 +2,32 @@ import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.plugins.signing.SigningExtension
 
+// AGP and Spotless put older Bouncy Castle, Guava, jose4j, JDOM, Commons
+// Lang, and JGit builds with known advisories on the build classpath. These
+// constraints raise them to the patched floors in libs.versions.toml. They
+// change only what Gradle runs with, not what FixThis publishes.
+buildscript {
+    dependencies {
+        constraints {
+            listOf(
+                libs.pin.bcprov,
+                libs.pin.bcpkix,
+                libs.pin.bcutil,
+                libs.pin.guava,
+                libs.pin.jose4j,
+                libs.pin.jdom2,
+                libs.pin.commons.lang3,
+                libs.pin.jgit,
+            ).forEach { pin ->
+                val dependency = pin.get()
+                add("classpath", "${dependency.module}:${dependency.versionConstraint.requiredVersion}") {
+                    because("patched floor for a vulnerable transitive build dependency")
+                }
+            }
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false

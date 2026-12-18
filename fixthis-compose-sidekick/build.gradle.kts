@@ -49,6 +49,12 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.robolectric)
+    constraints {
+        // Robolectric brings Bouncy Castle and Guava builds with known
+        // advisories onto the unit-test classpath only.
+        testImplementation(libs.pin.bcprov) { because("patched floor for a vulnerable Robolectric dependency") }
+        testImplementation(libs.pin.guava) { because("patched floor for a vulnerable Robolectric dependency") }
+    }
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.activity.compose)
