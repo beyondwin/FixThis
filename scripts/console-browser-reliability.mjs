@@ -110,20 +110,16 @@ async function testTwoTabSseSync() {
 
 async function testLatePreviewIsolation() {
   await withBrowser(async ({ fixture, context }) => {
-    const page = await openConsolePage(context, fixture.url);
     fixture.createSession({ sessionId: 'session-a', title: 'Session A' });
     fixture.createSession({ sessionId: 'session-b', title: 'Session B' });
-    await page.evaluate(async () => {
-      await fetch('/api/session/open', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: 'session-b' }),
-      });
-    });
-    await page.waitForFunction(
-      () => window.FixThisConsoleDebug.getState().session?.sessionId === 'session-b',
-      null,
-      { timeout: 8000 },
+    const page = await openConsolePage(context, fixture.url);
+    await page.waitForFunction(() => isConsoleEventsConnected(), null, { timeout: 8000 });
+    // Switch through the console. It ignores events for a session it did not open.
+    await page.click('#historyToggleButton', { timeout: 8000 });
+    await page.click('#sessions .session-row[data-session-id="session-b"]', { timeout: 8000 });
+    await page.waitForSelector(
+      '#sessions .session-row.is-active[data-session-id="session-b"]:not(.is-busy)',
+      { state: 'attached', timeout: 8000 },
     );
     fixture.emitPreviewReady('session-a', { previewId: 'old-preview' });
     fixture.emitPreviewReady('session-b', { previewId: 'new-preview' });

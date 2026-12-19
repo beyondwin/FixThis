@@ -8,6 +8,8 @@ lists the package channels and how to verify them.
 ## Releases
 
 - [Unreleased changes](unreleased.md)
+- [v1.7.2](v1.7.2.md) — runtime diagnostics that failed now and then, and
+  occasional ADB port errors.
 - [v1.7.1](v1.7.1.md) — runtime logs when the device clock is behind, and npm
   installs with `ignore-scripts`.
 - [v1.7.0](v1.7.0.md) — annotation and warning fixes in Studio, system dialog

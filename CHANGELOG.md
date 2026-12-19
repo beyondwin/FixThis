@@ -28,6 +28,8 @@ required before publishing any release.
 
 ## Unreleased
 
+## v1.7.2 — 2026-12-19
+
 ### Fixed
 
 - Runtime diagnostics no longer fail with `context_changed` when the app is
