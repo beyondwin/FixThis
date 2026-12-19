@@ -85,7 +85,9 @@ export function normalizeEvidenceStep(step, options = {}) {
     reason: step.reason || step.stderr?.split('\n').find(Boolean) || null,
     reportPath: step.reportPath || null,
   };
-  const details = readConnectedAndroidProofDetails(normalized, options);
+  // Only a failed proof is explained by its child failures. A deferred or
+  // passing run can leave an older failed report on disk.
+  const details = status === 'fail' ? readConnectedAndroidProofDetails(normalized, options) : null;
   if (!details) return normalized;
   const enriched = {
     ...normalized,
