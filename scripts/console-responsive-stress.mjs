@@ -64,7 +64,7 @@ function trackPageRequestDrain(page) {
 
 async function injectStressState(page) {
   await page.evaluate(() => {
-    const longPath = '/Users/kws/source/android/FixThis/sample/src/main/java/io/github/beyondwin/fixthis/sample/screens/DiagnosticsScreen.kt:63:VeryLongComposableNameWithoutNaturalBreakpoints'.repeat(2);
+    const longPath = '/Users/dev/source/android/FixThis/sample/src/main/java/io/github/beyondwin/fixthis/sample/screens/DiagnosticsScreen.kt:63:VeryLongComposableNameWithoutNaturalBreakpoints'.repeat(2);
     const stalenessBanner = document.getElementById('stalenessBanner');
     stalenessBanner.hidden = false;
     stalenessBanner.dataset.severity = 'critical';

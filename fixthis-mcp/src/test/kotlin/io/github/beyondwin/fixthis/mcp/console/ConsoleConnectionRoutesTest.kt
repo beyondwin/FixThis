@@ -236,7 +236,7 @@ class ConsoleConnectionRoutesTest {
     @Test
     fun connectionApiReturnsSimpleConnectionStatus() {
         val bridge = FakeFixThisBridge()
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = FeedbackSessionService(bridge, FeedbackSessionStore(), "/repo", CONNECTION_SAMPLE_PACKAGE)
         val server = FeedbackConsoleServer(service).also { it.start() }
         try {
@@ -265,7 +265,7 @@ class ConsoleConnectionRoutesTest {
                 }
             },
         )
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = FeedbackSessionService(bridge, FeedbackSessionStore(), "/repo", CONNECTION_SAMPLE_PACKAGE)
         val server = FeedbackConsoleServer(service).also { it.start() }
         try {
@@ -297,7 +297,7 @@ class ConsoleConnectionRoutesTest {
                 }
             },
         )
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = FeedbackSessionService(bridge, FeedbackSessionStore(), "/repo", CONNECTION_SAMPLE_PACKAGE)
         val server = FeedbackConsoleServer(service).also { it.start() }
         try {
@@ -361,7 +361,7 @@ class ConsoleConnectionRoutesTest {
     @Test
     fun heartbeatApiDoesNotCreateHiddenSessionWhenHistoryIsEmpty() {
         val bridge = FakeFixThisBridge()
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = FeedbackSessionService(
             bridge = bridge,
             store = FeedbackSessionStore(clock = { 100L }, idGenerator = FakeIds("session-1").next),
@@ -387,7 +387,7 @@ class ConsoleConnectionRoutesTest {
     @Test
     fun appLaunchApiDoesNotCreateHiddenSessionWhenHistoryIsEmpty() {
         val bridge = FakeFixThisBridge()
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = FeedbackSessionService(
             bridge = bridge,
             store = FeedbackSessionStore(clock = { 100L }, idGenerator = FakeIds("session-1").next),
@@ -453,7 +453,7 @@ class ConsoleConnectionRoutesTest {
     @Test
     fun launchAppApiLaunchesSelectedPackageAndReturnsStartingStatus() {
         val bridge = FakeFixThisBridge(heartbeatError = RuntimeException("not ready yet"))
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = FeedbackSessionService(bridge, FeedbackSessionStore(), "/repo", CONNECTION_SAMPLE_PACKAGE)
         val server = FeedbackConsoleServer(service).also { it.start() }
         try {
@@ -699,18 +699,18 @@ class ConsoleDeviceSelectionRoutesTest {
         try {
             val devices = ConsoleHttpTestClient(server.url).get("/api/devices")
             assertTrue(devices.contains("SM_G986N"))
-            assertTrue(devices.contains("adb-R3CN60LXW3L"))
+            assertTrue(devices.contains("adb-EXAMPLE0001"))
 
             val select = ConsoleHttpTestClient(server.url).connection("/api/device/select")
             select.requestMethod = "POST"
             select.doOutput = true
             select.setRequestProperty("Content-Type", "application/json")
             select.outputStream.use {
-                it.write("""{"serial":"adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp"}""".toByteArray())
+                it.write("""{"serial":"adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp"}""".toByteArray())
             }
 
             assertEquals(200, select.responseCode)
-            assertEquals("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp", bridge.selectedDeviceSerial)
+            assertEquals("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp", bridge.selectedDeviceSerial)
         } finally {
             server.stop()
         }

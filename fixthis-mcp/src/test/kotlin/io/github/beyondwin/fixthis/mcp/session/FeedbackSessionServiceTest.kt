@@ -60,7 +60,7 @@ class FeedbackSessionServiceTest {
     @Test
     fun connectionStatusIsReadyWhenDeviceAndHeartbeatSucceed() = runBlocking {
         val bridge = FakeFixThisBridge()
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = serviceWithBridge(bridge)
         service.currentSession()
 
@@ -93,7 +93,7 @@ class FeedbackSessionServiceTest {
     @Test
     fun connectionStatusAsksToOpenAppWhenDeviceIsReadyButHeartbeatFails() = runBlocking {
         val bridge = FakeFixThisBridge(heartbeatError = RuntimeException("Bridge closed before sending a response"))
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = serviceWithBridge(bridge)
         service.currentSession()
 
@@ -107,7 +107,7 @@ class FeedbackSessionServiceTest {
     @Test
     fun connectionStatusPropagatesCancellationFromHeartbeat() = runBlocking {
         val bridge = FakeFixThisBridge(heartbeatError = CancellationException("connection check cancelled"))
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = serviceWithBridge(bridge)
         service.currentSession()
 
@@ -120,7 +120,7 @@ class FeedbackSessionServiceTest {
     @Test
     fun connectionStatusReportsUnsupportedBuildWhenHeartbeatFailsWithRunAsPermissionError() = runBlocking {
         val bridge = FakeFixThisBridge(heartbeatError = RuntimeException("run-as: package not debuggable: permission denied"))
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = serviceWithBridge(bridge)
         service.currentSession()
 
@@ -149,7 +149,7 @@ class FeedbackSessionServiceTest {
     @Test
     fun launchAppForCurrentSessionDelegatesToBridgeAndReturnsStartingState() = runBlocking {
         val bridge = FakeFixThisBridge(heartbeatError = RuntimeException("not ready yet"))
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = serviceWithBridge(bridge)
         service.currentSession()
 
@@ -198,7 +198,7 @@ class FeedbackSessionServiceTest {
     @Test
     fun launchAppForCurrentSessionPreservesUnsupportedBuildStatus() = runBlocking {
         val bridge = FakeFixThisBridge(heartbeatError = RuntimeException("run-as: package not debuggable"))
-        bridge.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        bridge.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         val service = serviceWithBridge(bridge)
         service.currentSession()
 

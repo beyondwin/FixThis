@@ -64,7 +64,7 @@ internal class FakeFixThisBridge(
         devicesError?.let { throw it }
         return devicesOverride ?: listOf(
             AdbDevice(
-                serial = "adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp",
+                serial = "adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp",
                 state = "device",
                 model = "SM_G986N",
                 product = "y2qksx",
