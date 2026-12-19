@@ -27,6 +27,14 @@ test("parseMcpToolResponse throws MCP errors and missing text", () => {
   assert.throws(() => parseMcpToolResponse({ result: { content: [] } }), /text content/);
 });
 
+test("parseMcpToolResponse reports the tool's own error text", () => {
+  const text = "ADB command failed: adb devices -l (exit 1): daemon not running";
+  assert.throws(
+    () => parseMcpToolResponse({ id: 1, result: { isError: true, content: [{ type: "text", text }] } }),
+    { message: text },
+  );
+});
+
 test("createMcpJsonRpcClient initializes, calls tools, and closes child process", async () => {
   const writes = [];
   const stdout = new EventEmitter();

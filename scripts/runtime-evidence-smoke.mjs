@@ -94,6 +94,19 @@ function ensureMcpDistribution(environment) {
   return join(repoRoot, "fixthis-mcp/build/install/fixthis-mcp/bin/fixthis-mcp");
 }
 
+/** The release gate runs this smoke before the connected proof, which is what normally opens the app. */
+export function startSampleApp(environment, runCommand = run) {
+  const started = runCommand(
+    "adb",
+    ["-s", environment.device, "shell", "am", "start", "-W", "-n", `${packageName}/.MainActivity`],
+    environment,
+  );
+  if (started.status !== 0 || !/Status: ok\b/.test(started.stdout)) {
+    const detail = `${started.stdout || ""}${started.stderr || ""}`.trim().split("\n").at(-1);
+    throw new Error(`Could not open the sample app. Install the current debug APK and unlock the device. ${detail}`.trim());
+  }
+}
+
 async function consoleClient(consoleUrl) {
   const base = new URL(consoleUrl);
   const token = new URLSearchParams(base.hash.slice(1)).get("consoleToken");
@@ -281,6 +294,7 @@ export function proveRuntimeEvidenceProductPath({
 
 export async function runRuntimeEvidenceProductPath({ environment, projectDir, mcpBin = ensureMcpDistribution(environment) }) {
   const env = { ...process.env, ...(environment.envPatch || {}) };
+  startSampleApp(environment);
   let mcp;
   try {
     mcp = await createMcpJsonRpcClient({
@@ -373,6 +387,7 @@ export async function main(argv = process.argv.slice(2), io = { stdout: process.
     const args = parseArgs(argv);
     const report = await createRuntimeEvidenceSmokeReport({ args });
     const paths = writeRuntimeEvidenceReport(report, args.outDir);
+    if (report.status === "fail") io.stderr.write(`${report.reason}\n`);
     io.stdout.write(`Runtime evidence smoke: ${report.status}\nJSON: ${paths.json}\nMarkdown: ${paths.markdown}\n`);
     return report.status === "fail" ? 1 : 0;
   } catch (error) {

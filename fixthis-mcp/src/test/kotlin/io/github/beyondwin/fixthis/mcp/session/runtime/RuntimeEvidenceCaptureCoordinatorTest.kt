@@ -23,6 +23,8 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import java.io.IOException
+import java.io.UncheckedIOException
+import java.nio.channels.ClosedByInterruptException
 import java.util.ArrayDeque
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
@@ -180,6 +182,26 @@ class RuntimeEvidenceCaptureContextTest {
     }
 
     @Test
+    fun slowContextChecksKeepTheEvidenceCollectedBeforeTheDeadline() = runBlocking {
+        val fixture = fixture(
+            bridge = FakeRuntimeEvidenceBridge(
+                timing = FakeBridgeTiming(
+                    contextDelayMillis = 600,
+                    delayByKind = mapOf(CliRuntimeEvidenceKind.MEMORY_SUMMARY to 5_000),
+                ),
+            ),
+        )
+
+        val actual = fixture.coordinator.collect(fixture.request())
+
+        assertEquals(RuntimeEvidenceStatus.PARTIAL, actual.status, actual.toString())
+        assertEquals(
+            setOf(RuntimeEvidenceType.LOGCAT_WINDOW, RuntimeEvidenceType.FRAME_SUMMARY),
+            fixture.artifacts.commits.single().inputs.map { it.type }.toSet(),
+        )
+    }
+
+    @Test
     fun endContextStillTimesOutWhenTheRemainingOverallDeadlineExpires() = runBlocking {
         val fixture = fixture(
             bridge = FakeRuntimeEvidenceBridge(timing = FakeBridgeTiming(contextDelayMillis = 600)),
@@ -263,6 +285,34 @@ class RuntimeEvidenceCaptureContextTest {
         assertTrue(install.artifacts.commits.isEmpty())
         assertTrue(serial.artifacts.deletes.isEmpty())
         assertTrue(install.artifacts.deletes.isEmpty())
+    }
+
+    @Test
+    fun unreadInstallTimeIsNotAChangeWhileTheProcessIsTheSame() = runBlocking {
+        val unread = context().copy(installEpochMillis = null)
+        listOf(listOf(context(), unread), listOf(unread, context())).forEachIndexed { index, contexts ->
+            val fixture = fixture(bridge = FakeRuntimeEvidenceBridge(contexts = contexts), sessionId = "s-unread-$index")
+
+            val actual = fixture.coordinator.collect(fixture.request())
+
+            assertEquals(RuntimeEvidenceStatus.COMPLETE, actual.status, actual.toString())
+        }
+    }
+
+    @Test
+    fun unreadInstallTimeStillFailsWhenTheProcessChangedOrIsUnknown() = runBlocking {
+        listOf(202, null).forEachIndexed { index, pid ->
+            val fixture = fixture(
+                bridge = FakeRuntimeEvidenceBridge(
+                    contexts = listOf(context(), context().copy(installEpochMillis = null, pid = pid)),
+                ),
+                sessionId = "s-unread-restart-$index",
+            )
+
+            val actual = fixture.coordinator.collect(fixture.request())
+
+            assertEquals(RuntimeEvidenceFailureReason.CONTEXT_CHANGED, actual.failureReason)
+        }
     }
 
     @Test
@@ -586,6 +636,28 @@ class RuntimeEvidenceCaptureHardeningTest {
         assertTrue(elapsedMillis < 1_000, "deadline took ${elapsedMillis}ms")
         assertTrue(blockedCommit.store.getSession("s1").runtimeEvidence.isEmpty())
         assertTrue(blockedLink.store.getSession("blocked-link").runtimeEvidence.isEmpty())
+    }
+
+    @Test
+    fun linkWriteInterruptedByTheDeadlineReportsTimeout() = runBlocking {
+        val fixture = fixture(
+            timing = FixtureTiming(deadlineMillis = 250),
+            effects = FixtureEffects(
+                linker = { _, _, _, _, _ ->
+                    try {
+                        Thread.sleep(5_000)
+                    } catch (_: InterruptedException) {
+                        throw UncheckedIOException(ClosedByInterruptException())
+                    }
+                    error("late link must not complete")
+                },
+            ),
+        )
+
+        val actual = fixture.coordinator.collect(fixture.request())
+
+        assertEquals(RuntimeEvidenceFailureReason.CAPTURE_TIMEOUT, actual.failureReason)
+        assertTrue(fixture.artifacts.deletes.isEmpty())
     }
 
     @Test

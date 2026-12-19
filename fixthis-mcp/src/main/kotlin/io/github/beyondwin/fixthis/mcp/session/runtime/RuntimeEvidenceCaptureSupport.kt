@@ -36,7 +36,8 @@ internal class RuntimeEvidenceCollector(
             syntheticRuntimeEvidenceResult(it, collectionContext.context, collectionContext.capabilities)
         }.forEach { completed[it.kind] = it }
         val runnable = requestedKinds.filterNot(completed::containsKey)
-        val collectorBudget = (budget.remainingMillis() - endContextReserve()).coerceAtLeast(1L)
+        val remaining = budget.remainingMillis()
+        val collectorBudget = (remaining - endContextReserve(deadlineMillis - remaining)).coerceAtLeast(1L)
         val completedWithinDeadline = withTimeoutOrNull(collectorBudget) {
             supervisorScope {
                 runnable.map { kind ->
@@ -119,8 +120,14 @@ internal class RuntimeEvidenceCollector(
         runtimeEvidenceBridgeFailureResult(kind)
     }
 
-    private fun endContextReserve(): Long = (deadlineMillis / END_CONTEXT_RESERVE_DIVISOR)
-        .coerceIn(1L, END_CONTEXT_RESERVE_MILLIS)
+    /**
+     * The end check repeats the start check, so it needs about as long, plus time to save.
+     * Without that time a slow device loses the evidence that was already collected.
+     */
+    private fun endContextReserve(startContextMillis: Long): Long {
+        val minimum = (deadlineMillis / END_CONTEXT_RESERVE_DIVISOR).coerceIn(1L, END_CONTEXT_RESERVE_MILLIS)
+        return (startContextMillis + startContextMillis / END_CONTEXT_MARGIN_DIVISOR).coerceIn(minimum, maxOf(minimum, deadlineMillis / END_CONTEXT_RESERVE_MAX_DIVISOR))
+    }
 }
 
 internal data class RuntimeEvidencePayload(
@@ -213,7 +220,7 @@ internal fun classifyRuntimeEvidenceDrift(
 ): RuntimeEvidenceContextDrift {
     val latest = stableRuntimeEvidenceSessionOrNull(store, request)
     val invalid = start.deviceSerial != end.deviceSerial ||
-        start.installEpochMillis != end.installEpochMillis ||
+        installMayHaveChanged(start, end) ||
         start.packageName != end.packageName ||
         !end.packageAvailable ||
         latest == null
@@ -228,8 +235,20 @@ internal fun classifyRuntimeEvidenceDrift(
     return RuntimeEvidenceContextDrift(invalid, fingerprintChanged, warnings)
 }
 
+/**
+ * A slow device can fail to report the install time at one end. The evidence still comes
+ * from the app on screen when the process is the same at both ends.
+ */
+private fun installMayHaveChanged(start: CliRuntimeEvidenceContext, end: CliRuntimeEvidenceContext): Boolean {
+    val unknown = start.installEpochMillis == null || end.installEpochMillis == null
+    val sameProcess = start.pid != null && start.pid == end.pid
+    return start.installEpochMillis != end.installEpochMillis && !(unknown && sameProcess)
+}
+
 private fun fingerprintsDiffer(first: String?, second: String?): Boolean = first != null && second != null && first != second
 
 internal const val DEFAULT_DEADLINE_MILLIS = 2_500L
 private const val END_CONTEXT_RESERVE_MILLIS = 500L
 private const val END_CONTEXT_RESERVE_DIVISOR = 5L
+private const val END_CONTEXT_RESERVE_MAX_DIVISOR = 3L
+private const val END_CONTEXT_MARGIN_DIVISOR = 4L
