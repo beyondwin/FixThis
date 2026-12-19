@@ -52,9 +52,10 @@ class AndroidRuntimeEvidenceCollector(
 
     private fun collectContext(packageName: String, includeInstall: Boolean = true): CollectedContext {
         val plan = RuntimeEvidenceCommandPlanner.context(packageName)
-        val packagePath = execute(plan.packagePath)
-        val pid = execute(plan.pid)
-        val packageInfo = if (includeInstall) execute(plan.packageInfo) else null
+        val commands = if (includeInstall) plan.allCommands() else listOf(plan.packagePath, plan.pid)
+        val results = readConcurrently(commands.map { command -> { execute(command) } })
+        val (packagePath, pid) = results
+        val packageInfo = results.getOrNull(2)
         val context = CliRuntimeEvidenceContext(
             deviceSerial = deviceSerial,
             packageName = packageName,
@@ -69,7 +70,7 @@ class AndroidRuntimeEvidenceCollector(
             bridgeProtocolVersion = null,
             currentScreenFingerprint = null,
         )
-        return CollectedContext(context, plan, listOfNotNull(packagePath, pid, packageInfo))
+        return CollectedContext(context, plan, results)
     }
 
     private fun contextResult(startedAt: Long, baseline: CollectedContext): CliRuntimeEvidenceResult {
@@ -102,20 +103,28 @@ class AndroidRuntimeEvidenceCollector(
     ): CliRuntimeEvidenceResult {
         val warnings = linkedSetOf<String>()
         val timestamp = plan.appLog.arguments.valueAfter("-T")
-        val app = if (pid == null) {
-            AppLogCollection(
-                command = emptyList(),
-                result = emptyResult(),
-                failure = RuntimeEvidenceFailure.PROCESS_NOT_RUNNING,
-            )
-        } else {
-            collectAppLog(pid, timestamp, warnings)
-        }
-        val crashResult = execute(plan.crashLog)
-        val exitResult = execute(plan.exitInfo)
-        val results = listOf(app.result, crashResult, exitResult)
-        results.flatMapTo(warnings) { RuntimeEvidenceParsers.warnings(it) }
-        val failures = listOf(app.failure, RuntimeEvidenceParsers.failure(crashResult.logcatDiagnostics()), RuntimeEvidenceParsers.failure(exitResult))
+        val reads = readConcurrently(
+            listOf(
+                {
+                    if (pid == null) {
+                        LogRead(command = emptyList(), result = emptyResult(), failure = RuntimeEvidenceFailure.PROCESS_NOT_RUNNING)
+                    } else {
+                        collectAppLog(pid, timestamp, warnings)
+                    }
+                },
+                {
+                    val result = execute(plan.crashLog)
+                    LogRead(plan.crashLog.arguments, result, RuntimeEvidenceParsers.failure(result.logcatDiagnostics()))
+                },
+                {
+                    val result = execute(plan.exitInfo)
+                    LogRead(plan.exitInfo.arguments, result, RuntimeEvidenceParsers.failure(result))
+                },
+            ),
+        )
+        val (app, crash, exit) = reads
+        reads.flatMapTo(warnings) { RuntimeEvidenceParsers.warnings(it.result) }
+        val failures = reads.map { it.failure }
         return CliRuntimeEvidenceResult(
             kind = CliRuntimeEvidenceKind.LOGCAT_WINDOW,
             status = RuntimeEvidenceResultSupport.aggregateStatus(failures, warnings),
@@ -123,7 +132,7 @@ class AndroidRuntimeEvidenceCollector(
             completedAtEpochMillis = clock(),
             command = app.command,
             output = RuntimeEvidenceResultSupport.mergeBounded(
-                listOf("app_logcat" to app.result, "crash_logcat" to crashResult, "exit_info" to exitResult),
+                listOf("app_logcat" to app.result, "crash_logcat" to crash.result, "exit_info" to exit.result),
                 limits.logcatBytes,
             ),
             warnings = warnings,
@@ -135,7 +144,7 @@ class AndroidRuntimeEvidenceCollector(
         pid: Int,
         timestamp: String?,
         warnings: MutableSet<String>,
-    ): AppLogCollection {
+    ): LogRead {
         var usePid = true
         var useTimestamp = timestamp != null
         repeat(MAX_LOGCAT_ATTEMPTS) {
@@ -147,7 +156,7 @@ class AndroidRuntimeEvidenceCollector(
             val diagnostics = result.logcatDiagnostics()
             val failure = RuntimeEvidenceParsers.failure(diagnostics)
             if (failure != RuntimeEvidenceFailure.UNSUPPORTED) {
-                return AppLogCollection(command.arguments, result, failure)
+                return LogRead(command.arguments, result, failure)
             }
             val changed = when (RuntimeEvidenceParsers.unsupportedLogcatOption(diagnostics)) {
                 UnsupportedLogcatOption.PID -> usePid.disable(warnings, "pid_filter_unsupported") { usePid = false }
@@ -159,7 +168,7 @@ class AndroidRuntimeEvidenceCollector(
                 }
                 UnsupportedLogcatOption.UNKNOWN -> false
             }
-            if (!changed) return AppLogCollection(command.arguments, result, failure)
+            if (!changed) return LogRead(command.arguments, result, failure)
         }
         error("Logcat fallback attempts exceeded their fixed option state space")
     }
@@ -207,7 +216,7 @@ class AndroidRuntimeEvidenceCollector(
         val results: List<AdbExecutionResult>,
     )
 
-    private data class AppLogCollection(
+    private data class LogRead(
         val command: List<String>,
         val result: AdbExecutionResult,
         val failure: RuntimeEvidenceFailure,

@@ -12,6 +12,7 @@ import org.junit.Test
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -31,6 +32,42 @@ class AndroidRuntimeEvidenceCollectorTest {
         assertFalse(commands.any { it == listOf("shell", "dumpsys", "package", pkg) })
         sample.context(pkg)
         assertEquals(1, adb.executions.count { it.first == listOf("shell", "dumpsys", "package", pkg) })
+    }
+
+    @Test
+    fun independentReadsDoNotWaitForEachOther() {
+        val packageAndPid = CountDownLatch(2)
+        val logs = CountDownLatch(3)
+        val adb = RecordingAdbFacade { arguments, _ ->
+            when {
+                arguments.take(2) == listOf("shell", "date") -> result(stdout = "1720779305")
+                "pm" in arguments || "pidof" in arguments -> {
+                    packageAndPid.countDown()
+                    assertTrue(packageAndPid.await(5, TimeUnit.SECONDS))
+                    result(stdout = if ("pm" in arguments) "package:/base.apk" else "123")
+                }
+                else -> {
+                    logs.countDown()
+                    assertTrue(logs.await(5, TimeUnit.SECONDS))
+                    result(
+                        stdout = if ("exit-info" in arguments) {
+                            "exit line"
+                        } else if ("-b" in arguments) {
+                            "crash line"
+                        } else {
+                            "app line"
+                        },
+                    )
+                }
+            }
+        }
+
+        val evidence = collector(adb).collect("io.example.app", CliRuntimeEvidenceKind.LOGCAT_WINDOW, 1_720_779_300_000L)
+
+        assertEquals(CliRuntimeEvidenceStatus.COMPLETE, evidence.status)
+        val sections = listOf("app line", "crash line", "exit line").map(evidence.output::indexOf)
+        assertEquals(sections.sorted(), sections)
+        assertTrue(sections.all { it >= 0 })
     }
 
     @Test
@@ -358,7 +395,7 @@ class AndroidRuntimeEvidenceCollectorTest {
     private class RecordingAdbFacade(
         private val handler: (List<String>, AdbExecutionLimits) -> AdbExecutionResult,
     ) : AdbFacade {
-        val executions = mutableListOf<Pair<List<String>, AdbExecutionLimits>>()
+        val executions: MutableList<Pair<List<String>, AdbExecutionLimits>> = Collections.synchronizedList(mutableListOf())
 
         override fun devices(): List<AdbDevice> = emptyList()
         override fun execute(arguments: List<String>, limits: AdbExecutionLimits): AdbExecutionResult {

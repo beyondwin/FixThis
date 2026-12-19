@@ -12,6 +12,7 @@ import {
   renderRuntimeEvidenceMarkdown,
   validateRuntimeEvidenceProductPath,
   writeRuntimeEvidenceReport,
+  startSampleApp,
 } from "./runtime-evidence-smoke.mjs";
 
 const productPath = {
@@ -264,4 +265,18 @@ test("an unrelated redacted line cannot prove that the sample sentinel reached t
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("startSampleApp opens the app on the chosen device and explains a failure", () => {
+  const calls = [];
+  const answer = (result) => (command, args) => { calls.push([command, ...args].join(" ")); return result; };
+
+  startSampleApp({ device: "emulator-5554" }, answer({ status: 0, stdout: "Starting: Intent\nStatus: ok\nComplete\n", stderr: "" }));
+
+  assert.deepEqual(calls, ["adb -s emulator-5554 shell am start -W -n io.github.beyondwin.fixthis.sample/.MainActivity"]);
+  // `am start` exits 0 even when the activity is missing.
+  assert.throws(
+    () => startSampleApp({ device: "emulator-5554" }, answer({ status: 0, stdout: "Starting: Intent\n", stderr: "Error type 3\nError: Activity class does not exist.\n" })),
+    /Could not open the sample app.*Activity class does not exist/,
+  );
 });

@@ -16,6 +16,7 @@ export function parseMcpToolResponse(message) {
   }
   const text = message.result?.content?.find((entry) => entry.type === "text")?.text;
   if (!text) throw new Error("MCP response did not include text content");
+  if (message.result.isError) throw new Error(text);
   return JSON.parse(text);
 }
 

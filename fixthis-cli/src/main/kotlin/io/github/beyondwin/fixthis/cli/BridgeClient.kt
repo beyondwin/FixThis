@@ -88,9 +88,9 @@ class BridgeClient(
 
     internal fun currentRequestScope(): BridgeRequestScope = requestScope()
 
-    internal fun runtimeEvidenceRequestScope(deviceSerial: String?): BridgeRequestScope {
+    internal fun runtimeEvidenceRequestScope(deviceSerial: String?, checkDevice: Boolean = true): BridgeRequestScope {
         if (deviceSerial == null) return requestScope()
-        val resolvedSerial = BridgeRequestDeviceResolver.resolve(resolvedAdb.devices(), deviceSerial)
+        val resolvedSerial = if (checkDevice) BridgeRequestDeviceResolver.resolve(resolvedAdb.devices(), deviceSerial) else deviceSerial
         return BridgeRequestScope(selectedDeviceSerial = resolvedSerial, adb = resolvedAdb.forDevice(resolvedSerial))
     }
 

@@ -45,7 +45,8 @@ fun BridgeClient.collectRuntimeEvidence(
     screenCapturedAtEpochMillis: Long,
     deviceSerial: String? = null,
 ): CliRuntimeEvidenceResult {
-    val scope = runtimeEvidenceScope(deviceSerial)
+    // The capture checks a given device at its start and end, so do not list devices for each collector.
+    val scope = runtimeEvidenceScope(deviceSerial, checkDevice = false)
     return AndroidRuntimeEvidenceCollector(scope.adb, scope.deviceSerial()).collect(
         packageName = packageName,
         kind = kind,
@@ -53,8 +54,8 @@ fun BridgeClient.collectRuntimeEvidence(
     )
 }
 
-private fun BridgeClient.runtimeEvidenceScope(deviceSerial: String?): BridgeRequestScope {
-    val scope = runtimeEvidenceRequestScope(deviceSerial)
+private fun BridgeClient.runtimeEvidenceScope(deviceSerial: String?, checkDevice: Boolean = true): BridgeRequestScope {
+    val scope = runtimeEvidenceRequestScope(deviceSerial, checkDevice)
     if (scope.selectedDeviceSerial != null) return scope
     val serial = scope.adb.devices().single { it.state == "device" }.serial
     return BridgeRequestScope(selectedDeviceSerial = serial, adb = scope.adb.forDevice(serial))
@@ -90,8 +91,9 @@ private fun BridgeClient.runtimeEvidenceBridgeContext(
         val adbContext = AndroidRuntimeEvidenceCollector(scope.adb, scope.deviceSerial()).context(packageName)
         val status = statusRequest.getBefore(deadlineNanos)
         val screen = snapshotRequest.getBefore(deadlineNanos)
+        // Keep the install time from ADB. The app reports it in milliseconds and ADB in seconds,
+        // so using whichever answered would make one install look like two.
         adbContext.copy(
-            installEpochMillis = status.stringValue("installEpochMillis")?.toLongOrNull() ?: adbContext.installEpochMillis,
             currentActivity = status.stringValue("activity") ?: screen?.snapshot.stringValue("activity"),
             bridgeProtocolVersion = status.stringValue("bridgeProtocolVersion"),
             currentScreenFingerprint = screen?.fingerprint(),

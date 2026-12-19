@@ -305,6 +305,10 @@ internal class RuntimeEvidenceCaptureCoordinator(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
+            // Interrupted file I/O throws its own exception, which hides the timeout that caused it.
+            if (budget.remainingMillis() <= 0 && !failure.isPreAppendRuntimeEvidenceContextChange()) {
+                return timedOutLink(prepared)
+            }
             Result.failure(failure)
         }
         return linked.fold(

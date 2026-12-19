@@ -19,6 +19,7 @@ import java.io.File
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 class BridgeClientDeviceScopeTest {
     @get:Rule
@@ -102,6 +103,37 @@ class BridgeClientDeviceScopeTest {
 
         assertTrue(adb.executeSerials.isNotEmpty())
         assertTrue(adb.executeSerials.all { it == "emulator-5554" })
+    }
+
+    @Test
+    fun runtimeEvidenceInstallTimeStaysTheSameWhenTheAppDoesNotAnswer() {
+        val installTimes = listOf(true, false).map { answers ->
+            BridgeClient(
+                adb = DeviceScopeAdbFacade(devices = listOf(AdbDevice("emulator-5554", "device"))),
+                projectRoot = temporaryFolder.newFolder(),
+                portAllocator = { 34567 },
+                socketConnector = { if (answers) DeviceScopeBridgeSocket() else error("app did not answer") },
+            ).runtimeEvidenceContext("io.github.beyondwin.fixthis.sample").installEpochMillis
+        }
+
+        assertNotNull(installTimes.first())
+        assertEquals(installTimes.first(), installTimes.last())
+    }
+
+    @Test
+    fun collectorsForAPinnedDeviceDoNotListDevicesAgain() {
+        val adb = DeviceScopeAdbFacade(devices = listOf(AdbDevice("emulator-5554", "device")))
+        val client = BridgeClient(adb = adb, projectRoot = temporaryFolder.newFolder())
+
+        val evidence = client.collectRuntimeEvidence(
+            packageName = "io.github.beyondwin.fixthis.sample",
+            kind = CliRuntimeEvidenceKind.MEMORY_SUMMARY,
+            screenCapturedAtEpochMillis = 1L,
+            deviceSerial = "emulator-5554",
+        )
+
+        assertEquals("TOTAL PSS: 42", evidence.output)
+        assertEquals(0, adb.deviceListings.get())
     }
 
     @Test
@@ -240,7 +272,9 @@ class BridgeClientDeviceScopeTest {
         val removeForwardSerials: MutableList<String?> = Collections.synchronizedList(mutableListOf()),
         val executeSerials: MutableList<String?> = Collections.synchronizedList(mutableListOf()),
     ) : AdbFacade {
-        override fun devices(): List<AdbDevice> = devices
+        val deviceListings = AtomicInteger()
+
+        override fun devices(): List<AdbDevice> = devices.also { deviceListings.incrementAndGet() }
 
         override fun forDevice(serial: String?): AdbFacade = DeviceScopeAdbFacade(
             devices = devices,
@@ -259,6 +293,7 @@ class BridgeClientDeviceScopeTest {
                 arguments.take(3) == listOf("shell", "pm", "path") -> "package:/data/app/base.apk"
                 arguments.take(2) == listOf("shell", "pidof") -> "123"
                 arguments.take(3) == listOf("shell", "dumpsys", "meminfo") -> "TOTAL PSS: 42"
+                arguments.take(3) == listOf("shell", "dumpsys", "package") -> "lastUpdateTime=2024-07-12 10:14:58"
                 else -> ""
             }
             return AdbExecutionResult(0, stdout, "", false, false, false)

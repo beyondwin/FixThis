@@ -28,6 +28,18 @@ required before publishing any release.
 
 ## Unreleased
 
+### Fixed
+
+- Runtime diagnostics no longer fail with `context_changed` when the app is
+  slow to report its install time, or when another process takes the local port
+  chosen for ADB forwarding. A taken port is replaced with a new one, which
+  also fixes occasional `ADB command failed: … forward` errors elsewhere.
+- Runtime diagnostics finish sooner because independent device reads run at
+  the same time. On a slow device, evidence collected before the deadline is
+  kept as a partial result. The 2,500 ms deadline is unchanged.
+- A capture cut off by the deadline while saving reports `capture_timeout`
+  instead of `artifact_write_failed`.
+
 ## v1.7.1 — 2026-12-19
 
 ### Fixed
