@@ -1,6 +1,6 @@
 # Required Checks Observation Snapshot
 
-Last refreshed: 2026-12-17
+Last refreshed: 2026-12-19
 
 Refresh command:
 
@@ -16,8 +16,8 @@ branch-protection status name.
 
 | Workflow | First green in sample | Consecutive green | Required | Ready | Latest run |
 | --- | --- | ---: | ---: | --- | --- |
-| `.github/workflows/ci.yml` | 2026-05-26T04:56:09Z | 20 | 7 | no, latest run is from 2026-09-12 | https://github.com/beyondwin/FixThis/actions/runs/34688956668 |
-| `.github/workflows/codeql.yml` | 2026-07-14T14:54:14Z | 20 | 7 | no, not observed since it was enabled again | https://github.com/beyondwin/FixThis/actions/runs/39246516583 |
+| `.github/workflows/ci.yml` | 2026-12-18T12:48:45Z | 2 | 7 | no | https://github.com/beyondwin/FixThis/actions/runs/50340524560 |
+| `.github/workflows/codeql.yml` | 2026-12-17T18:19:22Z | 3 | 7 | no | https://github.com/beyondwin/FixThis/actions/runs/50340529800 |
 | `.github/workflows/connected-tests.yml` | none | 0 | 14 | no | https://github.com/beyondwin/FixThis/actions/runs/39230143677 |
 | `.github/workflows/nightly-compat.yml` | none | 0 | 1 | no | https://github.com/beyondwin/FixThis/actions/runs/39390816629 |
 

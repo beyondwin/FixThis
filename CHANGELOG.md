@@ -28,10 +28,11 @@ required before publishing any release.
 
 ## Unreleased
 
-The next release is planned as **v1.7.0** (minor). The Copy Prompt footer
-change below alters agent-facing text, not the Gradle plugin API, the
-persisted MCP JSON schema, or the CLI flags, so it does not need a major
-version under the policy above.
+## v1.7.0 — 2026-12-19
+
+This is a minor release. The Copy Prompt footer change below alters
+agent-facing text, not the Gradle plugin API, the persisted MCP JSON schema,
+or the CLI flags, so it does not need a major version under the policy above.
 
 ### Changed
 
@@ -42,7 +43,14 @@ version under the policy above.
   Kotlin 2.2.0, `compileSdk` 34) are unchanged. See
   [compatibility](docs/reference/compatibility.md).
 - Copy Prompt's footer reads `on_user_request:` instead of `on_complete:`.
-  Agents resolve an item only when the user asks.
+  Agents resolve an item only when the user asks. The claim and resolve tool
+  descriptions and the feedback skill say the same.
+- MCP tool descriptions state what each tool returns and saves, its defaults
+  and its limits. `fixthis_get_current_screen` says that `includeScreenshot`,
+  `includeSemantics` and `maxNodes` have no effect. Tool names, arguments and
+  behavior are unchanged.
+- The navigation `action` and `direction` and the resolve `status` arguments
+  list their accepted values in the tool schema.
 
 ### Deprecated
 
@@ -54,17 +62,26 @@ version under the policy above.
 
 ### Fixed
 
+- Permission dialogs and the open notification shade are detected again on
+  Android 10 and later, where the focused window moved to another part of the
+  `dumpsys window` output.
+- Studio warns about an old server or sidekick only when that side is older.
+  Packaged consoles no longer say "Server build is older than this console"
+  five minutes after the build.
 - Studio keeps the bar that says the screen is locked, and keeps the toolbar
   usable, after Copy Prompt or Save to MCP.
-
+- Editing an earlier annotation and then selecting another one no longer copies
+  the edited text over the other annotation. A save that finishes late no
+  longer moves the focus or erases the comment of the next pin.
+- Studio shows blocked actions, such as annotating without a preview, as
+  warnings instead of plain information.
 - Runtime evidence now reports `context_changed` when the screen was rotated or
   another Activity was opened after the note was saved. An open keyboard also
   counts, so such a capture is `partial`. Changes inside one Activity are still
-  not detected.
-- Studio shows blocked actions, such as annotating without a preview, as
-  warnings instead of plain information.
-- Editing an earlier annotation and then selecting another one no longer copies
-  the edited text over the other annotation.
+  not detected. When the focused window cannot be read, the comparison is
+  skipped instead of reporting a change.
+- `install-agent --json` reports `restartRequired` when only Cursor config is
+  written, and setup messages name Cursor.
 
 ## v1.6.0 — 2026-12-13
 

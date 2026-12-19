@@ -11,7 +11,7 @@ class AgentConfigWriterTest {
         serverName = "fixthis",
         command = "/repo/fixthis-cli/build/install/fixthis/bin/fixthis",
         args = listOf("mcp", "--package", "io.github.beyondwin.fixthis.sample", "--project-dir", "/repo"),
-        env = mapOf("ANDROID_HOME" to "/Users/kws/Library/Android/sdk"),
+        env = mapOf("ANDROID_HOME" to "/Users/dev/Library/Android/sdk"),
     )
 
     @Test
@@ -30,7 +30,7 @@ class AgentConfigWriterTest {
         assertTrue(merged.contains("[mcp_servers.playwright]"))
         assertTrue(merged.contains("[mcp_servers.fixthis]"))
         assertTrue(merged.contains("[mcp_servers.fixthis.env]"))
-        assertTrue(merged.contains("ANDROID_HOME = \"/Users/kws/Library/Android/sdk\""))
+        assertTrue(merged.contains("ANDROID_HOME = \"/Users/dev/Library/Android/sdk\""))
         assertFalse(merged.contains("command = \"old\""))
     }
 
@@ -62,7 +62,7 @@ class AgentConfigWriterTest {
 
         assertFalse(merged.contains("/old/sdk"))
         assertTrue(merged.contains("[mcp_servers.playwright]"))
-        assertTrue(merged.contains("ANDROID_HOME = \"/Users/kws/Library/Android/sdk\""))
+        assertTrue(merged.contains("ANDROID_HOME = \"/Users/dev/Library/Android/sdk\""))
     }
 
     @Test
@@ -82,7 +82,7 @@ class AgentConfigWriterTest {
 
         assertFalse(merged.contains("/old/sdk"))
         assertTrue(merged.contains("[mcp_servers.playwright]"))
-        assertTrue(merged.contains("ANDROID_HOME = \"/Users/kws/Library/Android/sdk\""))
+        assertTrue(merged.contains("ANDROID_HOME = \"/Users/dev/Library/Android/sdk\""))
     }
 
     @Test
@@ -161,7 +161,7 @@ class AgentConfigWriterTest {
         assertTrue(merged.contains("[mcp_servers.playwright]"))
         assertTrue(merged.contains("[mcp_servers.'other'.env]"))
         assertTrue(merged.contains("TOKEN = \"keep\""))
-        assertTrue(merged.contains("ANDROID_HOME = \"/Users/kws/Library/Android/sdk\""))
+        assertTrue(merged.contains("ANDROID_HOME = \"/Users/dev/Library/Android/sdk\""))
     }
 
     @Test

@@ -3,7 +3,7 @@
 Use the [release notes](../releases/README.md) to check what a published
 version contains. The items under consideration have no release date.
 
-## Available in v1.6.0
+## Available in v1.7.0
 
 - Select a Compose component or a visual area in a debug app. Review the
   screenshot and likely source files before sharing feedback.
@@ -20,7 +20,7 @@ version contains. The items under consideration have no release date.
 - Open saved definitions and call sites in Android Studio. Compare existing
   screenshots with a draggable divider when the screen and target match.
 
-See the [release notes](../releases/v1.6.0.md) for details.
+See the [release notes](../releases/README.md) for what each version added.
 
 ## Under consideration
 

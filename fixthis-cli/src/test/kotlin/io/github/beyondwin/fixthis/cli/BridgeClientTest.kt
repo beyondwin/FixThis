@@ -36,7 +36,7 @@ class BridgeClientTest {
             sessionJson = sessionJson(protocol = "1.3"),
             devices = listOf(
                 AdbDevice(
-                    serial = "adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp",
+                    serial = "adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp",
                     state = "device",
                     model = "SM_G986N",
                     product = "y2qksx",
@@ -65,7 +65,7 @@ class BridgeClientTest {
         val adb = FakeAdbFacade(
             sessionJson = sessionJson(protocol = "1.3"),
             devices = listOf(
-                AdbDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp", "device"),
+                AdbDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp", "device"),
             ),
         )
         val socket = CapturingBridgeSocket(
@@ -87,13 +87,13 @@ class BridgeClientTest {
             socketConnector = { socket },
         )
 
-        client.selectDevice("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp")
+        client.selectDevice("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp")
         client.request("io.github.beyondwin.fixthis.sample", "status")
 
-        assertEquals("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp", client.selectedDeviceSerial())
-        assertEquals(listOf("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp"), adb.runAsSerials)
-        assertEquals(listOf("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp"), adb.forwardSerials)
-        assertEquals(listOf("adb-R3CN60LXW3L-cuwm3G._adb-tls-connect._tcp"), adb.removeForwardSerials)
+        assertEquals("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp", client.selectedDeviceSerial())
+        assertEquals(listOf("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp"), adb.runAsSerials)
+        assertEquals(listOf("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp"), adb.forwardSerials)
+        assertEquals(listOf("adb-EXAMPLE0001-AbCd12._adb-tls-connect._tcp"), adb.removeForwardSerials)
     }
 
     @Test

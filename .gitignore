@@ -22,6 +22,9 @@ local.properties
 *.aab
 *.hprof
 
+# Private local notes: audits, plans, prompts. Never commit.
+/private/
+
 # Local secrets / environment
 .env*
 !.env.example
@@ -32,6 +35,7 @@ local.properties
 *.pem
 *.key
 *.gpg
+*.asc
 *.kbx
 key.properties
 credentials.properties

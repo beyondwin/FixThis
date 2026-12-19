@@ -1,7 +1,8 @@
 # Connected (instrumented) tests
 
 The connected workflow schedules `connectedDebugAndroidTest` nightly, not
-per PR. GitHub only runs that schedule while the workflow is enabled.
+per PR. GitHub only runs that schedule while the workflow is enabled. As
+of 2026-12-19 it is disabled, so run the local gate below for device evidence.
 
 ## Local Robolectric regressions
 

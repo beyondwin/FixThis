@@ -20,9 +20,9 @@ FixThis connects to **Jetpack Compose debug builds** over ADB.
   <img src="docs/assets/fixthis-studio-hero.png" alt="FixThis Studio with a pin on Open feedback in the Android sample and a note asking to rename it to Open issues.">
 </picture>
 
-The screenshots show Point on `main`. The prototype uses sample data.
-Run the local console to connect a device and save feedback.
-See [FixThis v1.6.0](docs/releases/v1.6.0.md) for source navigation and visual comparison.
+The prototype uses sample data. Run the local console to connect a device
+and save feedback. See [FixThis v1.7.0](docs/releases/v1.7.0.md) for what
+changed in the latest release.
 
 ## Quick Start: Sample App to Agent Handoff
 
@@ -82,7 +82,7 @@ For manual setup, apply the published plugin in the app module.
 
 ```kotlin
 plugins {
-    id("io.github.beyondwin.fixthis.compose") version "1.6.0"
+    id("io.github.beyondwin.fixthis.compose") version "1.7.0"
 }
 ```
 

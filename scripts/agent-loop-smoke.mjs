@@ -152,6 +152,10 @@ export function categorizeFirstHandoffFailure(error) {
   return "mcp_transport_failure";
 }
 
+// Studio delivers feedback even when automatic diagnostics fail, and says so with
+// the second message. runtime-evidence-smoke.mjs proves the diagnostics themselves.
+export const handoffDeliveredMessages = Object.freeze(["Saved to MCP", "Feedback sent to MCP."]);
+
 export function handoffLifecycleActionOrder() {
   return ["copy-prompt", "save-to-mcp"];
 }
@@ -632,7 +636,11 @@ async function savePromptToMcp(page) {
   try {
     await page.waitForFunction(() => !document.querySelector('[data-testid="save-to-mcp-button"]')?.disabled, undefined, { timeout: 20_000 });
     await page.getByTestId("save-to-mcp-button").click();
-    await page.waitForFunction(() => document.querySelector('[data-testid="global-status"]')?.textContent?.includes("Saved to MCP"), undefined, { timeout: 20_000 });
+    await page.waitForFunction(
+      (messages) => messages.some((message) => document.querySelector('[data-testid="global-status"]')?.textContent?.includes(message)),
+      handoffDeliveredMessages,
+      { timeout: 20_000 },
+    );
   } catch (error) {
     throw new Error(`Save to MCP did not complete after Copy Prompt: ${error.message}; diagnostics=${JSON.stringify(await browserDiagnostics(page))}`);
   }

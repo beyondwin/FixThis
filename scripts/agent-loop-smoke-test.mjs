@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   annotationDragPoints,
@@ -16,6 +17,7 @@ import {
   firstHandoffFailure,
   firstHandoffForEnvironment,
   firstHandoffSuccess,
+  handoffDeliveredMessages,
   handoffLifecycleActionOrder,
   parseArgs,
   renderMarkdownReport,
@@ -103,6 +105,16 @@ test("annotationDragPoints uses stable anchors and clamps drag endpoints", () =>
 
 test("handoff lifecycle copies prompt before saving to MCP", () => {
   assert.deepEqual(handoffLifecycleActionOrder(), ["copy-prompt", "save-to-mcp"]);
+});
+
+test("handoffDeliveredMessages cover every message Studio shows after delivering feedback", () => {
+  const source = readFileSync(new URL("../fixthis-mcp/src/main/console/prompt.js", import.meta.url), "utf8");
+  const body = source.split("function runtimeEvidenceHandoffSuccessMessage(")[1].split("function handoffContextMatches(")[0];
+  const shown = [...body.matchAll(/return '([^']+)'/g)].map((match) => match[1]);
+  assert.ok(shown.some((message) => message.includes("Diagnostics failed")));
+  for (const message of shown) {
+    assert.ok(handoffDeliveredMessages.some((delivered) => message.includes(delivered)), `not recognized: ${message}`);
+  }
 });
 
 test("combineVisibleAnnotationStatusText reads rendered saved and pending containers", () => {

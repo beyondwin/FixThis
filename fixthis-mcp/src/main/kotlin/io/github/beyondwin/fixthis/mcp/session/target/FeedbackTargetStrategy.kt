@@ -14,8 +14,7 @@ import io.github.beyondwin.fixthis.mcp.session.dto.SnapshotDto
  * other target-kind decision dispatches through this interface, so a new kind is
  * one new implementation, not edits across scattered `when` blocks.
  *
- * Invariant (see docs/superpowers/specs/2026-06-06-target-type-polymorphism-design.md
- * and ADR-0009): no third `when` over target kind may exist in this package.
+ * Invariant (see ADR-0009): no third `when` over target kind may exist in this package.
  */
 internal sealed interface FeedbackTargetStrategy {
     val type: FeedbackTargetType

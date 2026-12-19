@@ -27,7 +27,7 @@ class SetupErrorRedactorTest {
 
     @Test
     fun masksHomePathOnMacOS() {
-        val out = SetupErrorRedactor.redact("/Users/wooseung/proj/.claude/settings.json")
+        val out = SetupErrorRedactor.redact("/Users/dev/proj/.claude/settings.json")
         assertTrue(out.contains("/Users/<redacted>/proj/.claude/settings.json"))
     }
 
