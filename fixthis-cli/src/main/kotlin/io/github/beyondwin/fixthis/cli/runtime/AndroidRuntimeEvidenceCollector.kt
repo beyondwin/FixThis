@@ -26,7 +26,7 @@ class AndroidRuntimeEvidenceCollector(
             packageName = packageName,
             pid = baseline.context.pid,
             logcatSince = if (kind == CliRuntimeEvidenceKind.LOGCAT_WINDOW && baseline.context.pid != null) {
-                logcatSince(screenCapturedAtEpochMillis)
+                adb.logcatSince(screenCapturedAtEpochMillis, clock)
             } else {
                 null
             },
@@ -48,19 +48,6 @@ class AndroidRuntimeEvidenceCollector(
                 singleResult(startedAt, kind, plan.frame)
             }
         }
-    }
-
-    /**
-     * The screen time comes from this computer, but logcat filters by the device clock.
-     * Reading the computer clock last and the device clock in whole seconds can only move
-     * the start earlier, so the window never loses its lookback.
-     */
-    private fun logcatSince(screenCapturedAtEpochMillis: Long): String? {
-        if (screenCapturedAtEpochMillis <= 0) return null
-        val probe = execute(RuntimeEvidenceCommandPlanner.deviceClock())
-        val deviceNow = if (probe.exitCode == 0) RuntimeEvidenceParsers.deviceClockEpochMillis(probe.stdout) else null
-        val deviceOffsetMillis = deviceNow?.minus(clock()) ?: 0L
-        return RuntimeEvidenceResultSupport.logcatSince(screenCapturedAtEpochMillis + deviceOffsetMillis)
     }
 
     private fun collectContext(packageName: String, includeInstall: Boolean = true): CollectedContext {
@@ -246,6 +233,20 @@ class AndroidRuntimeEvidenceCollector(
             return true
         }
     }
+}
+
+/**
+ * The screen time comes from this computer, but logcat filters by the device clock.
+ * Reading the computer clock last and the device clock in whole seconds can only move
+ * the start earlier, so the window never loses its lookback.
+ */
+private fun AdbFacade.logcatSince(screenCapturedAtEpochMillis: Long, clock: () -> Long): String? {
+    if (screenCapturedAtEpochMillis <= 0) return null
+    val command = RuntimeEvidenceCommandPlanner.deviceClock()
+    val probe = execute(command.arguments, command.limits)
+    val deviceNow = if (probe.exitCode == 0) RuntimeEvidenceParsers.deviceClockEpochMillis(probe.stdout) else null
+    val deviceOffsetMillis = deviceNow?.minus(clock()) ?: 0L
+    return RuntimeEvidenceResultSupport.logcatSince(screenCapturedAtEpochMillis + deviceOffsetMillis)
 }
 
 // Both logcat commands use -v epoch. Message text is evidence, including
