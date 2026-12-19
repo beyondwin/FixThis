@@ -110,7 +110,7 @@ build/generated/fixthis/<variant>/assets/fixthis/fixthis-build-info.json
 ```kotlin
 fixthis {
     enabled.set(true)
-    runtimeVersion.set("1.6.0")
+    runtimeVersion.set("1.7.0")
     addDebugRuntime.set(true)
     generateSourceIndex.set(true)
     generateProjectMetadata.set(true)

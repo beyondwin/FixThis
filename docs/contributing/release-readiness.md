@@ -1,7 +1,7 @@
 # Release Readiness
 
-[FixThis v1.6.0](../releases/v1.6.0.md) includes the Point workspace,
-verification receipts, visual comparison and Android Studio navigation.
+[FixThis v1.7.0](../releases/v1.7.0.md) fixes Studio annotation edits and
+system dialog detection, and updates the build toolchain.
 Check each channel with `npm run release:reality`
 before announcing a version. A deferred result leaves that channel unverified.
 
@@ -10,7 +10,7 @@ before announcing a version. A deferred result leaves that channel unverified.
 | Surface | Status | User impact |
 | --- | --- | --- |
 | GitHub Release | Available | Users can install the CLI/MCP package or inspect tagged source. |
-| Current `main` | Development | Build the sample and desktop tools together to try Point. |
+| Current `main` | Development | Build the sample and desktop tools together to try unreleased changes. |
 | Sample app | Available | Users can verify the workflow before touching their app. |
 | Claude Code / Codex MCP bootstrap | Available from source | `./scripts/bootstrap-mcp.sh --sample` configures local MCP for the sample. |
 | CLI/MCP GitHub Release package | Available | `scripts/install-fixthis.sh` installs it. |
@@ -29,7 +29,7 @@ before announcing a version. A deferred result leaves that channel unverified.
 - Install the CLI/MCP package with npm:
   `npm install -g @beyondwin/fixthis`.
 - Install the CLI/MCP package from GitHub Releases:
-  `scripts/install-fixthis.sh --version v1.6.0`.
+  `scripts/install-fixthis.sh --version v1.7.0`.
 - Use `fixthis install-agent --project-dir . --target all` in an external
   debug Compose app.
 - Use **Copy Prompt** for chat-style agents without MCP.
@@ -66,7 +66,8 @@ deferred or skipped device checks connected proof.
 
 ## Required Before Next Source Release
 
-- [ ] Full PR checks pass on the release commit.
+- [ ] `npm run release:check` passes on the release commit, and manually
+      started `CI` and `CodeQL` runs are green on the merged `main` commit.
 - [ ] `node scripts/check-doc-consistency.mjs` passes.
 - [ ] `node scripts/check-release-readiness.mjs` passes.
 - [ ] `git diff --check` passes.

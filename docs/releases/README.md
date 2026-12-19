@@ -8,6 +8,8 @@ lists the package channels and how to verify them.
 ## Releases
 
 - [Unreleased changes](unreleased.md)
+- [v1.7.0](v1.7.0.md) — annotation and warning fixes in Studio, system dialog
+  detection on Android 10 and later, and the Gradle, AGP and Kotlin update.
 - [v1.6.0](v1.6.0.md) — Point, handoff review, Android Studio navigation,
   verification receipts and visual comparison.
 - [v1.5.0](v1.5.0.md) — automatic bounded runtime diagnostics, the fixed-preset

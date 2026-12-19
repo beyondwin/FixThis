@@ -48,7 +48,8 @@ requests.
 The [compatibility workflow](../../.github/workflows/nightly-compat.yml)
 runs Tuesdays at 03:00 UTC and on manual dispatch. Each job runs
 `:app:assembleDebug`, and a failed assembly fails the workflow. GitHub only
-runs the schedule while the workflow is enabled.
+runs the schedule while the workflow is enabled. As of 2026-12-19
+it is disabled.
 
 | Check | Version | What it builds |
 | --- | --- | --- |

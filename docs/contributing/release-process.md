@@ -48,13 +48,16 @@ artifact workflows receive the same version through `-PFIXTHIS_VERSION`.
 
 ## Branch-protection policy
 
-Four GitHub Actions checks must pass before a merge to `main`:
+Four GitHub Actions checks cover changes to `main`:
 `Gradle verification`, `Console JavaScript`, `Analyze (java-kotlin)`, and
 `Analyze (javascript-typescript)`. GitHub does not enforce them yet; see
 [`required-checks.md`](required-checks.md).
 
-- **Normal flow:** open a PR, let the four checks run, merge through the
-  GitHub UI. Do not push directly to `main`.
+- **Normal flow:** open a PR, run `npm run prepush` locally
+  (`npm run release:check` for a release), and merge through the GitHub UI.
+  Pull requests do not start the four checks. Start them by hand with
+  `gh workflow run ci.yml --ref <branch>` and
+  `gh workflow run codeql.yml --ref <branch>`. Do not push directly to `main`.
 - **Release / hotfix surge (rare):** maintainers with admin rights may push
   release-prep commits straight to `main` to keep the tag, GitHub Release,
   and dispatch workflows on the same SHA. Every bypassed push must come
@@ -85,7 +88,7 @@ Before tagging:
 - [ ] Whitespace clean: `git diff --check`
 - [ ] Gradle help has no deprecation warnings when build logic changed: `./gradlew help --warning-mode all --no-daemon`
 - [ ] Connected smoke harness on a real device or unlocked emulator: `scripts/fixthis-smoke.sh --package io.github.beyondwin.fixthis.sample`
-- [ ] CI green on `main` for the commit you're about to tag. CI runs only by hand: `gh workflow run ci.yml --ref main`, then check the run (see `.github/workflows/ci.yml`)
+- [ ] CI green on `main` for the commit you're about to tag. CI and CodeQL run only by hand: `gh workflow run ci.yml --ref main` and `gh workflow run codeql.yml --ref main`, then check both runs
 - [ ] `CHANGELOG.md` "Unreleased" section reviewed for accuracy
 - [ ] No `TODO` / `FIXME` / `// TEMP` markers in code paths shipped this release (`grep -rn TODO src/main`)
 - [ ] [`release-readiness.md`](release-readiness.md) blockers all checked
