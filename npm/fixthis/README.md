@@ -4,7 +4,9 @@ Select a component in a local preview of your Android debug app, write a
 note and share the screenshot context and likely source files with an agent.
 
 This package downloads the matching CLI and MCP server from
-[GitHub Releases](https://github.com/beyondwin/FixThis/releases).
+[GitHub Releases](https://github.com/beyondwin/FixThis/releases) and checks
+its SHA-256 checksum. If npm is set to `ignore-scripts`, the download happens
+the first time you run a command instead of during installation.
 Run the following from your Android project to preview the setup.
 
 ```bash

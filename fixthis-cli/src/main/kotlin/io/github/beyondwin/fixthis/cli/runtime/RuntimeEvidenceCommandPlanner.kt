@@ -52,6 +52,9 @@ object RuntimeEvidenceCommandPlanner {
         )
     }
 
+    /** Whole seconds: sub-second formats depend on the device's date tool. */
+    fun deviceClock(): RuntimeEvidenceCommand = RuntimeEvidenceCommand(listOf("shell", "date", "+%s"), contextLimits)
+
     fun baseline(
         packageName: String,
         pid: Int?,

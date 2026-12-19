@@ -28,6 +28,17 @@ required before publishing any release.
 
 ## Unreleased
 
+### Fixed
+
+- Runtime diagnostics keep the logs around a captured screen when the device
+  clock differs from the computer's. A device more than two seconds behind
+  could lose its most recent logs.
+- The npm package works when npm is set to `ignore-scripts`. The first
+  `fixthis` or `fixthis-mcp` run downloads the release, verifies its checksum
+  and installs it, and logs only to stderr.
+- The release gate report no longer explains a deferred proof with failures
+  left over from an earlier run.
+
 ## v1.7.0 — 2026-12-19
 
 This is a minor release. The Copy Prompt footer change below alters

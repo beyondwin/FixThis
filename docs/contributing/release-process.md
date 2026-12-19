@@ -261,8 +261,18 @@ Before publishing Maven Central or Gradle Plugin Portal artifacts:
 
 8. Update `beyondwin/homebrew-tools` only after the GitHub tarball and checksum
    sidecar are public. Set `Formula/fixthis.rb` to the matching tag URL and
-   tarball SHA-256, run `brew audit --strict --online` and `brew test`, then
-   merge the tap change before declaring the Homebrew channel current.
+   tarball SHA-256, leave its `bottle do` block alone, and open a tap pull
+   request. Once `brew test-bot` passes, do not merge it by hand. Run the tap's
+   `publish.yml` workflow with the pull request number, which uploads the
+   bottles and updates the formula on `main`:
+
+   ```bash
+   gh workflow run publish.yml -R beyondwin/homebrew-tools -f pull_request=<number>
+   ```
+
+   Bottles cover Apple silicon on macOS 26 and later, and x86-64 Linux. There
+   Homebrew installs FixThis without checking the Xcode version. Other Macs
+   still build from source.
 
 ### Publish Prep Validation
 

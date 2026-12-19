@@ -516,6 +516,33 @@ test('release gate enriches connected Android proof with child failures', () => 
   }
 });
 
+test('release gate ignores a leftover proof report when the proof did not fail', () => {
+  const root = mkdtempSync(join(tmpdir(), 'fixthis-stale-proof-report-'));
+  try {
+    const reportDir = join(root, 'build/reports/fixthis-android-proof');
+    mkdirSync(reportDir, { recursive: true });
+    writeFileSync(join(reportDir, 'report.json'), JSON.stringify({
+      status: 'fail',
+      failures: [{ failureCode: 'agent_loop_failed', nextAction: 'Leftover from an earlier run.' }],
+    }));
+
+    for (const [status, reason] of [['deferred', 'Android SDK unavailable'], ['pass', null]]) {
+      const normalized = normalizeEvidenceStep({
+        name: 'Connected Android proof',
+        command: 'npm run android:proof -- --strict --continue',
+        status,
+        reason,
+      }, { root });
+
+      assert.equal(normalized.status, status);
+      assert.equal(normalized.reason, reason);
+      assert.equal(normalized.childFailures, undefined);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('release gate markdown renders connected proof child failures', () => {
   const text = renderReleaseGateMarkdown({
     schemaVersion: '1.0',
