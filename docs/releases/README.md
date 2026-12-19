@@ -8,6 +8,8 @@ lists the package channels and how to verify them.
 ## Releases
 
 - [Unreleased changes](unreleased.md)
+- [v1.7.1](v1.7.1.md) — runtime logs when the device clock is behind, and npm
+  installs with `ignore-scripts`.
 - [v1.7.0](v1.7.0.md) — annotation and warning fixes in Studio, system dialog
   detection on Android 10 and later, and the Gradle, AGP and Kotlin update.
 - [v1.6.0](v1.6.0.md) — Point, handoff review, Android Studio navigation,

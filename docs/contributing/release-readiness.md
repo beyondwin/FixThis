@@ -1,7 +1,7 @@
 # Release Readiness
 
-[FixThis v1.7.0](../releases/v1.7.0.md) fixes Studio annotation edits and
-system dialog detection, and updates the build toolchain.
+[FixThis v1.7.1](../releases/v1.7.1.md) fixes missing runtime logs when the
+device clock is behind, and npm installs that skip install scripts.
 Check each channel with `npm run release:reality`
 before announcing a version. A deferred result leaves that channel unverified.
 
@@ -29,7 +29,7 @@ before announcing a version. A deferred result leaves that channel unverified.
 - Install the CLI/MCP package with npm:
   `npm install -g @beyondwin/fixthis`.
 - Install the CLI/MCP package from GitHub Releases:
-  `scripts/install-fixthis.sh --version v1.7.0`.
+  `scripts/install-fixthis.sh --version v1.7.1`.
 - Use `fixthis install-agent --project-dir . --target all` in an external
   debug Compose app.
 - Use **Copy Prompt** for chat-style agents without MCP.

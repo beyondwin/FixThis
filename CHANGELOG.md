@@ -28,6 +28,8 @@ required before publishing any release.
 
 ## Unreleased
 
+## v1.7.1 — 2026-12-19
+
 ### Fixed
 
 - Runtime diagnostics keep the logs around a captured screen when the device
