@@ -270,8 +270,9 @@ Before publishing Maven Central or Gradle Plugin Portal artifacts:
    gh workflow run publish.yml -R beyondwin/homebrew-tools -f pull_request=<number>
    ```
 
-   Bottles let Homebrew install FixThis on a Mac whose Xcode is older than
-   Homebrew's source builds require.
+   Bottles cover Apple silicon on macOS 26 and later, and x86-64 Linux. There
+   Homebrew installs FixThis without checking the Xcode version. Other Macs
+   still build from source.
 
 ### Publish Prep Validation
 
