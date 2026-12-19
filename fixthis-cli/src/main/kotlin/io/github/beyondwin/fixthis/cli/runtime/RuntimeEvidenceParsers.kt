@@ -29,6 +29,10 @@ object RuntimeEvidenceParsers {
         return values.single().toIntOrNull()?.takeIf { it > 0 }
     }
 
+    fun deviceClockEpochMillis(output: String): Long? = output.trim().toLongOrNull()
+        ?.takeIf { it in 1..MAX_EPOCH_SECONDS }
+        ?.let { it * MILLIS_PER_SECOND }
+
     fun lastUpdateEpochMillis(output: String, zoneId: ZoneId = ZoneId.systemDefault()): Long? {
         val value = lastUpdatePattern.find(output)?.groupValues?.get(1) ?: return null
         return runCatching {
@@ -87,4 +91,7 @@ object RuntimeEvidenceParsers {
         if (result.stdoutTruncated || result.stderrTruncated) add("output_truncated")
         if (result.timedOut) add("command_timeout")
     }
+
+    private const val MILLIS_PER_SECOND = 1_000L
+    private const val MAX_EPOCH_SECONDS = 253_402_300_799L
 }

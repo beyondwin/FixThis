@@ -123,6 +123,7 @@ class AndroidRuntimeEvidenceCollectorTest {
                 arguments == listOf("shell", "pm", "path", "io.example.app") -> result(stdout = "package:/base.apk")
                 arguments == listOf("shell", "pidof", "io.example.app") -> result(stdout = "123")
                 arguments.take(2) == listOf("shell", "dumpsys") && arguments.getOrNull(2) == "package" -> result(stdout = "")
+                arguments == deviceClockCommand -> result(stdout = "0")
                 "-T" in arguments -> result(exitCode = 1, stderr = "Unknown option -T")
                 arguments.take(1) == listOf("logcat") && "--pid" in arguments -> result(stdout = "app line\n")
                 arguments.take(3) == listOf("logcat", "-b", "crash") -> result(stdout = "crash line\n")
@@ -133,7 +134,7 @@ class AndroidRuntimeEvidenceCollectorTest {
         val collector = AndroidRuntimeEvidenceCollector(
             adb = adb,
             deviceSerial = "emulator-5554",
-            clock = sequenceOf(100L, 200L).iterator()::next,
+            clock = { 100L },
             zoneId = ZoneId.of("UTC"),
         )
 
@@ -300,14 +301,50 @@ class AndroidRuntimeEvidenceCollectorTest {
         assertEquals(listOf("1720779298.000", "1720779298.000"), timestamps)
     }
 
+    @Test
+    fun logcatWindowFollowsADeviceClockThatDiffersFromTheHost() {
+        val screenAt = 1_720_779_300_000L
+        val hostNow = screenAt + 5_400L
+        mapOf(
+            // Thirty seconds behind, level and thirty seconds ahead; the device reports whole seconds.
+            "1720779275\n" to "1720779267.600",
+            "1720779305\n" to "1720779297.600",
+            "1720779335\n" to "1720779327.600",
+        ).forEach { (deviceClock, expectedSince) ->
+            assertEquals(expectedSince, logcatSince(result(stdout = deviceClock), screenAt, hostNow))
+        }
+    }
+
+    @Test
+    fun logcatWindowKeepsHostTimeWhenTheDeviceClockIsUnreadable() {
+        listOf(
+            result(exitCode = 1, stderr = "date: not found"),
+            result(stdout = "+%s"),
+            result(stdout = "0"),
+            result(exitCode = null, timedOut = true),
+        ).forEach { probe ->
+            assertEquals("1720779298.000", logcatSince(probe, 1_720_779_300_000L, 1_720_779_305_400L))
+        }
+    }
+
+    private fun logcatSince(deviceClock: AdbExecutionResult, screenAt: Long, hostNow: Long): String {
+        val adb = evidenceAdb(pid = "123", deviceClock = deviceClock) { result(stdout = "line") }
+        val evidence = AndroidRuntimeEvidenceCollector(adb, "emulator-5554", clock = { hostNow })
+            .collect("io.example.app", CliRuntimeEvidenceKind.LOGCAT_WINDOW, screenAt)
+        assertEquals(CliRuntimeEvidenceStatus.COMPLETE, evidence.status)
+        return evidence.command[evidence.command.indexOf("-T") + 1]
+    }
+
     private fun evidenceAdb(
         pid: String,
+        deviceClock: AdbExecutionResult = result(exitCode = 1, stderr = "date: not found"),
         evidenceHandler: (List<String>) -> AdbExecutionResult,
     ): RecordingAdbFacade = RecordingAdbFacade { arguments, _ ->
         when {
             arguments == listOf("shell", "pm", "path", "io.example.app") -> result(stdout = "package:/base.apk")
             arguments == listOf("shell", "pidof", "io.example.app") -> result(stdout = pid)
             arguments.take(3) == listOf("shell", "dumpsys", "package") -> result(stdout = "")
+            arguments == deviceClockCommand -> deviceClock
             else -> evidenceHandler(arguments)
         }
     }
@@ -315,7 +352,7 @@ class AndroidRuntimeEvidenceCollectorTest {
     private fun collector(adb: AdbFacade): AndroidRuntimeEvidenceCollector = AndroidRuntimeEvidenceCollector(
         adb = adb,
         deviceSerial = "emulator-5554",
-        clock = sequenceOf(1L, 2L).iterator()::next,
+        clock = { 1L },
     )
 
     private class RecordingAdbFacade(
@@ -336,6 +373,8 @@ class AndroidRuntimeEvidenceCollectorTest {
     }
 
     private companion object {
+        val deviceClockCommand = listOf("shell", "date", "+%s")
+
         fun result(
             exitCode: Int? = 0,
             stdout: String = "",
