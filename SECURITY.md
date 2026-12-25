@@ -16,7 +16,7 @@ FixThis is a local-first debug tool for Android Jetpack Compose apps.
 
 - The Android sidekick bridge uses an app-private session token read through `adb run-as`; bridge requests with a missing or mismatched token are rejected.
 - The browser console is bound to loopback by default.
-- Mutating console `/api/*` requests require `X-FixThis-Console-Token`, generated per console server and injected into the served local HTML.
+- Console `/api/*` requests, except the server version check, require a token generated per console server. The console URL carries it after `#`, so it is never sent in the page request or embedded in the served HTML. Mutating requests must send it in the `X-FixThis-Console-Token` header.
 - Mutating console requests with unexpected non-localhost `Origin` headers are rejected.
 
 These guards reduce accidental local cross-origin mutation risk. They are not a replacement for production authentication or remote hosting controls.
@@ -37,6 +37,12 @@ adversaries, current mitigations, and known open gaps — see
 
 ## Reporting
 
-Report security issues privately to the project owner before publishing details.
+Report security issues privately through GitHub:
+[open a vulnerability report](https://github.com/beyondwin/FixThis/security/advisories/new).
+Do not open a public issue or publish details before a fix is available.
+
+Include the FixThis version, the steps to reproduce, and the impact. Remove
+secrets and private app data from logs and screenshots first.
+
 The [threat model](docs/reference/threat-model.md) is a useful reference when
 deciding whether a finding is in scope.
