@@ -81,6 +81,8 @@ deferred or skipped device checks connected proof.
       serialized with `cancel-in-progress: false`.
 - [ ] Gradle Plugin Portal idempotency checks the exact plugin-version page,
       not the `/m2/` proxy marker.
+- [ ] Release and publish workflows pin every action to a commit SHA. Dependabot
+      sends no alerts for SHA-pinned actions, so check their releases by hand.
 - [ ] MCP publisher version and SHA-256 are pinned in
       `.github/workflows/publish-npm-mcp.yml`.
 - [ ] Connected smoke is run on a real device or unlocked emulator, or the

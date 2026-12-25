@@ -49,7 +49,7 @@ test("manual CLI package reruns checkout the requested release ref", () => {
 
   assert.match(
     workflow,
-    /uses: actions\/checkout@v5[\s\S]*?ref: \$\{\{ github\.event_name == 'workflow_dispatch' && format\('refs\/tags\/\{0\}', inputs\.version\) \|\| github\.ref \}\}/,
+    /uses: actions\/checkout@[\s\S]*?ref: \$\{\{ github\.event_name == 'workflow_dispatch' && format\('refs\/tags\/\{0\}', inputs\.version\) \|\| github\.ref \}\}/,
   );
   assert.match(workflow, /git rev-parse "refs\/tags\/\$tag\^\{commit\}"/);
   assert.match(workflow, /test "\$\(git rev-parse HEAD\)" = "\$tag_commit"/);
@@ -112,6 +112,22 @@ test("all credentialed publish workflows verify immutable release tags", () => {
     const workflow = read(path);
     assert.match(workflow, checkoutPattern, path);
     assert.match(workflow, verificationPattern, path);
+  }
+});
+
+test("release workflows pin every action to a commit", () => {
+  const paths = [
+    ".github/workflows/release-cli-mcp.yml",
+    ".github/workflows/publish-npm-mcp.yml",
+    ".github/workflows/publish-maven-central.yml",
+    ".github/workflows/publish-gradle-plugin.yml",
+    ".github/workflows/promote-maven-central-staging.yml",
+  ];
+
+  for (const path of paths) {
+    for (const [, action] of read(path).matchAll(/^\s*(?:-\s+)?uses:\s*(.+)$/gm)) {
+      assert.match(action, /^[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, `${path}: ${action}`);
+    }
   }
 });
 

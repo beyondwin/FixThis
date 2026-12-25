@@ -151,6 +151,9 @@ Before tagging:
    Push the tag only. The protected `main` update must come from the reviewed
    PR merge, never from the release workstation.
 
+   Check the target before pushing. A repository ruleset blocks moving or
+   deleting `v*` tags, so a wrong tag needs a new version.
+
 6. Build and attach the CLI/MCP package. The `Release CLI/MCP Package`
    workflow runs on `v*.*.*` tags and creates draft release assets:
 
@@ -163,30 +166,26 @@ Before tagging:
 
    ```bash
    ./scripts/package-cli-release.sh --version vX.Y.Z
+   gh release view vX.Y.Z >/dev/null 2>&1 ||
+     gh release create vX.Y.Z --draft --verify-tag --title "FixThis vX.Y.Z" --notes ""
    gh release upload vX.Y.Z \
        build/release/fixthis-cli-mcp-vX.Y.Z.tar.gz \
        build/release/fixthis-cli-mcp-vX.Y.Z.tar.gz.sha256 --clobber
    ```
 
-7. Finalize the draft GitHub Release from the tag using the human release note
-   as the release body. The tag workflow normally creates the draft first, so
-   the command must be idempotent:
+7. Publish the draft GitHub Release with the human release note as the release
+   body. Immutable releases are enabled, so the assets and the tag are locked
+   once the release is published. Publish only a draft that has both assets:
 
    ```bash
    tag=vX.Y.Z
    notes=docs/releases/vX.Y.Z.md
-   if gh release view "$tag" >/dev/null 2>&1; then
+   test "$(gh release view "$tag" --json assets --jq '.assets | length')" = 2 &&
      gh release edit "$tag" \
        --title "FixThis $tag" \
        --notes-file "$notes" \
        --draft=false \
        --latest
-   else
-     gh release create "$tag" \
-       --title "FixThis $tag" \
-       --notes-file "$notes" \
-       --latest
-   fi
    ```
 
 ## Artifact Release Gate
