@@ -8,6 +8,7 @@ lists the package channels and how to verify them.
 ## Releases
 
 - [Unreleased changes](unreleased.md)
+- [v1.7.3](v1.7.3.md) — rejects malformed application ids before calling ADB.
 - [v1.7.2](v1.7.2.md) — runtime diagnostics that failed now and then, and
   occasional ADB port errors.
 - [v1.7.1](v1.7.1.md) — runtime logs when the device clock is behind, and npm

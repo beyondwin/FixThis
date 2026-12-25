@@ -1,7 +1,7 @@
 # Release Readiness
 
-[FixThis v1.7.2](../releases/v1.7.2.md) fixes runtime diagnostics that failed
-now and then, and occasional ADB port errors.
+[FixThis v1.7.3](../releases/v1.7.3.md) rejects malformed Android application
+ids before calling ADB.
 Check each channel with `npm run release:reality`
 before announcing a version. A deferred result leaves that channel unverified.
 
@@ -29,7 +29,7 @@ before announcing a version. A deferred result leaves that channel unverified.
 - Install the CLI/MCP package with npm:
   `npm install -g @beyondwin/fixthis`.
 - Install the CLI/MCP package from GitHub Releases:
-  `scripts/install-fixthis.sh --version v1.7.2`.
+  `scripts/install-fixthis.sh --version v1.7.3`.
 - Use `fixthis install-agent --project-dir . --target all` in an external
   debug Compose app.
 - Use **Copy Prompt** for chat-style agents without MCP.

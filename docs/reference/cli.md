@@ -101,7 +101,7 @@ fixthis init --target codex --dry-run
 | `--project-dir` | `.` | Android project root |
 | `--agent` | off | Also write `.fixthis/agent-setup.*` and `mcp.json.template` |
 | `--apply-gradle-plugin` | off | Apply `io.github.beyondwin.fixthis.compose` |
-| `--plugin-version` | `1.7.2` | Plugin version when applying |
+| `--plugin-version` | `1.7.3` | Plugin version when applying |
 | `--dry-run` | off | Preview writes |
 | `--target` | `all` | `claude`, `codex`, `cursor`, `local`, `all` |
 | `--server-name` | `fixthis` | MCP server name |
@@ -111,7 +111,7 @@ Restart the agent after `init`. GitHub Release install:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/beyondwin/FixThis/main/scripts/install-fixthis.sh \
-  | bash -s -- --version v1.7.2
+  | bash -s -- --version v1.7.3
 ```
 
 `./gradlew fixthisSetup` is recovery when generated metadata is missing.
@@ -135,7 +135,7 @@ fixthis install-agent --project-dir . --target all --dry-run
 | `--target` | `all` | `claude`, `codex`, `cursor`, `local`, `all` |
 | `--server-name` | `fixthis` | MCP server name |
 | `--skip-gradle-plugin` | off | Do not patch the app module |
-| `--plugin-version` | `1.7.2` | Plugin version |
+| `--plugin-version` | `1.7.3` | Plugin version |
 | `--allow-global` | off | Allow `~/.codex/config.toml` outside an Android project |
 | `--json` | off | JSON report |
 | `--verify` | off | Run doctor after setup; with `--dry-run` reports `verification.skippedReason=dry_run_no_side_effects` |
@@ -219,10 +219,10 @@ fixthis clean --project-dir . --older-than-days 7
 
 ```bash
 fixthis version
-# fixthis 1.7.2 (bridge protocol v1.3)
+# fixthis 1.7.3 (bridge protocol v1.3)
 
 fixthis version --json
-# {"cliVersion":"1.7.2","bridgeProtocolVersion":"1.3"}
+# {"cliVersion":"1.7.3","bridgeProtocolVersion":"1.3"}
 ```
 
 ## Exit codes

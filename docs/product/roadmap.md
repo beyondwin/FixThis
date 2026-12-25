@@ -3,7 +3,7 @@
 Use the [release notes](../releases/README.md) to check what a published
 version contains. The items under consideration have no release date.
 
-## Available in v1.7.2
+## Available in v1.7.3
 
 - Select a Compose component or a visual area in a debug app. Review the
   screenshot and likely source files before sharing feedback.
