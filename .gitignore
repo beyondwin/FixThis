@@ -47,6 +47,10 @@ gradle-publish.properties
 maven-central.properties
 npmrc.local
 .npmrc.local
+google-services.json
+service-account*.json
+id_rsa*
+id_ed25519*
 
 # FixThis local runtime and fixture artifacts
 .fixthis/
@@ -81,7 +85,7 @@ test-results/
 .claude/
 .codex/
 .mcp.json
-.cursor/mcp.json
+.cursor/
 .orchestrator/
 .codex-orchestrator/
 .remember/
@@ -90,4 +94,4 @@ docs/superpowers/
 .playwright-cli/
 .playwright-mcp/
 .worktrees/
-.waygent
+.waygent/
