@@ -4,7 +4,9 @@ import kotlinx.serialization.Serializable
 import java.io.File
 
 object ProjectConfig {
-    fun resolve(projectRoot: File, packageOverride: String?): ResolvedProjectConfig {
+    fun resolve(projectRoot: File, packageOverride: String?): ResolvedProjectConfig = resolveUnchecked(projectRoot, packageOverride).also { requireApplicationId(it.applicationId) }
+
+    private fun resolveUnchecked(projectRoot: File, packageOverride: String?): ResolvedProjectConfig {
         val projectConfig = projectRoot.resolve(".fixthis/project.json")
         val metadata = if (projectConfig.exists()) {
             fixThisJson.decodeFromString(ProjectMetadata.serializer(), projectConfig.readText())

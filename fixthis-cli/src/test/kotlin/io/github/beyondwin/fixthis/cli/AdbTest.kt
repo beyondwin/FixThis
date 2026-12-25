@@ -3,6 +3,7 @@ package io.github.beyondwin.fixthis.cli
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -40,6 +41,23 @@ class AdbTest {
             ),
             publicMethods,
         )
+    }
+
+    @Test
+    fun refusesApplicationIdsThatCouldAddDeviceShellCommands() {
+        val commands = mutableListOf<List<String>>()
+        val adb = Adb(adbExecutable = "adb", runner = { command ->
+            commands += command
+            AdbResult(exitCode = 0, stdout = "", stderr = "")
+        })
+
+        listOf("com.example;id", "com.example\nid", "com.example\$(id)", "com.example id", "-p.example").forEach { unsafe ->
+            assertThrows(IllegalArgumentException::class.java) { adb.runAsCat(unsafe, "files/fixthis/session.json") }
+            assertThrows(IllegalArgumentException::class.java) { adb.launchApp(unsafe) }
+            assertThrows(IllegalArgumentException::class.java) { adb.monkey(unsafe) }
+        }
+
+        assertEquals(emptyList<List<String>>(), commands)
     }
 
     @Test

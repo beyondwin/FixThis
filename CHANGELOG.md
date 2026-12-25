@@ -28,6 +28,12 @@ required before publishing any release.
 
 ## Unreleased
 
+### Security
+
+- The CLI and MCP server reject malformed Android application ids before
+  calling ADB. Previously, an id from an MCP argument, `--package`, or
+  `.fixthis/project.json` could add commands to the device shell.
+
 ## v1.7.2 — 2026-12-19
 
 ### Fixed

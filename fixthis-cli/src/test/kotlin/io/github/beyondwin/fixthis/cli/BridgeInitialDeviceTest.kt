@@ -26,11 +26,11 @@ class BridgeInitialDeviceTest {
             }
         }
         val client = BridgeClient(adb = Adb("adb", runner, selectedSerial = "phone"))
-        client.launchApp("sample")
+        client.launchApp("com.example.app")
         client.selectDevice("emulator-5554")
-        client.launchApp("sample")
+        client.launchApp("com.example.app")
         client.disconnectDevice()
-        assertThrows(NoDeviceException::class.java) { client.launchApp("sample") }
+        assertThrows(NoDeviceException::class.java) { client.launchApp("com.example.app") }
         assertEquals(listOf("phone", "emulator-5554"), launches.map { it[2] })
         assertTrue(launches.all { it[1] == "-s" })
     }

@@ -1,6 +1,7 @@
 package io.github.beyondwin.fixthis.cli
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -34,6 +35,20 @@ class ProjectConfigTest {
         )
 
         assertEquals("io.github.beyondwin.fixthis.sample", ProjectConfig.resolvePackageName(root, null))
+    }
+
+    @Test
+    fun refusesUnsafeApplicationIdsFromTheOverrideAndTheProjectConfig() {
+        val root = temporaryFolder.newFolder()
+        root.resolve(".fixthis").mkdirs()
+        root.resolve(".fixthis/project.json").writeText("""{"schemaVersion":"1.0","applicationId":"com.example;id"}""")
+
+        listOf(null, "com.other;id").forEach { packageOverride ->
+            val error = assertThrows(IllegalArgumentException::class.java) {
+                ProjectConfig.resolvePackageName(root, packageOverride)
+            }
+            assertTrue(error.message.orEmpty().startsWith("Invalid Android application id"))
+        }
     }
 
     @Test

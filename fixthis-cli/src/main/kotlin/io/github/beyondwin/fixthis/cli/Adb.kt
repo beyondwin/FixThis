@@ -114,14 +114,14 @@ class Adb(
     }
 
     fun monkey(packageName: String) {
-        checkedRun(listOf("shell", "monkey", "-p", packageName, "1"))
+        checkedRun(listOf("shell", "monkey", "-p", requireApplicationId(packageName), "1"))
     }
 
     override fun launchApp(packageName: String) {
         monkey(packageName)
     }
 
-    override fun runAsCat(packageName: String, path: String): String = checkedRun(listOf("shell", "run-as", packageName, "cat", path)).stdout
+    override fun runAsCat(packageName: String, path: String): String = checkedRun(listOf("shell", "run-as", requireApplicationId(packageName), "cat", path)).stdout
 
     override fun currentFocusOutput(): String? = runCatching {
         // Android 10 and later print the focus per display; older versions print it with the window list.

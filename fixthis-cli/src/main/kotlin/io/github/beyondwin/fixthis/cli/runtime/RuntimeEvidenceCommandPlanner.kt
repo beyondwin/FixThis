@@ -1,6 +1,7 @@
 package io.github.beyondwin.fixthis.cli.runtime
 
 import io.github.beyondwin.fixthis.cli.AdbExecutionLimits
+import io.github.beyondwin.fixthis.cli.requireApplicationId
 
 data class RuntimeEvidenceCommand(
     val arguments: List<String>,
@@ -26,7 +27,6 @@ data class RuntimeEvidenceCommandPlan(
 }
 
 object RuntimeEvidenceCommandPlanner {
-    private val applicationId = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$")
     private val contextLimits = AdbExecutionLimits(
         CONTEXT_TIMEOUT_MILLIS,
         RUNTIME_EVIDENCE_SUMMARY_BYTES,
@@ -84,7 +84,7 @@ object RuntimeEvidenceCommandPlanner {
     fun appLogTail(pid: Int?): RuntimeEvidenceCommand = appLog(pid, logcatSince = null)
 
     fun validatePackageName(packageName: String) {
-        require(applicationId.matches(packageName)) { "Invalid Android application id: $packageName" }
+        requireApplicationId(packageName)
     }
 
     private const val CONTEXT_TIMEOUT_MILLIS = 750L
