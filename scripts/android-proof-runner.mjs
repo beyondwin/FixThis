@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import process from "node:process";
@@ -80,6 +80,14 @@ const failureCatalog = Object.freeze({
   boot_incomplete: {
     reason: "The selected Android device has not completed boot.",
     nextAction: "Wait until `adb shell getprop sys.boot_completed` prints `1`, then rerun `npm run android:proof -- --strict`.",
+  },
+  device_locked: {
+    reason: "The device is locked.",
+    nextAction: "Unlock the device by hand, leave it untouched, then rerun `npm run android:proof -- --strict`.",
+  },
+  device_screen_off: {
+    reason: "The device screen is off.",
+    nextAction: "Turn the screen on, leave the device untouched, then rerun `npm run android:proof -- --strict`.",
   },
   display_state_unavailable: {
     reason: "Cannot determine the original display settings for the runtime evidence check.",
@@ -343,9 +351,32 @@ function originalDisplayValue(result, setting) {
   return match ? match[1] ?? "reset" : null;
 }
 
+const SCREEN_STATE_COMMAND = "dumpsys power | grep mWakefulness=; "
+  + "dumpsys window | grep -E 'isKeyguardShowing|mDreamingLockscreen|mShowingLockscreen|isStatusBarKeyguard'";
+
+/** The failure code for a screen that blocks the proof, or null when it is usable or cannot be read. */
+export function screenBlocker(stdout = "") {
+  const text = String(stdout || "");
+  if (/(?:isKeyguardShowing|mDreamingLockscreen|mShowingLockscreen|isStatusBarKeyguard)=true/.test(text)) return "device_locked";
+  const wakefulness = /mWakefulness=(\w+)/.exec(text)?.[1];
+  return wakefulness && wakefulness !== "Awake" ? "device_screen_off" : null;
+}
+
+function readScreenBlocker({ adb, deviceSerial }, spawnCommand = spawnSync, options = {}) {
+  const result = spawnCommand(adb, ["-s", deviceSerial, "shell", SCREEN_STATE_COMMAND], { encoding: "utf8", timeout: 15_000, ...options });
+  return screenBlocker(result.stdout);
+}
+
+function startKeepAwake({ adb, deviceSerial }) {
+  const script = fileURLToPath(new URL("./android-proof-keep-awake.mjs", import.meta.url));
+  const child = spawn(process.execPath, [script, adb, deviceSerial], { stdio: "ignore" });
+  child.on("error", () => {});
+  return () => child.kill();
+}
+
 export function resolveAndroidPreflight(options = {}, deps = {}) {
   const resolveEnvironment = deps.resolveAndroidEnvironment || resolveAndroidEnvironment;
-  const spawn = deps.spawnSync || spawnSync;
+  const spawnCommand = deps.spawnSync || spawnSync;
   const base = resolveEnvironment();
   const sdk = sdkFromEnvironment(base);
   const adb = adbFromEnvironment(base);
@@ -360,7 +391,7 @@ export function resolveAndroidPreflight(options = {}, deps = {}) {
     });
   }
   const env = { ...process.env, ...(base.envPatch || {}) };
-  const devices = spawn(adb, ["devices", "-l"], {
+  const devices = spawnCommand(adb, ["devices", "-l"], {
     cwd: repoRoot,
     encoding: "utf8",
     env,
@@ -372,7 +403,7 @@ export function resolveAndroidPreflight(options = {}, deps = {}) {
   });
   let bootCompletedStdout = "";
   if (selection.status === "pass" && selection.serial) {
-    const boot = spawn(adb, ["-s", selection.serial, "shell", "getprop", "sys.boot_completed"], {
+    const boot = spawnCommand(adb, ["-s", selection.serial, "shell", "getprop", "sys.boot_completed"], {
       cwd: repoRoot,
       encoding: "utf8",
       env,
@@ -389,8 +420,10 @@ export function resolveAndroidPreflight(options = {}, deps = {}) {
     envSerial: process.env.ANDROID_SERIAL || null,
   });
   if (environment.status !== "pass") return environment;
+  const blocker = readScreenBlocker(environment, spawnCommand, { cwd: repoRoot, env });
+  if (blocker) return { ...environment, status: statusForBlocker(options.strict), ...failureForCode(blocker) };
   const read = setting => originalDisplayValue(
-    spawn(adb, ["-s", selection.serial, "shell", "wm", setting], { cwd: repoRoot, encoding: "utf8", env }),
+    spawnCommand(adb, ["-s", selection.serial, "shell", "wm", setting], { cwd: repoRoot, encoding: "utf8", env }),
     setting,
   );
   const display = { size: read("size"), density: read("density") };
@@ -512,16 +545,36 @@ function runProofStep(step, run, commandEnvironment) {
   return normalized;
 }
 
+/** A dark or locked screen fails every later step too, so report it instead of the symptom and stop. */
+function withScreenBlocker(step, readBlocker) {
+  const blocker = step.status === "fail" ? readBlocker() : null;
+  if (!blocker) return step;
+  return {
+    ...step,
+    failureCode: blocker,
+    reason: `${failureForCode(blocker).reason} The step reported: ${step.reason}`,
+    unsafeDownstream: true,
+  };
+}
+
 export function runAndroidProof(options = {}, deps = {}) {
   const preflight = (deps.resolveAndroidPreflight || resolveAndroidPreflight)(options, deps);
   const steps = [];
   if (preflight.status === "pass") {
     const run = deps.runCommand || runShellCommand;
     const commandEnvironment = proofCommandEnvironment(preflight);
-    for (const step of buildProofSteps(options, preflight)) {
-      const normalized = runProofStep(step, run, commandEnvironment);
-      steps.push(normalized);
-      if (normalized.unsafeDownstream === true || (normalized.status === "fail" && !options.continueOnFailure)) break;
+    const stopKeepAwake = deps.startKeepAwake?.(preflight);
+    try {
+      for (const step of buildProofSteps(options, preflight)) {
+        const normalized = withScreenBlocker(
+          runProofStep(step, run, commandEnvironment),
+          () => deps.readScreenBlocker?.(preflight),
+        );
+        steps.push(normalized);
+        if (normalized.unsafeDownstream === true || (normalized.status === "fail" && !options.continueOnFailure)) break;
+      }
+    } finally {
+      stopKeepAwake?.();
     }
   }
   const report = buildReport({
@@ -626,7 +679,7 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write("Usage: node scripts/android-proof-runner.mjs [--strict] [--continue] [--report-dir <path>] [--device <serial>] [--skip-build] [--headed]\n");
     return 0;
   }
-  const { report, paths } = runAndroidProof(options);
+  const { report, paths } = runAndroidProof(options, { startKeepAwake, readScreenBlocker });
   console.log(`Android proof: ${report.status}`);
   console.log(`JSON: ${paths.json}`);
   console.log(`Markdown: ${paths.markdown}`);

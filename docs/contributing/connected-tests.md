@@ -28,7 +28,11 @@ claim to test Android's native AF_UNIX implementation.
 
 The local product-path gate is `npm run android:proof -- --strict`. It needs
 an unlocked device or emulator and exercises the bridge, browser, MCP, and
-external fixtures. It is separate from `connectedDebugAndroidTest` and from
+external fixtures. The runner stops before the first step if the screen is off
+or locked. While it runs, it presses Shift every 10 seconds to hold off the
+screen timeout without changing device settings. If the screen still goes dark
+or locks, the failed step reports `device_screen_off` or `device_locked` and
+the remaining steps do not run. It is separate from `connectedDebugAndroidTest` and from
 the two focused Robolectric regressions above.
 
 The proof reads the selected device's display size and density before

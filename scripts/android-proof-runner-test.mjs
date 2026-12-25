@@ -12,6 +12,7 @@ import {
   renderMarkdownReport,
   resolveAndroidPreflight,
   runAndroidProof,
+  screenBlocker,
   selectDevice,
 } from "./android-proof-runner.mjs";
 
@@ -317,6 +318,7 @@ test("resolveAndroidPreflight records devices and boot state through injected sp
   assert.deepEqual(calls, [
     ["/sdk/platform-tools/adb", "devices", "-l"],
     ["/sdk/platform-tools/adb", "-s", "emulator-5554", "shell", "getprop", "sys.boot_completed"],
+    ["/sdk/platform-tools/adb", "-s", "emulator-5554", "shell", calls[2].at(-1)],
     ["/sdk/platform-tools/adb", "-s", "emulator-5554", "shell", "wm", "size"],
     ["/sdk/platform-tools/adb", "-s", "emulator-5554", "shell", "wm", "density"],
   ]);
@@ -750,4 +752,63 @@ test("a successful wm command must also restore the original display before down
       assert.match(report.steps.at(-1).reason, new RegExp(ignored));
     }
   }
+});
+
+test("screenBlocker separates a locked, dark, usable, and unreadable screen", () => {
+  assert.equal(screenBlocker("  mWakefulness=Dozing\n    isKeyguardShowing=true\n"), "device_locked");
+  assert.equal(screenBlocker("  mWakefulness=Awake\n    mDreamingLockscreen=true\n"), "device_locked");
+  assert.equal(screenBlocker("  mWakefulness=Asleep\n    isKeyguardShowing=false\n"), "device_screen_off");
+  assert.equal(screenBlocker("  mWakefulness=Awake\n    isKeyguardShowing=false\n"), null);
+  assert.equal(screenBlocker(""), null);
+});
+
+test("preflight stops before the first step when the device is locked", () => {
+  const inspect = strict => resolveAndroidPreflight({ strict, device: "phone" }, {
+    resolveAndroidEnvironment: () => ({ sdk: "/sdk", adb: "/sdk/platform-tools/adb" }),
+    spawnSync: (_, args) => {
+      const last = args.at(-1);
+      if (last === "-l") return { status: 0, stdout: "List of devices attached\nphone\tdevice\n" };
+      if (last === "sys.boot_completed") return { status: 0, stdout: "1\n" };
+      if (last.includes("dumpsys power")) return { status: 0, stdout: "mWakefulness=Dozing\nisKeyguardShowing=true\n" };
+      assert.fail(`Unexpected command after the lock check: ${last}`);
+    },
+  });
+
+  assert.equal(inspect(true).status, "fail");
+  assert.equal(inspect(true).failureCode, "device_locked");
+  assert.match(inspect(true).nextAction, /Unlock the device/);
+  assert.equal(inspect(false).status, "deferred");
+});
+
+test("a screen that turns off mid-run is the reported cause and stops later steps", () => {
+  const events = [];
+  const { report } = runAndroidProof({ strict: true, continueOnFailure: true }, {
+    resolveAndroidPreflight: () => ({ status: "pass", adb: "/sdk/platform-tools/adb", deviceSerial: "phone" }),
+    startKeepAwake: ({ deviceSerial }) => {
+      events.push(`awake ${deviceSerial}`);
+      return () => events.push("released");
+    },
+    readScreenBlocker: () => "device_screen_off",
+    runCommand: (command) => ({ status: command.includes("agent-loop") ? 1 : 0, stdout: "", stderr: "no pins" }),
+    writeReports: () => ({}),
+  });
+
+  const step = report.steps.at(-1);
+  assert.equal(step.name, "Agent loop smoke");
+  assert.equal(step.failureCode, "device_screen_off");
+  assert.match(step.reason, /screen is off.*no pins/);
+  assert.match(report.failures[0].nextAction, /Turn the screen on/);
+  assert.deepEqual(events, ["awake phone", "released"]);
+});
+
+test("a step failure keeps its own cause while the screen is usable", () => {
+  const { report } = runAndroidProof({ strict: true }, {
+    resolveAndroidPreflight: () => ({ status: "pass", deviceSerial: "phone" }),
+    readScreenBlocker: () => null,
+    runCommand: () => ({ status: 1, stdout: "", stderr: "install failed" }),
+    writeReports: () => ({}),
+  });
+
+  assert.equal(report.steps.at(-1).failureCode, "sample_smoke_failed");
+  assert.equal(report.steps.at(-1).reason, "install failed");
 });
