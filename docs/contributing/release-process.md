@@ -217,7 +217,9 @@ Before publishing Maven Central or Gradle Plugin Portal artifacts:
    ```
 
    Wait for each workflow to succeed before starting the dependent next step;
-   npm must be public before MCP Registry publication in the combined workflow.
+   npm must be public before MCP Registry publication in the combined workflow,
+   which retries for about four minutes until npm serves the new version. If it
+   still fails there, run it again. A published npm version is skipped.
    Every publication workflow checks out and verifies the immutable release tag
    before running repository code with registry credentials. The npm/MCP job
    uses MCP publisher v1.8.0 with a pinned SHA-256 rather than a mutable latest

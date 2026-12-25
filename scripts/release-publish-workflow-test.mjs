@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -74,6 +76,32 @@ test("MCP publisher download is version-pinned and checksum-verified", () => {
   assert.match(workflow, /releases\/download\/v\$MCP_PUBLISHER_VERSION\/mcp-publisher_linux_amd64\.tar\.gz/);
   assert.match(workflow, /sha256sum --check/);
   assert.doesNotMatch(workflow, /releases\/latest\/download/);
+});
+
+test("MCP Registry publication retries only while npm does not serve the version", () => {
+  const script = shellRunBlocks(read(".github/workflows/publish-npm-mcp.yml"))
+    .find((block) => block.includes("./mcp-publisher publish"));
+  const publish = (publisher) => {
+    const dir = mkdtempSync(join(tmpdir(), "fixthis-mcp-publish-"));
+    try {
+      const executable = (name, body) => writeFileSync(join(dir, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+      executable("mcp-publisher", `echo x >> calls\n${publisher}`);
+      executable("sleep", "exit 0");
+      const { status } = spawnSync("bash", ["-c", script], {
+        cwd: dir,
+        env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RUNNER_TEMP: dir, RELEASE_VERSION: "1.2.3" },
+      });
+      return { status, calls: readFileSync(join(dir, "calls"), "utf8").trim().split("\n").length };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const notFound = "echo '{\"code\":\"package_version_not_found\"}' >&2; exit 1";
+
+  assert.deepEqual(publish("exit 0"), { status: 0, calls: 1 });
+  assert.deepEqual(publish(`[ "$(wc -l < calls)" -ge 3 ] || { ${notFound}; }`), { status: 0, calls: 3 });
+  assert.deepEqual(publish("echo 'invalid token' >&2; exit 1"), { status: 1, calls: 1 });
+  assert.deepEqual(publish(notFound), { status: 1, calls: 24 });
 });
 
 test("Maven publication can resume an existing Central deployment", () => {

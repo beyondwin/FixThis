@@ -106,5 +106,20 @@ jobs:
       - name: Authenticate to MCP Registry
         run: ./mcp-publisher login github-oidc
 
+      # The registry looks the version up on npm, which can take a minute or
+      # more to serve a new release. Retry that error only.
       - name: Publish to MCP Registry
-        run: ./mcp-publisher publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/mcp-publish.log"
+          for attempt in {1..24}; do
+            if ./mcp-publisher publish 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            grep --quiet package_version_not_found "$log" || exit 1
+            echo "npm does not serve @beyondwin/fixthis@$RELEASE_VERSION to the registry yet (attempt $attempt of 24)."
+            sleep 10
+          done
+          echo "::error title=MCP Registry publication failed::npm did not serve $RELEASE_VERSION in time. Run this workflow again."
+          exit 1
