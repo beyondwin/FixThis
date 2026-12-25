@@ -89,8 +89,7 @@ jobs:
       - name: Publish package to npm
         if: steps.npm-status.outputs.already_published != 'true'
         working-directory: npm/fixthis
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # npm trusted publishing authenticates with the id-token permission.
         run: npm publish --access public
 
       - name: Install mcp-publisher

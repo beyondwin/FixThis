@@ -132,7 +132,9 @@ reference that consumes it.
 | `SIGNING_PASSWORD` | Password for the signing key. |
 | `GRADLE_PUBLISH_KEY` | Gradle Plugin Portal publish key. |
 | `GRADLE_PUBLISH_SECRET` | Gradle Plugin Portal publish secret. |
-| `NPM_TOKEN` | npm automation token for publishing `@beyondwin/fixthis` before MCP Registry publication. |
+
+`@beyondwin/fixthis` needs no secret. npm trusts `publish-npm-mcp.yml` through
+trusted publishing (OIDC), so the workflow keeps `id-token: write`.
 
 ## Evidence Links
 
